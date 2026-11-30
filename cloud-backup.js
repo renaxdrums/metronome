@@ -186,7 +186,7 @@ async function reauthenticate(user,password){
   if(methods.includes('password')){
     if(!password)throw Error('Saisis ton mot de passe pour confirmer la suppression.');
     await sdk.auth.reauthenticateWithCredential(user,sdk.auth.EmailAuthProvider.credential(user.email,password));
-  }else if(methods.includes('google.com'))await sdk.auth.reauthenticateWithPopup(user,new sdk.auth.GoogleAuthProvider());
+  }else if(user.providerData.some(provider=>provider.providerId==='google.com'))await sdk.auth.reauthenticateWithPopup(user,new sdk.auth.GoogleAuthProvider());
   else throw Error('Méthode de connexion non prise en charge pour la suppression.');
 }
 function confirmAccountDeletion(){

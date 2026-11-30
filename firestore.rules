@@ -75,7 +75,45 @@ service cloud.firestore {
         && data.revision is int && data.revision > 0
         && data.payload is string && data.payload.size() <= 800000
         && data.revoked is bool
+        // A revoked link keeps no playlist content on the server.
+        && (!data.revoked || data.payload == '')
         && data.createdAt is timestamp && data.updatedAt == request.time;
+    }
+    // Share write budget: every create or update of a share consumes one permit in
+    // the same atomic commit (60 per minute) and an account creates at most 100
+    // links. This bounds storage and billing abuse from a single account.
+    function shareBudgetPath(uid) { return /databases/$(database)/documents/users/$(uid)/limits/shares; }
+    function sharePath(shareId) { return /databases/$(database)/documents/playlistShares/$(shareId); }
+    function allowedShareWrite(uid, shareId) {
+      let next = getAfter(shareBudgetPath(uid)).data;
+      return next.shareId == shareId
+        && next.updatedAt == request.time
+        && (!exists(shareBudgetPath(uid))
+          || next.count != get(shareBudgetPath(uid)).data.count
+          || next.windowStart != get(shareBudgetPath(uid)).data.windowStart);
+    }
+    function validShareBudget(uid, data) {
+      let previousTotal = exists(shareBudgetPath(uid)) ? resource.data.total : 0;
+      return data.keys().hasOnly(['windowStart','count','total','shareId','updatedAt'])
+        && data.keys().hasAll(['windowStart','count','total','shareId','updatedAt'])
+        && data.windowStart is timestamp && data.count is int && data.count > 0 && data.count <= 60
+        && data.total is int && data.total >= 0 && data.total <= 100
+        && data.shareId is string && data.shareId.matches('^[0-9a-f]{32}$')
+        && data.updatedAt == request.time
+        && data.total == previousTotal + (exists(sharePath(data.shareId)) ? 0 : 1)
+        && ((!exists(shareBudgetPath(uid)) && data.windowStart == request.time && data.count == 1)
+          || (exists(shareBudgetPath(uid)) && (
+            (request.time < resource.data.windowStart + duration.value(60, 's')
+              && data.windowStart == resource.data.windowStart && data.count == resource.data.count + 1)
+            || (request.time >= resource.data.windowStart + duration.value(60, 's')
+              && data.windowStart == request.time && data.count == 1))))
+        && getAfter(sharePath(data.shareId)).data.ownerUid == uid
+        && getAfter(sharePath(data.shareId)).data.updatedAt == request.time;
+    }
+    match /users/{uid}/limits/shares {
+      allow read: if owner(uid);
+      allow create, update: if owner(uid) && validShareBudget(uid, request.resource.data);
+      allow delete: if false;
     }
     match /playlistShares/{shareId} {
       allow get: if shareId.matches('^[0-9a-f]{32}$') && resource.data.revoked == false;
@@ -89,7 +127,8 @@ service cloud.firestore {
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.revision == 1
         && request.resource.data.revoked == false
-        && request.resource.data.createdAt == request.time;
+        && request.resource.data.createdAt == request.time
+        && allowedShareWrite(request.auth.uid, shareId);
       allow update: if shareId.matches('^[0-9a-f]{32}$')
         && request.auth != null && resource.data.ownerUid == request.auth.uid
         && validShare(request.resource.data)
@@ -97,7 +136,8 @@ service cloud.firestore {
         && request.resource.data.profileId == resource.data.profileId
         && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.revision == resource.data.revision + 1
-        && (!resource.data.revoked || request.resource.data.revoked);
+        && (!resource.data.revoked || request.resource.data.revoked)
+        && allowedShareWrite(request.auth.uid, shareId);
       allow delete: if false;
     }
     match /{document=**} { allow read, write: if false; }

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {SHARE_ID_PATTERN,sharedProfileId,shareIdInLink,publicShareLink,
-  parseSharedProfile,addOrUpdateSharedPlaylist,exportSharePayload} from '../playlist-sharing-core.mjs';
+  parseSharedProfile,addOrUpdateSharedPlaylist,exportSharePayload,
+  reserveSharePermit,SHARE_WRITES_PER_MINUTE,MAX_SHARES_PER_ACCOUNT} from '../playlist-sharing-core.mjs';
 
 const id='0123456789abcdef0123456789abcdef';
 const untouched={id:'existing',name:'Mes morceaux',songs:[{id:'old',name:'Original',sections:[]}]};
@@ -48,6 +49,38 @@ assert.throws(()=>addOrUpdateSharedPlaylist(base,{...published,payload:'{invalid
 assert.throws(()=>addOrUpdateSharedPlaylist(base,published,'bad',validate));
 assert.throws(()=>exportSharePayload({...source,name:'X'.repeat(800001)},validate));
 console.log('Playlist sharing core PASS: exact structure, deduplication, isolated update, malicious input');
+
+// Share write permit mirrors the server budget in firestore.rules.
+{
+  const stamp='SERVER_TIME',firestore={doc:(...path)=>path.slice(1).join('/'),serverTimestamp:()=>stamp};
+  const transactionWith=existing=>{
+    const writes=[];
+    return {writes,get:async ref=>{
+      if(existing instanceof Error)throw existing;
+      return {exists:()=>Boolean(existing),data:()=>existing,ref};
+    },set:(ref,value)=>writes.push([ref,value])};
+  };
+  const at=millis=>({toMillis:()=>millis});
+  let tx=transactionWith(null);
+  (await reserveSharePermit(firestore,{},tx,'uidA',id,true))();
+  assert.deepEqual(tx.writes,[['users/uidA/limits/shares',{windowStart:stamp,count:1,total:1,shareId:id,updatedAt:stamp}]]);
+  tx=transactionWith({windowStart:at(Date.now()),count:5,total:7});
+  (await reserveSharePermit(firestore,{},tx,'uidA',id,false))();
+  assert.equal(tx.writes[0][1].count,6);assert.equal(tx.writes[0][1].total,7);
+  tx=transactionWith({windowStart:at(Date.now()),count:SHARE_WRITES_PER_MINUTE,total:1});
+  await assert.rejects(reserveSharePermit(firestore,{},tx,'uidA',id,false),error=>error.code==='share/rate-limit'&&error.retryAfter>=1000);
+  tx=transactionWith({windowStart:at(Date.now()-61000),count:SHARE_WRITES_PER_MINUTE,total:MAX_SHARES_PER_ACCOUNT});
+  await assert.rejects(reserveSharePermit(firestore,{},tx,'uidA',id,true),error=>error.code==='share/quota');
+  (await reserveSharePermit(firestore,{},tx,'uidA',id,false))();
+  assert.equal(tx.writes[0][1].count,1); // Expired window resets; updates stay allowed at the quota.
+  const legacy=Object.assign(new Error('denied'),{code:'permission-denied'});
+  tx=transactionWith(legacy);
+  (await reserveSharePermit(firestore,{},tx,'uidA',id,true))();
+  assert.deepEqual(tx.writes,[]); // Rules without the budget: the share write proceeds alone.
+  tx=transactionWith(Object.assign(new Error('offline'),{code:'unavailable'}));
+  await assert.rejects(reserveSharePermit(firestore,{},tx,'uidA',id,true),error=>error.code==='unavailable');
+  console.log('Share write permit PASS: first permit, increment, rate limit, 100-link quota, window reset, legacy rules, network errors');
+}
 
 // Exercise the actual receive controller with storage/DOM boundaries isolated.
 // A remote snapshot must never shadow the real focused field during an edit.

@@ -98,7 +98,7 @@ jobs:
               unpack = TMP / "fra-balm-voc"
               unpack.mkdir(parents=True, exist_ok=True)
               with tarfile.open(archive, "r:xz") as tf:
-                  tf.extractall(unpack)
+                  tf.extractall(unpack, filter="data")  # Refuse absolute paths, "..", links leaving the folder and devices.
 
               index_files = list(unpack.rglob("index.tags.txt"))
               if not index_files:
@@ -132,7 +132,7 @@ jobs:
               unpack = TMP / (bank + "-unpack")
               unpack.mkdir(parents=True, exist_ok=True)
               with tarfile.open(archive, "r:gz") as tf:
-                  tf.extractall(unpack)
+                  tf.extractall(unpack, filter="data")  # Refuse absolute paths, "..", links leaving the folder and devices.
               files = list(unpack.rglob("*.wav"))
               for n, word in enumerate(words, 1):
                   # FreeSWITCH digits are named 1.wav ... 20.wav in the digits directory.

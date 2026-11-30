@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "eec6343e80447b0f",
+  "revision": "fb73dc6beaf269f2",
   "resources": [
     {
       "path": "accessibility.css",
@@ -139,7 +139,7 @@
     },
     {
       "path": "cloud-backup.js",
-      "sha256": "de176ef959867ccbec369b07b63ddfae2414d4582772d6095983fafab8b35d69",
+      "sha256": "a64f123af5fd93d864f34d1b44d73a451f1428e86c3fdae0e5dba9943319f20f",
       "text": true
     },
     {
@@ -274,7 +274,7 @@
     },
     {
       "path": "firebase-config.js",
-      "sha256": "6ffd5167b85cf5643b767bad571439701201e907415855a4be04f6dce70c47ec",
+      "sha256": "1b16e3dd392e95b9970905d22a4ecce2a38417ba0343a953d1258567691f041d",
       "text": true
     },
     {
@@ -284,7 +284,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "9908f42ff54bd835516271348378ab1666011c10fce8ab3968753d61559b5635",
+      "sha256": "30e9f772e25bec5ddbf11a32d963e36e6e360835a91e7c2cf486b801d9101f2d",
       "text": true
     },
     {
@@ -434,12 +434,12 @@
     },
     {
       "path": "playlist-sharing-core.mjs",
-      "sha256": "ed8fce7b79a3f83cc11da41592a5b62d280bbc564c826f072e64250e4c3a8845",
+      "sha256": "0aa258836c4c6f6503959a02369dccd78c7ca37a49c32118651edb25cd74aefd",
       "text": true
     },
     {
       "path": "playlist-sharing.js",
-      "sha256": "c3f784e04936adaa0c6748accea3533f552e8c9e2d3c9dd34825b43b8f575a99",
+      "sha256": "5364843a9a262794388fd82432ef56d6e8751bb635472849ef2bb3268493e86f",
       "text": true
     },
     {

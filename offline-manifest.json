@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "fb73dc6beaf269f2",
+  "revision": "d01a6071b4096711",
   "resources": [
     {
       "path": "accessibility.css",
@@ -284,7 +284,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "30e9f772e25bec5ddbf11a32d963e36e6e360835a91e7c2cf486b801d9101f2d",
+      "sha256": "05493fe12f9dc3d8846e67ab2a3246055619f7cb265d8bd206433ecf4a1df9bd",
       "text": true
     },
     {

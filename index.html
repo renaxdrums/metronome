@@ -5,7 +5,7 @@
 <script>
 /* Clickjacking guard: GitHub Pages cannot send frame-ancestors and a meta CSP ignores it.
    Same-origin frames (MP3 rendering, voice preview) stay allowed; other sites see a blank page.
-   The production build bundles <style> tags into stylesheets, so the guard is set from script. */
+   The production build bundles inline CSS into stylesheets, so the guard is set from script. */
 (()=>{let trusted=window.top===window.self;try{trusted=trusted||window.top.location.origin===location.origin;}catch{}if(!trusted)document.documentElement.style.setProperty('display','none','important');})();
 </script>
 <script>

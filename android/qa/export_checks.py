@@ -32,7 +32,7 @@ def waveform_match(filename, source):
     return {'normalized_waveform_correlation':score,'speech_position_seconds':index/48000,'reference_pcm_sha256':hashlib.sha256(raw).hexdigest(),'reference_samples':source['samples'],'decoded_samples':len(signal),'decoded_peak':float(np.max(np.abs(signal)))}
 
 
-def run_export_checks(api, save_picker, out):
+def run_export_checks(api, save_picker, out, wait_mp3_download):
     js, wait, tap, nav, set_value, check, require=api
 
     def export_audio(kind):
@@ -49,7 +49,7 @@ def run_export_checks(api, save_picker, out):
             require(js('document.querySelector("#mp3ExportSong").options[0].textContent')==title,'Export dialog did not refresh after library edit')
             set_value('#mp3ExportLevel','original' if kind in ['male','fr'] else 'boost')
             tap('#mp3ExportSave')
-            wait('!!document.querySelector("#mp3ExportDownload")&&!document.querySelector("#mp3ExportDownload").hidden',timeout=180)
+            wait_mp3_download(timeout=180)
             filename=js('document.querySelector("#mp3ExportDownload").download');tap('#mp3ExportDownload');data=save_picker(filename)
             result=waveform_match(out/filename,reference)
             tap('#mp3ExportDialog .mp3-actions button:last-child');wait('!document.querySelector("#mp3ExportDialog")')

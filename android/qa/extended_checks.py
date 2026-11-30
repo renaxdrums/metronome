@@ -2,7 +2,7 @@
 import json, time
 
 
-def run_extended_checks(api, api_request):
+def run_extended_checks(api, api_request, type_ascii):
     js, wait, tap, nav, set_value, check, require = api
 
     def text_button(root, text):
@@ -213,7 +213,11 @@ def run_extended_checks(api, api_request):
         require(js('document.querySelector("#sequenceAddMeasure").disabled'),'Ninth measure was not prevented')
         set_value('#measureCount',1)
         tap('#measureList .sequence-more summary');text_button('#measureList .sequence-more-actions','Dupliquer');wait('measures.length',lambda x:x==2)
-        tap('#measureList .sequence-more summary');text_button('#measureList .sequence-more-actions','Renommer');multi_confirm('Mesure QA')
+        tap('#measureList .sequence-more summary');text_button('#measureList .sequence-more-actions','Renommer')
+        wait('document.activeElement===document.querySelector(".multi-modal input")')
+        type_ascii('Mesure QA')
+        wait('document.querySelector(".multi-modal input").value',lambda value:value=='Mesure QA')
+        multi_confirm()
         # The modal closes before its awaited rename continuation updates the model.
         # Require both persisted measure data and the rendered card to agree.
         renamed=wait('({names:measures.map(m=>m.name||""),labels:[...document.querySelectorAll("#measureList .measure-num")].map(e=>e.textContent.trim())})',lambda s:s['names'][0]=='Mesure QA' and s['labels'][0]=='Mesure QA',timeout=6)
@@ -290,10 +294,13 @@ def run_extended_checks(api, api_request):
         finally:restore_tracks(original)
 
     def score_duration_options():
-        nav('metronome');tap('#panicBtn');set_value('#activeNumerator',8);set_value('#activeDenominator',4)
+        nav('metronome');tap('#panicBtn')
+        # Give the notation controls a fresh 8/4 measure independent of earlier edits.
+        js('(()=>{measures=[createMeasure(8,4,120)];activeMeasureIndex=0;renderSequencerList();renderActiveMeasure();return true})()')
         tap('#scorePartitionBtn');wait('!!document.querySelector("#rhythmScore svg")',timeout=30)
         tap('#scoreEditBtn');tap('#scoreFreeMeasureBtn');wait('measures[0].rhythmEditor?.free')
         tap('#rhythmScore [data-event="0"]')
+        wait('document.querySelector(".score-editor-title")?.textContent',lambda value:bool(value and ('Note 1 ' in value or 'Silence 1 ' in value)))
         rows=[]
         try:
             for duration in [1,2,4,8,16,32]:
@@ -302,7 +309,7 @@ def run_extended_checks(api, api_request):
                     disabled=js('document.querySelector('+json.dumps(selector)+').disabled')
                     expected=4/duration*(1.5 if dotted else 1)
                     if disabled:
-                        require(duration==32 and dotted,'Unexpected disabled note duration')
+                        require(duration==32 and dotted,'Unexpected disabled note duration: '+str(duration)+', dotted='+str(dotted))
                         rows.append({'duration':duration,'dotted':dotted,'disabled_by_32nd_note_resolution':True})
                     else:
                         tap(selector);actual=wait('measures[0].rhythmEditor.events[0].end-measures[0].rhythmEditor.events[0].start',lambda x:abs(x-expected)<1e-8)

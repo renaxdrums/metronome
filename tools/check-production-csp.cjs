@@ -46,6 +46,25 @@ const { start, save } = require('../tests/audio-harness.cjs');
     assert(preview.peak > 0.001);
     assert.equal(preview.samples, 48000);
     assert.deepEqual(await p.evaluate(() => window.__policyViolations), []);
+    if (process.env.RENAX_TEST_ANDROID_CSP === '1') {
+      const external = 'https://example.invalid/renax-frame';
+      let requested = false;
+      await p.route(external, (route) => {
+        requested = true;
+        return route.abort();
+      });
+      await p.evaluate((url) => {
+        const frame = document.createElement('iframe');
+        frame.src = url;
+        document.body.append(frame);
+      }, external);
+      await p.waitForFunction(() =>
+        window.__policyViolations.some((v) => v.directive === 'frame-src'),
+      );
+      assert.equal(requested, false, 'Android CSP allowed an external frame request');
+      console.log('PASS Android CSP permits local audio rendering and blocks external frames');
+      return;
+    }
     // Firebase Auth loads GAPI for its popup/iframe transport. Exercise the
     // built page's policy without opening an account or using credentials.
     const googleAuthScript = 'https://apis.google.com/js/api.js?renax-csp-probe';

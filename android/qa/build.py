@@ -5,9 +5,11 @@ import os, re, shutil, subprocess, sys, zipfile, json, hashlib
 root=Path(__file__).resolve().parents[2]
 sdk=Path(os.environ.get('ANDROID_HOME') or os.environ['ANDROID_SDK_ROOT'])
 build=root/'android/build/native-qa'; output=build/'output'; output.mkdir(parents=True,exist_ok=True)
-tools=sdk/'build-tools/35.0.0'; platform=sdk/'platforms/android-35/android.jar'
+target_sdk=int(os.environ.get('RENAX_ANDROID_QA_TARGET','35'))
+if target_sdk not in (35,36):raise ValueError('Unsupported Android QA target')
+tools=sdk/'build-tools/35.0.0'; platform=sdk/f'platforms/android-{target_sdk}/android.jar'
 def run(*args):subprocess.run([str(x) for x in args],check=True,cwd=root)
-run('node','tools/build-production.cjs','--csp')
+run('node','tools/build-production.cjs','--android')
 assets=build/'assets';shutil.copytree(root/'dist/site',assets/'site',dirs_exist_ok=True)
 index=assets/'site/index.html';html=index.read_text()
 html=re.sub(r'<script[^>]+src="offline-cache\.js[^" ]*"[^>]*></script>','',html)
@@ -31,7 +33,7 @@ def compile_apk(name,source,manifest,resources=None):
  run('javac','-source','8','-target','8','-encoding','UTF-8','-bootclasspath',os.pathsep.join([str(tools/'core-lambda-stubs.jar'),str(platform)]),'-d',classes,source)
  run(tools/'d8','--lib',platform,'--min-api','26','--output',dex,*sorted(classes.rglob('*.class')))
  unsigned=build/(name+'-unsigned.apk')
- args=[tools/'aapt2','link','-I',platform,'--manifest',manifest,'--min-sdk-version','26','--target-sdk-version','35','-o',unsigned]
+ args=[tools/'aapt2','link','-I',platform,'--manifest',manifest,'--min-sdk-version','26','--target-sdk-version',str(target_sdk),'-o',unsigned]
  if resources:args.append(resources)
  run(*args)
  with zipfile.ZipFile(unsigned,'a') as z:z.write(dex/'classes.dex','classes.dex')
@@ -42,7 +44,14 @@ def compile_apk(name,source,manifest,resources=None):
  run(tools/'apksigner','verify','--verbose',target)
  run(tools/'zipalign','-c','-p','4',target)
  return target
-app=compile_apk('app',root/'android/app/src/main/java/com/renaxdrums/metronome/MainActivity.java',root/'android/app/src/main/AndroidManifest.xml',build/'resources.zip')
+manifest=build/'AndroidManifest.xml'
+source_manifest=(root/'android/app/src/main/AndroidManifest.xml').read_text(encoding='utf-8')
+updated,count=re.subn(r'android:targetSdkVersion="\d+"',f'android:targetSdkVersion="{target_sdk}"',source_manifest)
+if count!=1:raise ValueError('Expected exactly one manifest targetSdkVersion')
+manifest.write_text(updated,encoding='utf-8')
+app=compile_apk('app',root/'android/app/src/main/java/com/renaxdrums/metronome/MainActivity.java',manifest,build/'resources.zip')
+badging=subprocess.check_output([str(tools/'aapt2'),'dump','badging',str(app)],cwd=root,text=True)
+if f"targetSdkVersion:'{target_sdk}'" not in badging.splitlines():raise RuntimeError('Compiled Android QA target does not match the matrix')
 compile_apk('probe',root/'android/qa/Probe.java',root/'android/qa/AndroidManifest.xml')
 with zipfile.ZipFile(app) as z:
  manifest={n:hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist() if not n.startswith('META-INF/')}

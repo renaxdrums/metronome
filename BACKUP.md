@@ -40,12 +40,12 @@ Le petit morceau du test représente 245 octets de payload, la bibliothèque 290
 
 ## Validation reproductible
 
-Node, Java 21 et Chrome ; installer les dépendances de `tests/firebase/package.json` à partir du lockfile. Les tests utilisent uniquement `demo-renax-backup` et des adresses `example.test`, jamais le projet réel.
+Node, Java 21 et Chromium sont requis. Les tests Firebase partagent les dépendances et le verrou de la racine. Ils utilisent le projet d'émulation `demo-renax-backup` et des adresses `example.test`.
 
 ```text
-node tests/firebase/core.test.mjs
-node tests/firebase/local.test.mjs
-firebase emulators:exec --only firestore,auth --project demo-renax-backup "node tests/firebase/rules.test.mjs && node tests/firebase/browser.test.mjs"
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm exec playwright install chromium
+pnpm test:rules
 ```
 
 Tests exécutés : migration et source conservée, absence de transmission anonyme, quota local et corruption, reprise hors ligne après rechargement, deux appareils, conflit concurrent, suppression contre édition hors ligne, choix des versions, restauration, séparation invités/comptes, règles anonymes/A/B, immutabilité et atomicité. La matrice 4/4, 3/4, 5/4, 6/4, 3/8, 6/8, 9/8, 12/8, 15/8, 18/8, 6/16, 12/16 et Start/Stop/accents est vérifiée en navigateur. Les exports et le moteur sont contrôlés par absence de modification ; aucune mesure de latence matérielle n'est revendiquée. Tests Google réels, annulation de sa fenêtre et quotas Firebase réels restent à vérifier sur le projet configuré, sans générer volontairement des dépenses ni dépasser ses quotas.

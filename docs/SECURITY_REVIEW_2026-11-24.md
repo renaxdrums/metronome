@@ -90,6 +90,11 @@ Sources officielles :
 - L'audit npm du premier commit a signalé deux alertes élevées. Les versions
   verrouillées de `@grpc/grpc-js` et `body-parser` ont été corrigées. Le nouvel
   audit au seuil élevé passe et compte quatre alertes modérées restantes.
+- Les six alertes élevées Dependabot de `main` ont été rapprochées des fichiers
+  audités. La racine utilise les versions corrigées de gRPC et Undici. Cinq
+  alertes provenaient d'un second verrou Firebase non utilisé par la CI. Le
+  verrou secondaire a été retiré, et la suite Firebase conserve le verrou
+  principal. Les alertes de `main` refléteront ce changement après fusion.
 - MobSF et le comportement Android sur téléphone physique restent à vérifier.
 - Les tests navigateur et CPU de synthèse ont réussi avec les empreintes des
   actifs vocaux. Le banc Android fait défiler le rail avec un geste natif avant

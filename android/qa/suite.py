@@ -38,6 +38,9 @@ def tap(selector,scroll=True):
 def click(selector):return js('(()=>{const e=document.querySelector('+json.dumps(selector)+');if(!e)throw Error("Missing control");e.click();return true})()')
 def set_value(selector,value,event='change'):
  return js('(()=>{const e=document.querySelector('+json.dumps(selector)+');if(!e)throw Error("Missing input");e.value='+json.dumps(str(value))+';e.dispatchEvent(new Event('+json.dumps(event)+',{bubbles:true}));return e.value})()')
+def type_ascii(text):
+ if not re.fullmatch(r'[A-Za-z0-9 ]+',text):raise ValueError('Expected ASCII letters, numbers or spaces')
+ adb('shell','input','text',text.replace(' ','%s'))
 def nav(mode):
  if js('document.querySelector("#beatEditor")?.hidden===false'):
   tap('#beatEditor [aria-label="Fermer"]');wait('document.querySelector("#beatEditor").hidden')
@@ -425,7 +428,7 @@ try:
  check('tempo_and_7_8_metric',tempo_and_metric)
  voice_api=(js,wait,tap,nav,set_value,check,require)
  run_control_checks(voice_api)
- run_extended_checks(voice_api,request)
+ run_extended_checks(voice_api,request,type_ascii)
  run_voice_checks(voice_api)
  check('every_sound_bank_scheduled_and_output_signal',banks)
  check('native_touch_play_stop_audio_context',play_stop)

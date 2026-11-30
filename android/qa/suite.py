@@ -34,7 +34,7 @@ def wait(expression,predicate=bool,timeout=20):
  raise AssertionError('Timed out: '+expression+'; last='+str(last)[:400])
 def tap(selector,scroll=True):
  dismiss_launcher_boot_dialog()
- request('tapCss',selector=selector,scroll=scroll)
+ request('tapCss',selector=selector,scroll=scroll,ack=selector in ('#playBtn','#trainBtn','#trainingVisualBtn','#mp3ExportDownload'))
 def click(selector):return js('(()=>{const e=document.querySelector('+json.dumps(selector)+');if(!e)throw Error("Missing control");e.click();return true})()')
 def set_value(selector,value,event='change'):
  return js('(()=>{const e=document.querySelector('+json.dumps(selector)+');if(!e)throw Error("Missing input");e.value='+json.dumps(str(value))+';e.dispatchEvent(new Event('+json.dumps(event)+',{bubbles:true}));return e.value})()')
@@ -329,11 +329,10 @@ def export_midi():
  nav('tracks');js('RENAX_SONGS.restoreNavigation({pane:"songs",view:"playlist",profile:RENAX_SONGS.library.activeProfile,song:null})')
  tap('#mp3ExportOpen');set_value('#songExportFormat','midi');tap('#mp3ExportSave')
  wait('!!document.querySelector("#mp3ExportDownload")&&!document.querySelector("#mp3ExportDownload").hidden')
- name=js('document.querySelector("#mp3ExportDownload").download');tap('#mp3ExportDownload');time.sleep(1)
- if any('documentsui' in n.get('package','') for n in nodes()):
-  data=save_picker(name);summary=midi_summary(data);click('#mp3ExportDialog .mp3-actions button:last-child');return {'native_picker':True,'file':name,'bytes':len(data),'musical_events':summary}
+ name=js('document.querySelector("#mp3ExportDownload").download');tap('#mp3ExportDownload')
+ data=save_picker(name);summary=midi_summary(data)
  click('#mp3ExportDialog .mp3-actions button:last-child')
- raise AssertionError('Native MIDI save picker did not open')
+ return {'native_picker':True,'file':name,'bytes':len(data),'musical_events':summary}
 
 def export_mp3():
  nav('tracks');js('RENAX_SONGS.restoreNavigation({pane:"songs",view:"playlist",profile:RENAX_SONGS.library.activeProfile,song:null})')

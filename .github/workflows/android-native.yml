@@ -22,6 +22,7 @@ jobs:
           - api: 34
             target: default # AOSP image, as on API 35/36; release does not require Play services.
             gpu: lavapipe # Mesa software rendering avoids the crashing SwiftShader backend.
+            cores: 3
           - api: 35
             target: default
           - api: 36
@@ -53,10 +54,14 @@ jobs:
         run: python3 android/qa/build.py
       - name: Test on Android
         uses: reactivecircus/android-emulator-runner@4c44018e59b437e86cdfc41da381398f93ed8808 # v2
+        env:
+          # Keep Mesa software rendering from taking every host thread during the audio checks.
+          LP_NUM_THREADS: ${{ matrix.api == 34 && '2' || '' }}
         with:
           api-level: ${{ matrix.api }}
           target: ${{ matrix.target }}
           arch: x86_64
+          cores: ${{ matrix.cores || 2 }}
           emulator-build: ${{ matrix.emulator_build }}
           ram-size: 6144
           emulator-options: -no-window -gpu ${{ matrix.gpu || 'swiftshader' }} -feature -Vulkan -noaudio -no-boot-anim -camera-back none -no-snapshot -skin 1080x2340 -memory 6144 -show-kernel -verbose

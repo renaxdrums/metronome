@@ -175,12 +175,13 @@ public final class Probe extends Instrumentation {
       int[] location=new int[2];runOnMainSync(()->web.getLocationOnScreen(location));
       double scale=web.getWidth()/r.getDouble("w");
       int count=q.optInt("count",1),interval=q.optInt("intervalMs",250);
+      boolean acknowledge=count>1||q.optBoolean("ack",false);
       if(count<1||count>10||interval<100||interval>1500)throw new IllegalArgumentException("Invalid native tap series");
       // A synchronous OS injection does not acknowledge a WebView click. Wait
       // for each actual trusted click before the next gesture. Layout is read
       // again below; a compositor barrier here can itself exceed the app's
       // two-second tap reset. Never manufacture or retry a missing native tap.
-      if(count>1)evaluate("(()=>{const e=document.querySelector("+selector+");window.__qaNativeTapCount=0;window.__qaNativeTapAck=event=>{if(event.isTrusted)__qaNativeTapCount++};e.addEventListener('click',__qaNativeTapAck);return true})()");
+      if(acknowledge)evaluate("(()=>{const e=document.querySelector("+selector+");window.__qaNativeTapCount=0;window.__qaNativeTapAck=event=>{if(event.isTrusted&&event.composedPath().includes(e))__qaNativeTapCount++};window.addEventListener('click',__qaNativeTapAck,true);return true})()");
       try { for(int i=0;i<count;i++){
         long started=SystemClock.uptimeMillis();
         if(i>0){
@@ -189,7 +190,7 @@ public final class Probe extends Instrumentation {
           scale=web.getWidth()/r.getDouble("w");
         }
         pointer(location[0]+(int)Math.round(r.getDouble("x")*scale),location[1]+(int)Math.round(r.getDouble("y")*scale));
-        if(count>1){
+        if(acknowledge){
           long clickDeadline=SystemClock.uptimeMillis()+5000;
           while(((Number)evaluate("window.__qaNativeTapCount")).intValue()!=i+1){
             if(SystemClock.uptimeMillis()>=clickDeadline)throw new TimeoutException("Native tap "+(i+1)+" did not produce exactly one trusted click");
@@ -197,7 +198,7 @@ public final class Probe extends Instrumentation {
           }
         }
         if(i+1<count)SystemClock.sleep(Math.max(0,interval-(SystemClock.uptimeMillis()-started)));
-      }} finally { if(count>1)evaluate("(()=>{document.querySelector("+selector+")?.removeEventListener('click',__qaNativeTapAck);delete window.__qaNativeTapAck;delete window.__qaNativeTapCount;return true})()"); }
+      }} finally { if(acknowledge)evaluate("(()=>{window.removeEventListener('click',__qaNativeTapAck,true);delete window.__qaNativeTapAck;delete window.__qaNativeTapCount;return true})()"); }
       return true;
     }
     if(action.equals("nodes")){JSONArray list=new JSONArray();nodes(getUiAutomation().getRootInActiveWindow(),list,0);return list;}

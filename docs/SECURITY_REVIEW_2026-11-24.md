@@ -16,7 +16,8 @@ Cette PR prépare des protections ; elle ne constitue pas une autorisation de pu
   modèles Hugging Face restent distants ; leurs redirections et le chargement
   dynamique doivent être contrôlés sur appareil réel avant publication.
   Le build Android applique une CSP dédiée qui retire les origines Firebase et
-  Google et interdit les cadres et images distantes.
+  Google et interdit les images et cadres distants. Le rendu de l'export MP3
+  utilise un cadre isolé de la même origine, couvert par un test CSP dédié.
 - La signature Android échoue si un seul des deux fichiers de signature est
   présent. La création d'une nouvelle identité exige `-CreateSigningKey`.
   La clé et son mot de passe protégé restent exclus de Git.

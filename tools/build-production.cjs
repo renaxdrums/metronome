@@ -135,7 +135,7 @@ function prepareOutput() {
         ? ''
         : ' https://www.gstatic.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com'),
     android
-      ? "frame-src 'none'"
+      ? "frame-src 'self'"
       : "frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://www.google.com https://recaptcha.google.com",
   ].join('; ');
   fs.writeFileSync(path.join(parent, 'csp-candidate.txt'), policy + '\n');

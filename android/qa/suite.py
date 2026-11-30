@@ -120,7 +120,13 @@ def dismiss_launcher_boot_dialog():
  require(request('nativeFile',filename=action),'Could not dismiss the unrelated emulator boot error')
  launcher_boot_dialogs.append({'title':found[0],'action':action+' through native accessibility','application_anr_dismissed':False})
  print('Emulator startup: dismissed unrelated system ANR using '+action+': '+found[0],flush=True)
- request('resume');wait('document.hasFocus()')
+ # The launcher may still be closing when the first foreground request is sent.
+ deadline=time.monotonic()+30
+ while time.monotonic()<deadline:
+  if js('document.hasFocus()'):return
+  request('resume')
+  time.sleep(1)
+ raise AssertionError('WebView did not regain focus after the emulator launcher dialog closed')
 
 def wait_native_file(filename):
  deadline=time.monotonic()+10
@@ -329,7 +335,7 @@ def export_midi():
 def export_mp3():
  nav('tracks');js('RENAX_SONGS.restoreNavigation({pane:"songs",view:"playlist",profile:RENAX_SONGS.library.activeProfile,song:null})')
  set_value('#volumeSlider',80,'input')
- tap('#mp3ExportOpen');tap('#mp3ExportSave');wait('!!document.querySelector("#mp3ExportDownload")&&!document.querySelector("#mp3ExportDownload").hidden',timeout=120)
+ tap('#mp3ExportOpen');tap('#mp3ExportSave');wait_mp3_download(timeout=120)
  name=js('document.querySelector("#mp3ExportDownload").download');tap('#mp3ExportDownload');data=save_picker(name)
  require(len(data)>100 and (data.startswith(b'ID3') or data[0]==255),'Invalid MP3 output')
  decoded=subprocess.run(['ffmpeg','-v','error','-i',str(out/name),'-f','f32le','-ac','1','-ar','48000','-'],capture_output=True,check=True,timeout=30).stdout
@@ -338,6 +344,9 @@ def export_mp3():
  require(len(samples)>48000 and all(math.isfinite(x) for x in samples),'MP3 cannot be decoded as finite audio')
  peak=max(abs(x) for x in samples);require(peak>1e-5,'Silent MP3')
  click('#mp3ExportDialog .mp3-actions button:last-child');return {'file':name,'bytes':len(data),'native_picker':True,'decoded_samples':len(samples),'peak':peak}
+def wait_mp3_download(timeout):
+ state=wait('({ready:document.querySelector("#mp3ExportDownload")?.hidden===false, busy:document.querySelector("#mp3ExportSave")?.disabled===true, status:document.querySelector("#mp3ExportStatus")?.textContent})',lambda value:value['ready'] or not value['busy'],timeout=timeout)
+ require(state['ready'],'MP3 generation ended before download: '+str(state.get('status')))
 def no_recording_permissions():
  permissions=request('declaredPermissions')
  require(permissions==['android.permission.INTERNET'],'Unexpected application permissions: '+str(permissions))
@@ -434,7 +443,7 @@ try:
  check('native_json_rejects_invalid_schema_syntax_and_oversize',import_invalid_json)
  check('native_mp3_export_and_signature',export_mp3)
  check('native_midi_export',export_midi)
- run_export_checks(voice_api,save_picker,out)
+ run_export_checks(voice_api,save_picker,out,wait_mp3_download)
  check('native_export_cancel_and_cleanup',export_cancel)
  check('native_export_above_20_MiB_bytes',export_large)
  check('screen_awake_only_during_playback',screen_policy)

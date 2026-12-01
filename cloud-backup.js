@@ -307,7 +307,14 @@ function renderPanel(){
     const syncButton=button(failure?'Réessayer la synchronisation':'Actualiser la synchronisation',optionActions,sync);syncButton.setAttribute('aria-label','Réessayer la synchronisation');
     const importButton=button('Importer les morceaux locaux',optionActions,importGuest);importButton.id='backupImportGuest';importButton.setAttribute('aria-label','Importer les morceaux sans compte');
     button('Lier Google à ce compte',optionActions,()=>authenticate('google'),!providers.google);
-    if(accountDeletionEnabled){const remove=button('Supprimer mon compte',optionActions,confirmAccountDeletion);remove.classList.add('backup-delete-account');}
+    const remove=button('Supprimer mon compte',optionActions,confirmAccountDeletion,!accountDeletionEnabled);
+    remove.classList.add('backup-delete-account');
+    if(!accountDeletionEnabled){
+      const hint=element('p','La suppression du compte est temporairement indisponible.',optionActions);
+      hint.className='backup-hint';
+      hint.id='backupDeleteAccountHint';
+      remove.setAttribute('aria-describedby',hint.id);
+    }
     const signout=button('Se déconnecter',root,async()=>{await sdk.auth.signOut(auth);sessionStorage.removeItem('renax-index2-auth-enabled');localStorage.removeItem(rememberKey);remember=false;});signout.classList.add('backup-signout');signout.style.borderColor='var(--cyan)';backupIcon(signout,'login');signout.querySelector('svg').style.color='var(--orange)';signout.querySelector('svg').style.transform='rotate(180deg)';
     // JSON controls stay in the dedicated local backup view.
     for(const [id,conflict] of Object.entries(storage.state?.conflicts||{})){

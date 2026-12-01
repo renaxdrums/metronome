@@ -34,7 +34,7 @@ def wait(expression,predicate=bool,timeout=20):
  raise AssertionError('Timed out: '+expression+'; last='+str(last)[:400])
 def tap(selector,scroll=True):
  dismiss_launcher_boot_dialog()
- request('tapCss',selector=selector,scroll=scroll,ack=selector in ('#playBtn','#trainBtn','#trainingVisualBtn','#mp3ExportDownload'))
+ request('tapCss',selector=selector,scroll=scroll,ack=selector in ('#playBtn','#trainBtn','#trainingVisualBtn','#mp3ExportDownload','#panicBtn'))
 def click(selector):return js('(()=>{const e=document.querySelector('+json.dumps(selector)+');if(!e)throw Error("Missing control");e.click();return true})()')
 def set_value(selector,value,event='change'):
  return js('(()=>{const e=document.querySelector('+json.dumps(selector)+');if(!e)throw Error("Missing input");e.value='+json.dumps(str(value))+';e.dispatchEvent(new Event('+json.dumps(event)+',{bubbles:true}));return e.value})()')
@@ -96,7 +96,7 @@ def start_probe(suffix):
  while time.monotonic()<deadline:
   if process.poll() is not None:raise RuntimeError('Instrumentation exited: '+(out/('instrumentation-'+suffix+'.txt')).read_text())
   try:
-   state=ready();dismiss_launcher_boot_dialog();return state
+   state=ready();dismiss_launcher_boot_dialog(at_startup=True);return state
   except (OSError,ValueError,TypeError):time.sleep(.5)
  raise TimeoutError('Native QA probe did not become ready')
 def stop_probe():
@@ -113,7 +113,7 @@ def native_click_text(texts):
  found=[n for n in choices if n['text'].strip().casefold() in wanted or n['desc'].strip().casefold() in wanted or any(n['desc'].strip().casefold()=='preview the file '+w for w in wanted)]
  if not found:raise AssertionError('Native control missing: '+str(texts)+'; available='+str([(n['text'],n['desc']) for n in choices])[:1600])
  n=next((n for n in found if n['clickable']),found[-1]);request('tap',x=n['x'],y=n['y'])
-def dismiss_launcher_boot_dialog():
+def dismiss_launcher_boot_dialog(at_startup=False):
  titles={"Quickstep isn't responding","Quickstep isn’t responding","Launcher3 isn't responding","Launcher3 isn’t responding","System UI isn't responding","System UI isn’t responding"}
  current=nodes();found=[n['text'] for n in current if n.get('package')=='android' and n['text'] in titles]
  if not found:return
@@ -124,11 +124,18 @@ def dismiss_launcher_boot_dialog():
  launcher_boot_dialogs.append({'title':found[0],'action':action+' through native accessibility','application_anr_dismissed':False})
  print('Emulator startup: dismissed unrelated system ANR using '+action+': '+found[0],flush=True)
  # The launcher may still be closing when the first foreground request is sent.
- deadline=time.monotonic()+30
+ deadline=time.monotonic()+(8 if at_startup else 30)
  while time.monotonic()<deadline:
   if js('document.hasFocus()'):return
   request('resume')
   time.sleep(1)
+ if at_startup:
+  # The launcher may have left the original activity without a focused window.
+  # Recreate it once before testing any controls. Preserve state mid-suite.
+  request('relaunch')
+  ready()
+  wait('document.hasFocus()',timeout=30)
+  return
  raise AssertionError('WebView did not regain focus after the emulator launcher dialog closed')
 
 def wait_native_file(filename):

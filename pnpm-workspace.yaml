@@ -4,3 +4,4 @@ minimumReleaseAgeExclude:
 overrides:
   '@grpc/grpc-js@<1.13.6': 1.14.6
   'body-parser@>=2.0.0 <2.4.0': 2.4.0
+  'cross-spawn@>=7.0.0 <7.1.0': 7.1.0

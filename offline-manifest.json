@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "6717e318ea13ad9a",
+  "revision": "291bc681cb801d52",
   "resources": [
     {
       "path": "accessibility.css",
@@ -139,7 +139,7 @@
     },
     {
       "path": "cloud-backup.js",
-      "sha256": "a323b694174aa2fadf4ec8510000aa97ea6e2b7dd4763f45b229f32370821a53",
+      "sha256": "a25f65695fcf1cb29f949fe4d45a0594931784b84bb869a2f946081b5dbfc5c8",
       "text": true
     },
     {
@@ -284,7 +284,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "22f5df747336b7fcad3be7671054cc9eb5b8153e9276ba86d37fc4c71273af6e",
+      "sha256": "6d8f43383194d84d7085c88a59c2b699e83ce4445d9121a5cdb94459c598a2fb",
       "text": true
     },
     {

@@ -49,7 +49,7 @@ Mise en service, dans cet ordre :
 3. Passer `accountDeletionEnabled` à `true` dans `firebase-config.js` et publier.
 4. Déclarer l’URL du site comme lien de suppression des données dans Play Console.
 
-Tant que l’extension n’est pas installée, le bouton reste masqué : l’interface ne
+Tant que l’extension n’est pas installée, le bouton reste désactivé dans les options du compte : l’interface ne
 promet jamais un effacement que le serveur n’effectue pas.
 
 ## Ordre de déploiement des règles

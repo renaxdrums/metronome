@@ -1,5 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
+const http = require('node:http');
 const { start, save } = require('../tests/audio-harness.cjs');
 
 (async () => {
@@ -87,6 +88,68 @@ const { start, save } = require('../tests/audio-harness.cjs');
     );
     assert.equal(googleAuthTransport, true, 'Production CSP blocks Firebase Google Auth transport');
     assert.deepEqual(await p.evaluate(() => window.__policyViolations), []);
+    // reCAPTCHA Enterprise (App Check) stays allowed; other www.google.com paths,
+    // such as JSONP search endpoints usable as CSP bypass gadgets, are refused.
+    const recaptchaScript = 'https://www.google.com/recaptcha/enterprise.js?renax-csp-probe';
+    await p.route(recaptchaScript, (route) =>
+      route.fulfill({ contentType: 'text/javascript', body: 'window.__recaptchaLoaded = true;' }),
+    );
+    let jsonpRequested = false;
+    const jsonpGadget =
+      'https://www.google.com/complete/search?client=chrome&q=renax&callback=renaxProbe';
+    await p.route(jsonpGadget, (route) => {
+      jsonpRequested = true;
+      return route.abort();
+    });
+    const googleScripts = await p.evaluate(
+      ([allowed, gadget]) =>
+        Promise.all(
+          [allowed, gadget].map(
+            (url) =>
+              new Promise((resolve) => {
+                const script = document.createElement('script');
+                script.onload = () => resolve(true);
+                script.onerror = () => resolve(false);
+                script.src = url;
+                document.head.append(script);
+              }),
+          ),
+        ),
+      [recaptchaScript, jsonpGadget],
+    );
+    assert.deepEqual(googleScripts, [true, false]);
+    assert.equal(jsonpRequested, false, 'Production CSP allowed a www.google.com JSONP endpoint');
+    await p.evaluate(() => (window.__policyViolations.length = 0));
+    // Clickjacking guard: a cross-origin parent receives a blank page. The hostile page
+    // is served by a second real loopback server (another origin, same address space):
+    // Chrome's local network access checks block frames from routed or public pages.
+    const hostileServer = http.createServer((request, response) => {
+      response.setHeader('Content-Type', 'text/html');
+      response.end('<!doctype html><iframe src="' + h.url + '" width="800" height="600"></iframe>');
+    });
+    await new Promise((resolve) => hostileServer.listen(0, '127.0.0.1', resolve));
+    const attacker = await h.browser.newPage();
+    try {
+      await attacker.goto('http://127.0.0.1:' + hostileServer.address().port + '/');
+      const framed = attacker.frames().find((frame) => frame !== attacker.mainFrame());
+      // The frame starts on about:blank; wait for the application document itself.
+      await framed.waitForFunction(
+        () => location.href !== 'about:blank' && document.readyState !== 'loading',
+      );
+      assert(framed.url().startsWith(h.url), 'The hostile page did not frame the application');
+      assert.equal(
+        await framed.evaluate(() => getComputedStyle(document.documentElement).display),
+        'none',
+        'Cross-origin framing must hide the application',
+      );
+    } finally {
+      await attacker.close();
+      hostileServer.close();
+    }
+    assert.notEqual(
+      await p.evaluate(() => getComputedStyle(document.documentElement).display),
+      'none',
+    );
     const cdnProbe = await p.evaluate(async () => {
       const bad = 'https://cdn.jsdelivr.net/npm/unapproved-renax-csp-probe@1.0.0/index.js';
       const script = document.createElement('script');
@@ -123,6 +186,9 @@ const { start, save } = require('../tests/audio-harness.cjs');
     save('production-csp-results.json', {
       preview,
       googleAuthTransport,
+      recaptchaAllowed: true,
+      googleJsonpBlocked: true,
+      crossOriginFrameHidden: true,
       blockedInline: true,
       unapprovedCdnBlocked: true,
       errors,

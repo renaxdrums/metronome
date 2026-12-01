@@ -123,10 +123,17 @@ function prepareOutput() {
     "object-src 'none'",
     "form-action 'self'",
     `script-src 'self' 'wasm-unsafe-eval' ${cdnSources} ` +
-      (android ? '' : 'https://www.gstatic.com https://www.google.com https://apis.google.com ') +
+      // Path-scoped Google sources: Firebase SDK, reCAPTCHA Enterprise (App Check) and
+      // the Auth popup transport. The whole www.google.com host would allow JSONP
+      // endpoints that bypass the policy.
+      (android
+        ? ''
+        : 'https://www.gstatic.com/firebasejs/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://apis.google.com ') +
       hashes.join(' '),
     "style-src 'self' 'unsafe-inline'",
-    android ? "img-src 'self' data: blob:" : "img-src 'self' data: blob: https:",
+    android
+      ? "img-src 'self' data: blob:"
+      : "img-src 'self' data: blob: https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/",
     "font-src 'self' data:",
     "media-src 'self' blob:",
     "worker-src 'self' blob:",

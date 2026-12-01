@@ -1,7 +1,7 @@
 /* Live playlist sharing is independent of the metronome scheduler. */
 import {firebaseConfig,appCheckSiteKey,emulator} from './firebase-config.js';
 import {SHARE_ID_PATTERN,shareIdInLink,publicShareLink,
-  addOrUpdateSharedPlaylist,exportSharePayload} from './playlist-sharing-core.mjs';
+  addOrUpdateSharedPlaylist,exportSharePayload,reserveSharePermit} from './playlist-sharing-core.mjs';
 
 const api=window.RENAX_SONGS,storage=window.RENAX_STORAGE;
 const version='12.16.0',base='https://www.gstatic.com/firebasejs/'+version+'/';
@@ -99,7 +99,9 @@ async function publishOne(id,shareId,uid,source) {
     const old=snapshot.data();
     if(old.ownerUid!==uid||old.profileId!==id||old.revoked)throw Error('Ce lien ne peut plus être modifié.');
     if(old.payload===payload)return;
+    const commitPermit=await reserveSharePermit(sdk.firestore,db,tx,uid,shareId,false);
     tx.update(ref,{payload,revision:old.revision+1,updatedAt:sdk.firestore.serverTimestamp()});
+    commitPermit();
   });
 }
 async function publishUpdates() {
@@ -128,7 +130,10 @@ async function revokeShare(profileId,shareId,uid) {
     if(!snapshot.exists())throw Error('Lien déjà désactivé ou introuvable.');
     const old=snapshot.data();
     if(old.ownerUid!==uid||old.profileId!==profileId||old.revoked)throw Error('Ce lien ne peut pas être désactivé.');
-    transaction.update(ref,{revoked:true,revision:old.revision+1,updatedAt:sdk.firestore.serverTimestamp()});
+    const commitPermit=await reserveSharePermit(sdk.firestore,db,transaction,uid,shareId,false);
+    // The playlist content is erased with the revocation; only an empty stub remains.
+    transaction.update(ref,{revoked:true,payload:'',revision:old.revision+1,updatedAt:sdk.firestore.serverTimestamp()});
+    commitPermit();
   });
   const map=outbound(uid);
   if(map[profileId]===shareId){delete map[profileId];putOutbound(uid,map);}
@@ -179,9 +184,14 @@ async function share(profileId) {
     await publishOne(profileId,shareId,uid,profile);
   }else{
     shareId=crypto.randomUUID().replace(/-/g,'');
-    await sdk.firestore.setDoc(shareRef(sdk,db,shareId),{
-      schema:1,ownerUid:uid,profileId,revision:1,payload,revoked:false,
-      createdAt:sdk.firestore.serverTimestamp(),updatedAt:sdk.firestore.serverTimestamp()
+    const created=shareId;
+    await sdk.firestore.runTransaction(db,async tx=>{
+      const commitPermit=await reserveSharePermit(sdk.firestore,db,tx,uid,created,true);
+      tx.set(shareRef(sdk,db,created),{
+        schema:1,ownerUid:uid,profileId,revision:1,payload,revoked:false,
+        createdAt:sdk.firestore.serverTimestamp(),updatedAt:sdk.firestore.serverTimestamp()
+      });
+      commitPermit();
     });
     if(scope!==storage.scope||uid!==window.RENAX_BACKUP?.status.account)throw Error('Compte changé pendant le partage.');
     map[profileId]=shareId;

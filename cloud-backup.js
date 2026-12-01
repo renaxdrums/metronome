@@ -1,6 +1,8 @@
 import * as core from './sync-core.js?v=20261008-auto-sync';
 import * as configuration from './firebase-config.js';
+import {reserveSharePermit} from './playlist-sharing-core.mjs';
 const {firebaseConfig,providers,appCheckSiteKey,emulator}=configuration;
+const accountDeletionEnabled=configuration.accountDeletionEnabled===true;
 const writeBudgetEnabled=configuration.cloudWriteBudgetEnabled===true||Boolean(emulator);
 const storage=window.RENAX_STORAGE,api=window.RENAX_SONGS;
 await storage.ready;
@@ -150,6 +152,70 @@ async function authenticate(method,creating=false){
     else if(method==='google'){const provider=new sdk.auth.GoogleAuthProvider();if(account)await sdk.auth.linkWithPopup(account,provider);else await sdk.auth.signInWithPopup(auth,provider);}
   }catch(error){say(message,friendly(error));}
 }
+// Account deletion (GDPR erasure, Google Play account deletion requirement).
+// The client never deletes Firestore documents itself: after a fresh
+// re-authentication it erases the content of its public links, then deletes
+// the Auth account; the "Delete User Data" extension erases users/{uid}.
+async function eraseOwnedShares(uid){
+  const query=sdk.firestore.query(sdk.firestore.collection(db,'playlistShares'),sdk.firestore.where('ownerUid','==',uid),sdk.firestore.limit(200));
+  const snapshot=await sdk.firestore.getDocsFromServer(query);
+  for(const share of snapshot.docs){
+    if(share.data().revoked&&share.data().payload==='')continue;
+    for(let attempt=0;;attempt++){
+      try{
+        await sdk.firestore.runTransaction(db,async transaction=>{
+          const current=await transaction.get(share.ref);
+          if(!current.exists())return;
+          const old=current.data();
+          if(old.ownerUid!==uid||old.revoked&&old.payload==='')return;
+          const commitPermit=await reserveSharePermit(sdk.firestore,db,transaction,uid,share.id,false);
+          transaction.update(share.ref,{revoked:true,payload:'',revision:old.revision+1,updatedAt:sdk.firestore.serverTimestamp()});
+          commitPermit();
+        });
+        break;
+      }catch(error){
+        if(error.code!=='share/rate-limit'||attempt>=3)throw error;
+        await new Promise(resolve=>setTimeout(resolve,error.retryAfter));
+      }
+    }
+  }
+  try{localStorage.removeItem('renax-playlist-outbound-v1:'+uid);}catch{/* Storage may be full or blocked. */}
+}
+async function reauthenticate(user,password){
+  const methods=user.providerData.map(provider=>provider.providerId);
+  if(methods.includes('password')){
+    if(!password)throw Error('Saisis ton mot de passe pour confirmer la suppression.');
+    await sdk.auth.reauthenticateWithCredential(user,sdk.auth.EmailAuthProvider.credential(user.email,password));
+  }else if(user.providerData.some(provider=>provider.providerId==='google.com'))await sdk.auth.reauthenticateWithPopup(user,new sdk.auth.GoogleAuthProvider());
+  else throw Error('Méthode de connexion non prise en charge pour la suppression.');
+}
+function confirmAccountDeletion(){
+  const user=auth?.currentUser;if(!user||!accountDeletionEnabled)return;
+  const usesPassword=user.providerData.some(provider=>provider.providerId==='password');
+  const dialog=document.createElement('dialog');dialog.className='song-confirmation';dialog.setAttribute('aria-label','Supprimer le compte');
+  element('h3','Supprimer le compte',dialog);
+  element('p','Ton compte, tes sauvegardes en ligne et leur historique seront supprimés définitivement. Tes liens de playlist seront désactivés et vidés. Cette action est irréversible. Les copies locales de cet appareil restent disponibles.',dialog).className='song-confirm-message';
+  let password=null;
+  if(usesPassword){const label=element('label','Mot de passe actuel',dialog);password=element('input',undefined,label);password.type='password';password.autocomplete='current-password';password.className='song-name-input';}
+  const status=element('p','',dialog);status.className='backup-error';status.setAttribute('role','alert');
+  const actions=element('div',undefined,dialog);actions.className='song-confirm-actions';
+  const close=()=>{dialog.close();dialog.remove();};
+  const confirmButton=element('button','Supprimer définitivement',actions);confirmButton.type='button';confirmButton.className='btn';
+  const cancelButton=element('button','Annuler',actions);cancelButton.type='button';cancelButton.className='btn';
+  cancelButton.onclick=close;dialog.addEventListener('cancel',()=>dialog.remove());
+  confirmButton.onclick=async()=>{
+    confirmButton.disabled=cancelButton.disabled=true;status.textContent='Suppression en cours…';
+    try{
+      if(auth.currentUser?.uid!==user.uid)throw Error('Le compte a changé. Aucune donnée supprimée.');
+      await reauthenticate(user,password?.value);
+      await eraseOwnedShares(user.uid);
+      await sdk.auth.deleteUser(user);
+      sessionStorage.removeItem('renax-index2-auth-enabled');localStorage.removeItem(rememberKey);remember=false;
+      close();say('Compte supprimé. Les données en ligne sont en cours d’effacement.');
+    }catch(error){status.textContent=error.code?friendly(error):error.message;confirmButton.disabled=cancelButton.disabled=false;}
+  };
+  document.body.append(dialog);dialog.showModal();(password||cancelButton).focus();
+}
 function putSong(library,payload){const next=core.copy(library);let profile=next.profiles.find(p=>p.id===payload.profileId);if(!profile){profile={id:payload.profileId,name:'Profil restauré',songs:[]};next.profiles.push(profile);}const index=profile.songs.findIndex(s=>s.id===payload.song.id);if(index<0)profile.songs.push(core.copy(payload.song));else profile.songs[index]=core.copy(payload.song);return next;}
 async function resolve(id,choice){try{const conflict=storage.state.conflicts[id];let next=core.resolveConflict(storage.state,id,choice,()=>crypto.randomUUID());
   if(choice==='local'&&!conflict.local.deleted){const payload=JSON.parse(conflict.local.payload);if(payload.type==='song'){next.library=putSong(next.library,payload);next=core.stage(next,next.library,()=>crypto.randomUUID());}}
@@ -241,6 +307,7 @@ function renderPanel(){
     const syncButton=button(failure?'Réessayer la synchronisation':'Actualiser la synchronisation',optionActions,sync);syncButton.setAttribute('aria-label','Réessayer la synchronisation');
     const importButton=button('Importer les morceaux locaux',optionActions,importGuest);importButton.id='backupImportGuest';importButton.setAttribute('aria-label','Importer les morceaux sans compte');
     button('Lier Google à ce compte',optionActions,()=>authenticate('google'),!providers.google);
+    if(accountDeletionEnabled){const remove=button('Supprimer mon compte',optionActions,confirmAccountDeletion);remove.classList.add('backup-delete-account');}
     const signout=button('Se déconnecter',root,async()=>{await sdk.auth.signOut(auth);sessionStorage.removeItem('renax-index2-auth-enabled');localStorage.removeItem(rememberKey);remember=false;});signout.classList.add('backup-signout');signout.style.borderColor='var(--cyan)';backupIcon(signout,'login');signout.querySelector('svg').style.color='var(--orange)';signout.querySelector('svg').style.transform='rotate(180deg)';
     // JSON controls stay in the dedicated local backup view.
     for(const [id,conflict] of Object.entries(storage.state?.conflicts||{})){

@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8">
 <script>
+/* Clickjacking guard: GitHub Pages cannot send frame-ancestors and a meta CSP ignores it.
+   Same-origin frames (MP3 rendering, voice preview) stay allowed; other sites see a blank page.
+   The production build bundles inline CSS into stylesheets, so the guard is set from script. */
+(()=>{let trusted=window.top===window.self;try{trusted=trusted||window.top.location.origin===location.origin;}catch{}if(!trusted)document.documentElement.style.setProperty('display','none','important');})();
+</script>
+<script>
 /* Open the metronome directly; legacy home and unknown tool links use it too. */
 (()=>{const tool=new URL(location.href).searchParams.get('tool');document.documentElement.dataset.tool=tool==='tuner'?'tuner':'metronome';})();
 </script>
@@ -469,8 +475,8 @@
   <script src="amorce-song.js?v=8ce54d637c8f"></script>
   <script src="song-tempo-ramp.js?v=482b1f3317b1"></script>
   <script src="songs-index2.js?v=4197b45900da"></script>
-  <script type="module" src="cloud-backup.js?v=de176ef95986"></script>
-  <script type="module" src="playlist-sharing.js?v=c3f784e04936"></script>
+  <script type="module" src="cloud-backup.js?v=a323b694174a"></script>
+  <script type="module" src="playlist-sharing.js?v=5364843a9a26"></script>
   <script>
     // Index 2 : ouvrir les morceaux de la playlist avec les sections repliées.
     (() => {

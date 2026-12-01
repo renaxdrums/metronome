@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {initializeTestEnvironment,assertSucceeds,assertFails} from '@firebase/rules-unit-testing';
 import {doc,getDoc,getDocs,collection,query,where,limit,setDoc,updateDoc,writeBatch,serverTimestamp,deleteDoc,runTransaction,Timestamp} from 'firebase/firestore';
+import * as firestoreModule from 'firebase/firestore';
+import {reserveSharePermit} from '../../playlist-sharing-core.mjs';
 const environment=await initializeTestEnvironment({projectId:'demo-renax-backup',firestore:{host:'127.0.0.1',port:8080,rules:fs.readFileSync(new URL('../../firestore.rules',import.meta.url),'utf8')}});
 try{
 await environment.clearFirestore();const a=environment.authenticatedContext('accountA').firestore(),b=environment.authenticatedContext('accountB').firestore(),guest=environment.unauthenticatedContext().firestore();
@@ -58,22 +60,55 @@ const shareData={
   schema:1,ownerUid:'accountA',profileId:'playlist-1',revision:1,payload:'{"id":"playlist-1","name":"Concert","songs":[]}',
   revoked:false,createdAt:serverTimestamp(),updatedAt:serverTimestamp()
 };
+// Every share write consumes one permit of users/{uid}/limits/shares in the same commit.
+async function sharePermit(tx,db,uid,id,creating){
+  const limitRef=doc(db,'users/'+uid+'/limits/shares');
+  const snap=await tx.get(limitRef),old=snap.exists()?snap.data():null;
+  const reset=!old||Date.now()>=old.windowStart.toMillis()+60000;
+  return ()=>tx.set(limitRef,{windowStart:reset?serverTimestamp():old.windowStart,count:reset?1:old.count+1,total:(old?.total??0)+(creating?1:0),shareId:id,updatedAt:serverTimestamp()});
+}
+// Hostile clients skip the application's checks: they reserve permits directly.
+const shareWrite=(db,uid,id,value,creating=false)=>runTransaction(db,async tx=>{
+  const commitPermit=await sharePermit(tx,db,uid,id,creating);
+  if(creating)tx.set(doc(db,'playlistShares/'+id),value);else tx.update(doc(db,'playlistShares/'+id),value);
+  commitPermit();
+});
+// Legitimate writes use the application's own permit code against the real rules.
+const appShareWrite=(db,uid,id,value,creating=false)=>runTransaction(db,async tx=>{
+  const commitPermit=await reserveSharePermit(firestoreModule,db,tx,uid,id,creating);
+  if(creating)tx.set(doc(db,'playlistShares/'+id),value);else tx.update(doc(db,'playlistShares/'+id),value);
+  commitPermit();
+});
 await assertFails(setDoc(doc(guest,'playlistShares/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'),shareData));
-await assertFails(setDoc(doc(b,'playlistShares/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'),shareData));
-await assertSucceeds(setDoc(shareRef,shareData));
+await assertFails(shareWrite(b,'accountB','bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',shareData,true)); // ownerUid is accountA.
+await assertFails(setDoc(shareRef,shareData)); // No permit, no share.
+await assertSucceeds(appShareWrite(a,'accountA',shareId,shareData,true));
+assert.equal((await getDoc(doc(a,'users/accountA/limits/shares'))).data().total,1);
+await assertFails(getDoc(doc(b,'users/accountA/limits/shares')));
 await assertSucceeds(getDoc(doc(guest,'playlistShares/'+shareId)));
 await assertSucceeds(getDoc(doc(b,'playlistShares/'+shareId)));
 await assertFails(getDocs(collection(guest,'playlistShares')));
 await assertFails(getDocs(collection(a,'playlistShares')));
 await assertSucceeds(getDocs(query(collection(a,'playlistShares'),where('ownerUid','==','accountA'),limit(200))));
 await assertFails(getDocs(query(collection(b,'playlistShares'),where('ownerUid','==','accountA'),limit(200))));
-await assertFails(updateDoc(doc(b,'playlistShares/'+shareId),{revision:2,payload:'tampered',updatedAt:serverTimestamp()}));
-await assertFails(updateDoc(shareRef,{ownerUid:'accountB',revision:2,updatedAt:serverTimestamp()}));
-await assertFails(updateDoc(shareRef,{revision:3,updatedAt:serverTimestamp()}));
-await assertSucceeds(updateDoc(shareRef,{revision:2,payload:'{"id":"playlist-1","name":"Concert modifié","songs":[]}',updatedAt:serverTimestamp()}));
-await assertSucceeds(updateDoc(shareRef,{revision:3,revoked:true,updatedAt:serverTimestamp()}));
+await assertFails(shareWrite(b,'accountB',shareId,{revision:2,payload:'tampered',updatedAt:serverTimestamp()}));
+await assertFails(shareWrite(a,'accountA',shareId,{ownerUid:'accountB',revision:2,updatedAt:serverTimestamp()}));
+await assertFails(shareWrite(a,'accountA',shareId,{revision:3,updatedAt:serverTimestamp()}));
+await assertFails(updateDoc(shareRef,{revision:2,payload:'{"id":"playlist-1","name":"Sans permis","songs":[]}',updatedAt:serverTimestamp()}));
+await assertSucceeds(appShareWrite(a,'accountA',shareId,{revision:2,payload:'{"id":"playlist-1","name":"Concert modifié","songs":[]}',updatedAt:serverTimestamp()}));
+assert.equal((await getDoc(doc(a,'users/accountA/limits/shares'))).data().total,1); // Updates never count as new links.
+// The permit cannot be forged alone, reset early or used for another account's share.
+await assertFails(setDoc(doc(a,'users/accountA/limits/shares'),{windowStart:serverTimestamp(),count:1,total:1,shareId,updatedAt:serverTimestamp()}));
+await environment.withSecurityRulesDisabled(async context=>{await setDoc(doc(context.firestore(),'users/accountA/limits/shares'),{windowStart:Timestamp.now(),count:60,total:1,shareId,updatedAt:Timestamp.now()});});
+await assertFails(shareWrite(a,'accountA',shareId,{revision:3,payload:'{"id":"playlist-1","name":"Rafale","songs":[]}',updatedAt:serverTimestamp()}));
+await environment.withSecurityRulesDisabled(async context=>{await setDoc(doc(context.firestore(),'users/accountA/limits/shares'),{windowStart:Timestamp.fromMillis(Date.now()-61000),count:60,total:100,shareId,updatedAt:Timestamp.now()});});
+await assertFails(shareWrite(a,'accountA','fedcba9876543210fedcba9876543210',{...shareData,profileId:'playlist-2'},true)); // 101st link.
+await assertSucceeds(appShareWrite(a,'accountA',shareId,{revision:3,payload:'{"id":"playlist-1","name":"Après quota","songs":[]}',updatedAt:serverTimestamp()}));
+// Revocation must erase the content and stays irreversible.
+await assertFails(shareWrite(a,'accountA',shareId,{revision:4,revoked:true,updatedAt:serverTimestamp()}));
+await assertSucceeds(appShareWrite(a,'accountA',shareId,{revision:4,revoked:true,payload:'',updatedAt:serverTimestamp()}));
 await assertFails(getDoc(doc(guest,'playlistShares/'+shareId)));
-await assertFails(updateDoc(shareRef,{revision:4,revoked:false,updatedAt:serverTimestamp()}));
-console.log('Playlist sharing rules PASS: anonymous single-link read, no listing, owner-only updates, irreversible revocation');
+await assertFails(shareWrite(a,'accountA',shareId,{revision:5,revoked:false,updatedAt:serverTimestamp()}));
+console.log('Playlist sharing rules PASS: anonymous single-link read, no listing, owner-only updates, write budget, 100-link quota, revocation erases content and is irreversible');
 console.log('Firestore rules PASS: anonymous denial, account isolation, immutable history, schema/fields, server time, revision CAS, tombstones and atomic concurrent writers');
 }finally{await environment.cleanup();}

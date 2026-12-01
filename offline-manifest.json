@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "291bc681cb801d52",
+  "revision": "729a541e3c1abe59",
   "resources": [
     {
       "path": "accessibility.css",
@@ -284,7 +284,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "6d8f43383194d84d7085c88a59c2b699e83ce4445d9121a5cdb94459c598a2fb",
+      "sha256": "890197436829181dd9e1854a2dd0c2037f9e945cd34a4e9b377c0bca131ea521",
       "text": true
     },
     {
@@ -304,7 +304,7 @@
     },
     {
       "path": "interface-translations.js",
-      "sha256": "31d1f5e6473dd546e29edae58a53d4f9deb80348360910c7ff716af2cc8cee2a",
+      "sha256": "9962c15a7568db6ccae1789a79d5e73d7f366c5b2fc84448c68bec287831a4f5",
       "text": true
     },
     {
@@ -344,7 +344,7 @@
     },
     {
       "path": "metronome-transport.js",
-      "sha256": "586d00e9cea2d9faa6aceddc23539e66a105d9d3ee4121ff54e06c6cb43cde27",
+      "sha256": "65d05385296d81ebac6e91d3ea38ca5c2715f8f24804ba288cfe8a44fd75cd39",
       "text": true
     },
     {
@@ -544,7 +544,7 @@
     },
     {
       "path": "training-modes.js",
-      "sha256": "91fe5f5a56158e34a77885e556d9d3807b7810dc59787262aaeab4b795162e37",
+      "sha256": "ca8d54c32d807091901cd896ec63ed49285ed1fb1a053eb08e4ba421f4f1710e",
       "text": true
     },
     {

@@ -190,6 +190,7 @@ window.RENAX_TRANSLATIONS = Object.freeze({
     "Courbe": "Curve",
     "minutes": "minutes",
     "secondes": "seconds",
+    "mesures": "measures",
     "Mesures": "Bars",
     "Mesure": "Bar",
     "NB. MESURES": "NUMBER OF BARS",

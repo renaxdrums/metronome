@@ -49,7 +49,7 @@
   const endLabel=row(end).querySelector('.row-label');endLabel.textContent='Arrivée';
   function makeRow(label,id,value,min,max){const wrapper=document.createElement('div');wrapper.className='training-row';const text=document.createElement('label');text.className='row-label';text.htmlFor=id;text.textContent=label;const input=document.createElement('input');input.type='number';input.id=id;input.inputMode='numeric';input.value=value;input.min=min;input.max=max;input.step=1;wrapper.append(text,input);fields.append(wrapper);return {wrapper,input};}
   const step=makeRow('Écart','trainStep',4,1,997);const stepUnit=document.createElement('span');stepUnit.className='unit';stepUnit.textContent='BPM';step.wrapper.append(stepUnit);
-  const interval=makeRow('Toutes les','trainInterval',30,1,3600);const unit=document.createElement('select');unit.id='trainIntervalUnit';unit.setAttribute('aria-label','Unité de durée du palier');unit.innerHTML='<option value="seconds">secondes</option><option value="minutes">minutes</option>';interval.wrapper.append(unit);
+  const interval=makeRow('Toutes les','trainInterval',4,1,3600);const unit=document.createElement('select');unit.id='trainIntervalUnit';unit.setAttribute('aria-label','Unité de durée du palier');unit.innerHTML='<option value="measures">mesures</option><option value="seconds">secondes</option><option value="minutes">minutes</option>';interval.wrapper.append(unit);
   // The mobile keyboard Done action confirms editing without starting playback.
   for(const input of fields.querySelectorAll('input[type="number"]')){
     input.enterKeyHint='done';
@@ -105,11 +105,13 @@
     const stepBpm=Math.max(1,Math.min(997,parseInt(step.input.value)||4));step.input.value=stepBpm;
     const max=unit.value==='minutes'?60:3600;const count=Math.max(1,Math.min(max,parseInt(interval.input.value)||1));interval.input.value=count;runStatus.hidden=true;
     const low=Math.min(a,b),high=Math.max(a,b),startsHigh=curve.includes('down')&&!curve.includes('up-down');
-    return {mode,curve,direction,startBpm:mode==='steps'?a:startsHigh?high:low,endBpm:mode==='steps'?(direction==='up'?999:2):startsHigh?low:high,lowBpm:low,highBpm:high,duration:dur*(durationUnit.value==='seconds'?1000:60000),stepBpm,stepMs:count*(unit.value==='minutes'?60000:1000)};
+    return {mode,curve,direction,startBpm:mode==='steps'?a:startsHigh?high:low,endBpm:mode==='steps'?(direction==='up'?999:2):startsHigh?low:high,lowBpm:low,highBpm:high,duration:dur*(durationUnit.value==='seconds'?1000:60000),stepBpm,
+      stepMeasures:mode==='steps'&&unit.value==='measures'?count:0,
+      stepMs:unit.value==='measures'?0:count*(unit.value==='minutes'?60000:1000)};
   }
-  function at(run,elapsed){
-    if(run.mode==='steps'){const n=Math.floor(Math.max(0,elapsed)/run.stepMs);const raw=run.startBpm+(run.direction==='up'?1:-1)*run.stepBpm*n;const bpm=Math.max(2,Math.min(999,raw));return {bpm,done:run.direction==='up'?raw>=999:raw<=2};}
-    const p=Math.max(0,Math.min(1,elapsed/run.duration));
+  function at(run,position){
+    if(run.mode==='steps'){const n=Math.floor(Math.max(0,position)/(run.stepMeasures||run.stepMs));const raw=run.startBpm+(run.direction==='up'?1:-1)*run.stepBpm*n;const bpm=Math.max(2,Math.min(999,raw));return {bpm,done:run.direction==='up'?raw>=999:raw<=2};}
+    const p=Math.max(0,Math.min(1,position/run.duration));
     return {bpm:Math.round(run.lowBpm+(run.highBpm-run.lowBpm)*curveLevel(run.curve,p)),done:p>=1};
   }
   function finish(bpm){runStatus.textContent=mode==='steps'?'Limite de '+bpm+' BPM atteinte — entraînement arrêté.':'Entraînement terminé.';runStatus.hidden=false;}

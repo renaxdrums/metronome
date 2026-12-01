@@ -169,9 +169,19 @@
         const { beat, subIndex } = getBeatAndSub(m, sIdx);
         const state = m.beatStates[beat] ? m.beatStates[beat][subIndex] : 0;
         const isFirst = (sIdx === 0);
+        const measureRun = training.active && training.run?.stepMeasures ? training.run : null;
+        if (measureRun && isFirst && !measureRun.scheduledResult.done) {
+          const result = RENAX_TRAINING.at(measureRun, measureRun.scheduledMeasures++);
+          if (result.bpm !== measureRun.scheduledResult.bpm || result.done) {
+            measureRun.measureChanges.push({ time: nextNoteTime, result });
+          }
+          measureRun.scheduledResult = result;
+        }
+        const measureTraining = measureRun?.scheduledResult;
+        if (measureTraining?.done) break;
         const rampStep = !training.engaged ? window.RENAX_SONG_TEMPO?.liveStep?.(mIdx,beat,subIndex,m.beatSubdivisions[beat]||1) : null;
         const effectiveTempo = parallel ? getEffectiveTempo(m) * parallel.numerator / parallel.denominator :
-          (rampStep?.tempo ?? getEffectiveTempo(m));
+          (measureTraining?.bpm ?? rampStep?.tempo ?? getEffectiveTempo(m));
         const beatDurationSec = parallel ? getStepDurationMs(effectiveTempo, m.denominator, 1) / 1000 :
           (rampStep?.beatSeconds ?? getStepDurationMs(effectiveTempo, m.denominator, 1) / 1000);
         const voiceGroupSize = getVoiceGroupSize(m);
@@ -856,6 +866,11 @@
       if (!training.engaged) return;
       training.active = true;
       window.RENAX_TRAINING?.begin();
+      if (training.run?.stepMeasures) {
+        training.run.scheduledMeasures = 0;
+        training.run.scheduledResult = { bpm: training.startBpm, done: false };
+        training.run.measureChanges = [];
+      }
       training.startTime = performance.now();
       tempo = training.startBpm;
       bpmSlider.value = tempo;
@@ -872,9 +887,16 @@
       if (!training.active) return;
       const elapsed = performance.now() - training.startTime;
       const progress = Math.min(elapsed / training.duration, 1);
-      const result = training.run && window.RENAX_TRAINING
-        ? RENAX_TRAINING.at(training.run, elapsed)
-        : { bpm: Math.round(training.startBpm + (training.endBpm - training.startBpm) * progress), done: progress >= 1 };
+      let result;
+      if (training.run?.stepMeasures) {
+        const changes = training.run.measureChanges;
+        while (changes.length && changes[0].time <= audioCtx?.currentTime) result = changes.shift().result;
+        if (!result) return;
+      } else {
+        result = training.run && window.RENAX_TRAINING
+          ? RENAX_TRAINING.at(training.run, elapsed)
+          : { bpm: Math.round(training.startBpm + (training.endBpm - training.startBpm) * progress), done: progress >= 1 };
+      }
       const bpm = result.bpm;
       if (bpm !== tempo) {
         tempo = bpm;

@@ -221,6 +221,7 @@ Increment|Incremento|Schrittweite|Incremento
 Curve|Curva|Kurve|Curva
 minutes|minutos|Minuten|minuti
 seconds|segundos|Sekunden|secondi
+measures|compases|Takte|battute
 Bars|Compases|Takte|Battute
 Bar|Compás|Takt|Battuta
 NUMBER OF BARS|NÚMERO DE COMPASES|TAKTANZAHL|NUMERO DI BATTUTE

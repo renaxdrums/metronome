@@ -76,11 +76,20 @@ async function testTrackGroup(page,width){
  fs.mkdirSync(output,{recursive:true});
  try{
   for(const width of [1440,390,320]){
+   // Keep group gestures, click suppression and saved fixtures isolated from the existing curve regression.
+   if(width!==320){
+    const groupPage=await h.browser.newPage({viewport:{width,height:900},hasTouch:width<1100,reducedMotion:'reduce'}),groupErrors=[];
+    try{
+     groupPage.on('pageerror',e=>groupErrors.push(e.message));
+     await groupPage.addInitScript(()=>{Element.prototype.requestFullscreen=undefined;localStorage.setItem('renax-appearance','avant');});
+     await groupPage.goto(h.url);await groupPage.waitForFunction(()=>window.RENAX_SONGS&&window.RENAX_WORKSPACE&&window.RENAX_TRAINING);
+     await testTrackGroup(groupPage,width);assert.deepEqual(groupErrors,[]);
+    }finally{await groupPage.close();}
+   }
    const p=await h.browser.newPage({viewport:{width,height:900},hasTouch:width<1100,reducedMotion:'reduce'}),errors=[];
    p.on('pageerror',e=>errors.push(e.message));
    await p.addInitScript(()=>{Element.prototype.requestFullscreen=undefined;localStorage.setItem('renax-appearance','avant');});
    await p.goto(h.url);await p.waitForFunction(()=>window.RENAX_SONGS&&window.RENAX_WORKSPACE&&window.RENAX_TRAINING);
-   if(width!==320)await testTrackGroup(p,width);
    await p.evaluate(()=>{
     const measure=createMeasure(4,4,120);
     RENAX_SONGS.replaceLibrary({version:1,activeProfile:'p',profiles:[{id:'p',name:'Courbes',songs:[{id:'s',name:'Courbes du bloc',sections:[{id:'a',label:'Courbe',count:5,measure,tempoRamp:{enabled:true,endTempo:180}}]}]}]});

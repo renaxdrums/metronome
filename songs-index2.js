@@ -703,7 +703,7 @@
       row.classList.add('dragging');row.setPointerCapture(gesture.id);markDrop();scrollFrame=requestAnimationFrame(autoScroll);
     }
     row.addEventListener('pointerdown',e=>{
-      if(e.button!==0||!e.isPrimary||e.target.closest('.song-more-wrap')||(isBlock&&e.target.closest('input,select,label,button:not(.song-block-header)')))return;
+      if(e.button!==0||!e.isPrimary||e.target.closest('.song-more-wrap')||(isBlock&&!e.target.closest('.song-reorder-handle')))return;
       if(gesture)return;
       gesture={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,scrollTop:panel.scrollTop,active:false,scrolling:false,index:0,valid:false};
       row.setPointerCapture(e.pointerId);

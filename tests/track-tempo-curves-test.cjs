@@ -17,6 +17,60 @@ function midiTimes(bytes){
  return {seconds,notes};
 }
 
+
+async function testTrackGroup(page,width){
+ const fixture=()=>page.evaluate(width=>{
+  const sections=[120,100,140,110].map((tempo,i)=>({id:'g'+i,label:'Bloc '+(i+1),count:1,measure:createMeasure(4,4,tempo),...(i===2?{tempoRamp:{enabled:true,endTempo:180,curve:'linear-up'}}:{})}));
+  RENAX_SONGS.replaceLibrary({version:1,activeProfile:'g',profiles:[{id:'g',name:'Groupe',songs:[{id:'track',name:'Groupe',sections,...(width===1440?{countIn:{count:1,numerator:4,denominator:4}}:{})}]}]});
+  RENAX_WORKSPACE.go('tracks');RENAX_SONGS.restoreNavigation({pane:'songs',view:'detail',profile:'g',song:'track',section:null});
+ },width);
+ const blocks=page.locator('#songPane [data-section-id]'),head=i=>blocks.nth(i).locator('.song-block-header');
+ const selected=()=>page.locator('#songPane .song-multi-selected').evaluateAll(nodes=>nodes.map(node=>node.dataset.sectionId));
+ const tempos=()=>page.evaluate(()=>RENAX_SONGS.library.profiles[0].songs[0].sections.map(section=>[section.measure.tempo,section.tempoRamp?.endTempo??null]));
+ const setTempo=bpm=>page.evaluate(value=>{bpmSlider.value=String(value);bpmSlider.dispatchEvent(new Event('input',{bubbles:true}));},bpm);
+ await fixture();await showMeasures(page);
+ if(width===1440){
+  await head(0).click();await page.keyboard.press('Control+a');
+  assert.deepEqual(await selected(),['g0','g1','g2','g3']);
+  await setTempo(140);assert.deepEqual(await tempos(),[[140,null],[120,null],[160,200],[130,null]]);
+  assert.equal(await page.locator('.song-count-in-tempo').textContent(),'140 BPM · tempo du premier bloc');
+  await page.keyboard.press('Control+z');assert.deepEqual(await tempos(),[[120,null],[100,null],[140,180],[110,null]]);
+  await head(0).click();await head(2).click({modifiers:['Control']});
+  assert.deepEqual(await selected(),['g0','g2']);
+  await setTempo(130);assert.deepEqual(await tempos(),[[130,null],[100,null],[150,190],[110,null]]);
+  await page.keyboard.press('Escape');assert.deepEqual(await selected(),[]);
+  await head(1).click();await head(3).click({modifiers:['Shift']});
+  assert.deepEqual(await selected(),['g1','g2','g3']);
+  await head(2).click({modifiers:['Control']});assert.deepEqual(await selected(),['g1','g3']);
+  await setTempo(2);assert.deepEqual(await tempos(),[[130,null],[2,null],[150,190],[12,null]]);
+  await page.keyboard.press('Escape');assert.deepEqual(await selected(),[]);
+  const saved=await tempos();await page.reload();await page.waitForFunction(()=>window.RENAX_SONGS&&window.RENAX_WORKSPACE);assert.deepEqual(await tempos(),saved);
+  await fixture();await showMeasures(page);
+  await head(0).scrollIntoViewIfNeeded();const a=await head(0).boundingBox(),b=await head(2).boundingBox();
+  await page.mouse.move(a.x+a.width/2,a.y+a.height/2);await page.mouse.down();await page.mouse.move(b.x+b.width/2,b.y+b.height/2,{steps:8});await page.mouse.up();
+  assert.deepEqual(await selected(),['g0','g1','g2']);
+  await page.keyboard.press('Escape');
+ }else{
+  const session=await page.context().newCDPSession(page);
+  const point=async i=>{const h=head(i);await h.scrollIntoViewIfNeeded();const r=await h.boundingBox();return {x:r.x+r.width/2,y:r.y+r.height/2};};
+  const a=await point(0);
+  await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[a]});await page.waitForTimeout(360);
+  assert.deepEqual(await selected(),['g0']);
+  await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(180);
+  await head(2).tap();assert.deepEqual(await selected(),['g0','g2']);
+  await setTempo(140);assert.deepEqual(await tempos(),[[140,null],[100,null],[160,200],[110,null]]);
+  await page.locator('.song-selection-clear').tap();assert.deepEqual(await selected(),[]);
+  await fixture();await showMeasures(page);
+  const first=await point(0),third=await point(2);
+  await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[first]});await page.waitForTimeout(360);
+  await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[third]});
+  await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(180);
+  assert.deepEqual(await selected(),['g0','g1','g2']);
+  await session.detach();
+ }
+ console.log('PASS Track group selection '+width);
+}
+
 (async()=>{
  const h=await start(),results=[],output=path.resolve(process.env.TEST_OUTPUT_DIR||'tests/results/tempo-curves');
  fs.mkdirSync(output,{recursive:true});
@@ -26,6 +80,7 @@ function midiTimes(bytes){
    p.on('pageerror',e=>errors.push(e.message));
    await p.addInitScript(()=>{Element.prototype.requestFullscreen=undefined;localStorage.setItem('renax-appearance','avant');});
    await p.goto(h.url);await p.waitForFunction(()=>window.RENAX_SONGS&&window.RENAX_WORKSPACE&&window.RENAX_TRAINING);
+   if(width!==320)await testTrackGroup(p,width);
    await p.evaluate(()=>{
     const measure=createMeasure(4,4,120);
     RENAX_SONGS.replaceLibrary({version:1,activeProfile:'p',profiles:[{id:'p',name:'Courbes',songs:[{id:'s',name:'Courbes du bloc',sections:[{id:'a',label:'Courbe',count:5,measure,tempoRamp:{enabled:true,endTempo:180}}]}]}]});

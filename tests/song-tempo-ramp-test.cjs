@@ -72,3 +72,18 @@ for(const [key] of referenceProfiles){
 }
 for(const ramp of [{enabled:true,endTempo:100,curve:'unknown'},{enabled:true,endTempo:120,curve:'linear-down'},{enabled:true,endTempo:1,curve:'linear-down'},{enabled:true,endTempo:1000,curve:'linear-up'}])assert.equal(tempo.active({...fixed,tempoRamp:ramp}),false);
 console.log('Tempo ramp calculations: all checks passed.');
+
+const trackSource=fs.readFileSync(require.resolve('../songs-index2.js'),'utf8');
+const helperStart=trackSource.indexOf('function trackTempoDelta('),helperEnd=trackSource.indexOf('  function editableGroupTrack(',helperStart);
+assert(helperStart>=0&&helperEnd>helperStart);
+const group=vm.runInNewContext(trackSource.slice(helperStart,helperEnd)+'\n({trackTempoDelta,trackSelectionRange})');
+const selected=[{measure:{tempo:120},tempoRamp:{enabled:true,endTempo:180}},{measure:{tempo:100}}];
+assert.equal(group.trackTempoDelta(selected,20),20);
+assert.equal(group.trackTempoDelta(selected,-200),-98);
+assert.equal(group.trackTempoDelta([{measure:{tempo:120},tempoRamp:{enabled:true,endTempo:990}}],40),9);
+assert.equal(group.trackTempoDelta([{measure:{tempo:3},tempoRamp:{enabled:true,endTempo:2}}],-4),0);
+assert.equal(group.trackTempoDelta([],10),0);
+assert.equal(group.trackTempoDelta(selected,NaN),0);
+assert.equal(JSON.stringify(group.trackSelectionRange(['a','b','c','d'],'d','b')),'["b","c","d"]');
+assert.equal(JSON.stringify(group.trackSelectionRange(['a','b'],'a','missing')),'[]');
+console.log('PASS group tempo: absolute offsets, global bounds including ramp endpoints and bidirectional ranges.');

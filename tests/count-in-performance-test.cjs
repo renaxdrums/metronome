@@ -21,7 +21,7 @@ const {start,save}=require('./audio-harness.cjs');
   await require('./audio-harness.cjs').showMeasures(p);
   // Reorder through the actual drag handler, rather than changing the test data.
   await p.locator('[data-section-id="a"] .song-block-header').click();
-  const a=await p.locator('[data-section-id="a"]').boundingBox(),b=await p.locator('[data-section-id="b"]').boundingBox();
+  const b=await p.locator('[data-section-id="b"]').boundingBox();
   const grip=await p.locator('[data-section-id="a"] .song-reorder-handle').boundingBox();
   await p.mouse.move(grip.x+grip.width/2,grip.y+grip.height/2);await p.mouse.down();await p.waitForTimeout(280);
   await p.mouse.move(b.x+40,b.y+b.height-4,{steps:8});await p.mouse.up();await p.waitForTimeout(180);

@@ -34,6 +34,7 @@
   let library,selectedSong=null,loaded=null,endTimer=null,songView='home',openSectionId=null,storageStatus='Enregistrement automatique';
   // Session-only preferences, not part of the saved library.
   let lastTrackSelection=null;
+  let groupSong=null,groupAnchor=null,groupIds=new Set(),groupGesture=null,groupFaderPointer=null,groupTouchTap=null;
   const preparedChainPlans=new Map();
   try { library=JSON.parse(RENAX_STORAGE.read())||defaultLibrary();validateLibrary(library); }
   catch (_error) { RENAX_STORAGE.markCorrupt();library=defaultLibrary();storageStatus='Sauvegarde locale illisible : la source a été conservée. Exportez vos données avant de continuer.'; }
@@ -92,7 +93,7 @@
   const songsHome=document.createElement('div');songsHome.id='songsHome';
   const songsRoot=document.createElement('div');songsRoot.id='songsRoot';songsRoot.hidden=true;
   songsRoot.append(songsHome,profilePane,songPane);panel.append(tabs,sequencePane,songsRoot);
-  function tab(name) {if(name==='songs'&&songsRoot.hidden)stopMetronome();songsRoot.hidden=name!=='songs';sequencePane.hidden=name!=='sequence';tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.pane===name)));if(name==='sequence')unload();else selectOpenBlock();syncSongTransport();panel.scrollTop=0;}
+  function tab(name) {if(name==='songs'&&songsRoot.hidden)stopMetronome();songsRoot.hidden=name!=='songs';sequencePane.hidden=name!=='sequence';tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.pane===name)));if(name==='sequence'){clearGroupSelection();unload();}else selectOpenBlock();syncSongTransport();panel.scrollTop=0;}
   for(const [name,title] of [['sequence','Séquenceur'],['songs','Tracks']]) {const b=document.createElement('button');b.textContent=title;b.dataset.pane=name;b.setAttribute('role','tab');b.setAttribute('aria-selected',String(name==='sequence'));b.onclick=()=>tab(name);tabs.append(b);}
   function navigate(view){if(view==='home'||view==='playlists'||view==='playlist'){unload();selectedSong=view==='playlist'&&lastTrackSelection?.playlistId===profile().id?lastTrackSelection.songId:null;}songView=view;render();panel.scrollTop=0;}
   function el(tag,text,parent,cls) {const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;if(parent)parent.append(e);return e;}
@@ -338,6 +339,7 @@
   let songStartEpoch=0,preparingAmorce=false;
   const originalStart=startMetronome;startMetronome=async function(){
     if(preparingAmorce)return;
+    if(!isPlaying)clearGroupSelection();
     const target=transportSong();
     if(!isPlaying&&!loaded&&!songsRoot.hidden){
       if(!target){status('Aucun morceau disponible dans les playlists.');return;}
@@ -435,6 +437,71 @@
     if(loaded&&loaded.song.id===current.id&&locate(activeMeasureIndex)?.section.id===openSectionId)return;
     loadSong();activeMeasureIndex=countInBars(current)+current.sections.slice(0,index).reduce((n,section)=>n+section.count,0);renderActiveMeasure();
   }
+
+  // Session-only selection, restricted to an editable Track and its musical blocks.
+  function trackTempoDelta(sections,requested){
+  if(!sections.length||!Number.isFinite(requested))return 0;
+  let min=-Infinity,max=Infinity;
+  for(const section of sections){
+    const endpoints=[section.measure.tempo];
+    if(section.tempoRamp?.enabled)endpoints.push(section.tempoRamp.endTempo);
+    for(const bpm of endpoints){min=Math.max(min,2-bpm);max=Math.min(max,999-bpm);}
+  }
+  return Math.max(min,Math.min(max,requested));
+}
+  function trackSelectionRange(ids,start,end){
+  const a=ids.indexOf(start),b=ids.indexOf(end);
+  return a<0||b<0?[]:ids.slice(Math.min(a,b),Math.max(a,b)+1);
+}
+  function editableGroupTrack(){
+    const s=song();
+    return s&&songView==='detail'&&!songsRoot.hidden&&!isPlaying&&!preparingAmorce&&!training.engaged&&!RENAX_STORAGE.readOnly&&!profile().id.startsWith('shared_')?s:null;
+  }
+  function groupSections(s){return s&&s===groupSong?s.sections.filter(section=>groupIds.has(section.id)):[];}
+  function refreshGroupMarks(){
+    const current=song();
+    if(groupSong&&(current!==groupSong||songView!=='detail'||songsRoot.hidden)){
+      groupSong=null;groupAnchor=null;groupIds.clear();
+    }
+    if(groupSong)groupIds=new Set(groupSections(groupSong).map(section=>section.id));
+    songPane.querySelectorAll('[data-section-id]').forEach(card=>{
+      const selected=groupIds.has(card.dataset.sectionId);
+      card.classList.toggle('song-multi-selected',selected);
+      const header=card.querySelector('.song-block-header');
+      if(groupIds.size)header?.setAttribute('aria-pressed',String(selected));
+      else header?.removeAttribute('aria-pressed');
+    });
+    const clear=songPane.querySelector('.song-selection-clear');
+    if(clear)clear.hidden=!groupIds.size||!!groupGesture?.active;
+  }
+  function finishGroupFader(){
+    groupFaderPointer=null;window.RENAX_EDIT_HISTORY?.endTrackTempo();
+  }
+  function clearGroupSelection(){
+    finishGroupFader();groupSong=null;groupAnchor=null;groupIds.clear();refreshGroupMarks();
+  }
+  function activateGroupReference(){
+    const s=editableGroupTrack(),reference=groupSections(s)[0];
+    if(!reference)return;
+    setSectionOpen(reference.id);
+    if(loaded?.preview)loadSong();
+    selectOpenBlock();
+  }
+  function selectGroup(s,ids,anchor,activate=true){
+    groupSong=s;groupAnchor=anchor;groupIds=new Set(ids);
+    refreshGroupMarks();if(activate)activateGroupReference();
+  }
+  function rangeGroup(s,start,end,activate=true){
+    selectGroup(s,trackSelectionRange(s.sections.map(section=>section.id),start,end),start,activate);
+  }
+  function syncGroupTempoField(field,value){
+    if(!field||document.activeElement===field||Number(field.value)===value)return;
+    if(![...field.options].some(o=>Number(o.value)===value)){
+      const option=el('option',String(value),field);option.value=String(value);numboxWidgets.get(field)?.rebuild();
+    }
+    field.value=String(value);syncNumbox(field);
+    field.closest('.numbox-custom')?.querySelector('.numbox-button')?.setAttribute('aria-label',field.getAttribute('aria-label')+' : '+value);
+  }
   function refreshSongCards(){
     const current=song();if(!current)return;
     const duration=document.getElementById('songDuration');if(duration)duration.textContent=durationSummary(current);
@@ -449,7 +516,8 @@
       if(preview.dataset.pattern!==previewKey){preview.dataset.pattern=previewKey;preview.replaceChildren();
         for(const states of section.measure.beatStates){const group=el('div',undefined,preview,'preview-beat');for(const state of states)el('span',undefined,group,'preview-dot').dataset.state=state;}
       }
-      const bpm=card.querySelector('select[aria-label="Tempo (BPM)"]');if(document.activeElement!==bpm&&Number(bpm.value)!==section.measure.tempo){if(![...bpm.options].some(o=>Number(o.value)===section.measure.tempo)){const option=el('option',String(section.measure.tempo),bpm);option.value=section.measure.tempo;numboxWidgets.get(bpm)?.rebuild();}bpm.value=section.measure.tempo;syncNumbox(bpm);bpm.closest('.numbox-custom').querySelector('.numbox-button').setAttribute('aria-label','Tempo (BPM) : '+section.measure.tempo);}
+      const bpm=card.querySelector('select[aria-label="Tempo (BPM)"]');syncGroupTempoField(bpm,section.measure.tempo);
+      if(section.tempoRamp?.enabled)syncGroupTempoField(card.querySelector('.song-ramp-target select'),section.tempoRamp.endTempo);
     });
   }
   document.addEventListener('input',e=>{if(loaded&&e.target.matches('#bpmSlider,.measure-tempo-input'))queueMicrotask(()=>{saveLoadedPattern();refreshSongCards();});});
@@ -457,6 +525,25 @@
     if(!loaded)return false;
     const source=profile().songs.find(s=>s.id===loaded.song.id),position=locate(activeMeasureIndex);
     const section=source?.sections.find(s=>s.id===position?.section.id);
+
+    const selected=section&&source===editableGroupTrack()?groupSections(source):[];
+    if(section&&selected[0]===section&&position.section.measure.tempo!==section.measure.tempo){
+      const requested=position.section.measure.tempo-section.measure.tempo,delta=trackTempoDelta(selected,requested);
+      if(delta){
+        window.RENAX_EDIT_HISTORY?.beginTrackTempo();
+        for(const block of selected){
+          block.measure.tempo+=delta;
+          if(block.tempoRamp?.enabled)block.tempoRamp.endTempo+=delta;
+          const snapshot=loaded.song.sections.find(item=>item.id===block.id);
+          if(snapshot){snapshot.measure.tempo=block.measure.tempo;if(block.tempoRamp?.enabled)snapshot.tempoRamp.endTempo=block.tempoRamp.endTempo;}
+        }
+        const saved=persist();
+        if(groupFaderPointer===null)window.RENAX_EDIT_HISTORY?.endTrackTempo();
+        if(saved&&delta!==requested)status('Limite de tempo atteinte : les écarts sont conservés.');
+      }else if(delta!==requested)status('Limite de tempo atteinte : les écarts sont conservés.');
+      position.section.measure.tempo=section.measure.tempo;syncTempoUI(position.section.measure);
+      return !!delta;
+    }
     if(section&&!section.continuous&&section.tempoRamp?.enabled&&!RENAX_SONG_TEMPO.active({...section,measure:position.section.measure})){
       // Global fader / tap-tempo edits must not invalidate a saved curve's direction.
       position.section.measure.tempo=section.measure.tempo;syncTempoUI(position.section.measure);
@@ -470,6 +557,102 @@
   const originalActive=renderActiveMeasure;renderActiveMeasure=function(){originalActive();if(saveLoadedPattern())refreshSongCards();updatePosition();};
   let suppressSongClickUntil=0;
   songPane.addEventListener('click',e=>{if(performance.now()<suppressSongClickUntil){e.preventDefault();e.stopImmediatePropagation();}},true);
+
+  // The grip retains the existing reorder gesture; the block surface selects a range.
+  function groupCard(event){
+    const card=event.target.closest?.('.song-section[data-section-id]');
+    return card&&!event.target.closest('.song-reorder-handle,.song-more-wrap,input,select,textarea,label,summary,button:not(.song-block-header)')?card:null;
+  }
+  function updateGroupRange(g){
+    const cards=[...songPane.querySelectorAll('[data-section-id]')];
+    const nearest=cards.reduce((best,card)=>{
+      const r=card.getBoundingClientRect(),distance=Math.max(r.top-g.y,0,g.y-r.bottom);
+      return !best||distance<best.distance?{card,distance}:best;
+    },null);
+    if(nearest)rangeGroup(g.song,g.anchor,nearest.card.dataset.sectionId,false);
+  }
+  function groupAutoScroll(){
+    const g=groupGesture;if(!g?.active)return;
+    const bounds=panel.getBoundingClientRect(),speed=g.y<bounds.top+28?-9:g.y>bounds.bottom-28?9:0;
+    if(speed){panel.scrollTop+=speed;updateGroupRange(g);}
+    g.frame=requestAnimationFrame(groupAutoScroll);
+  }
+  function beginGroupGesture(g){
+    if(groupGesture!==g||g.scrolling)return;
+    g.active=true;clearTimeout(g.timer);
+    rangeGroup(g.song,g.anchor,g.anchor,false);
+    g.frame=requestAnimationFrame(groupAutoScroll);
+  }
+  songPane.addEventListener('pointerdown',event=>{
+    groupTouchTap=null;
+    if(event.target.closest?.('.song-reorder-handle')){clearGroupSelection();return;}
+    const s=editableGroupTrack(),card=groupCard(event);
+    if(!s||!card||event.button!==0||!event.isPrimary||groupGesture)return;
+    event.stopPropagation();
+    const g={song:s,card,id:event.pointerId,anchor:card.dataset.sectionId,x:event.clientX,y:event.clientY,startX:event.clientX,startY:event.clientY,scrollTop:panel.scrollTop,touch:event.pointerType==='touch',modified:event.ctrlKey||event.metaKey||event.shiftKey,active:false,scrolling:false,timer:null,frame:null};
+    groupGesture=g;card.setPointerCapture(event.pointerId);
+    if(!g.touch)event.preventDefault();
+    if(g.touch&&!g.modified)g.timer=setTimeout(()=>beginGroupGesture(g),300);
+  },true);
+  songPane.addEventListener('pointermove',event=>{
+    const g=groupGesture;if(!g||g.id!==event.pointerId)return;
+    g.x=event.clientX;g.y=event.clientY;
+    if(!g.active&&!g.scrolling&&!g.modified&&Math.hypot(g.x-g.startX,g.y-g.startY)>8){
+      if(g.touch){g.scrolling=true;clearTimeout(g.timer);}
+      else beginGroupGesture(g);
+    }
+    if(g.scrolling){panel.scrollTop=g.scrollTop+g.startY-g.y;event.preventDefault();}
+    if(g.active){event.preventDefault();updateGroupRange(g);}
+  },true);
+  function finishGroupGesture(event,cancelled=false){
+    const g=groupGesture;if(!g||g.id!==event.pointerId)return;
+    groupGesture=null;clearTimeout(g.timer);cancelAnimationFrame(g.frame);
+    if(g.card.hasPointerCapture(g.id))g.card.releasePointerCapture(g.id);
+    if(g.active||g.scrolling)suppressSongClickUntil=performance.now()+150;
+    if(g.active&&!cancelled){refreshGroupMarks();activateGroupReference();g.card.focus({preventScroll:true});}
+    else if(g.active&&cancelled)clearGroupSelection();
+    else if(!cancelled&&!g.scrolling&&g.touch)groupTouchTap=g.anchor;
+  }
+  songPane.addEventListener('pointerup',event=>finishGroupGesture(event),true);
+  songPane.addEventListener('pointercancel',event=>finishGroupGesture(event,true),true);
+  songPane.addEventListener('lostpointercapture',event=>finishGroupGesture(event,true),true);
+  songPane.addEventListener('click',event=>{
+    if(performance.now()<suppressSongClickUntil)return;
+    if(event.target.closest?.('.song-reorder-handle')){event.preventDefault();event.stopImmediatePropagation();return;}
+    const s=editableGroupTrack(),card=groupCard(event);if(!s||!card)return;
+    const key=card.dataset.sectionId,touch=event.pointerType==='touch'||groupTouchTap===key;groupTouchTap=null;
+    if(event.shiftKey){
+      rangeGroup(s,groupSong===s&&groupAnchor?groupAnchor:key,key);
+    }else if(event.ctrlKey||event.metaKey||(touch&&groupSong===s&&groupIds.size)){
+      const selected=new Set(groupSong===s?groupIds:[]);
+      if(!selected.size&&groupSong===s&&groupAnchor&&groupAnchor!==key&&(event.ctrlKey||event.metaKey))selected.add(groupAnchor);
+      if(selected.has(key))selected.delete(key);else selected.add(key);
+      selectGroup(s,selected,key);
+    }else{
+      clearGroupSelection();groupSong=s;groupAnchor=key;card.focus({preventScroll:true});return;
+    }
+    event.preventDefault();event.stopImmediatePropagation();card.focus({preventScroll:true});
+  },true);
+  document.addEventListener('keydown',event=>{
+    const s=editableGroupTrack();
+    if(!s||event.defaultPrevented||event.target.closest?.('input:not([type=range]),textarea,select,[contenteditable=true],dialog,[role=dialog],.numbox-menu,.song-more-menu,.song-curve-select[open]'))return;
+    const key=event.key.toLowerCase();
+    if(key==='escape'&&groupIds.size){
+      if(songPane.querySelector('.song-more-menu:not([hidden]),.song-curve-select[open],.numbox-button[aria-expanded=true]'))return;
+      clearGroupSelection();
+    }else if((event.ctrlKey||event.metaKey)&&!event.altKey&&key==='a'&&groupSong===s&&groupAnchor){
+      selectGroup(s,s.sections.map(section=>section.id),groupAnchor);
+    }else if((event.ctrlKey||event.metaKey)&&!event.shiftKey&&!event.altKey&&key==='z'){
+      finishGroupFader();window.RENAX_EDIT_HISTORY?.undoTrackTempo();
+    }else return;
+    event.preventDefault();event.stopPropagation();
+  });
+  document.addEventListener('pointerdown',event=>{
+    if(event.target.closest?.('#tempoFader')&&groupSections(editableGroupTrack()).length&&event.isPrimary&&event.button===0)groupFaderPointer=event.pointerId;
+  },true);
+  window.addEventListener('pointerup',event=>{if(event.pointerId===groupFaderPointer)finishGroupFader();},true);
+  window.addEventListener('pointercancel',event=>{if(event.pointerId===groupFaderPointer)finishGroupFader();},true);
+  window.addEventListener('blur',()=>{if(groupFaderPointer!==null)finishGroupFader();});
   function enableSongDrag(row,item,p,isBlock=false){
     row.dataset.songId=item.id;row.addEventListener('dragstart',e=>e.preventDefault());
     let gesture=null,holdTimer=null,scrollFrame=null,placeholder=null,originalStyle=null;
@@ -520,7 +703,7 @@
       row.classList.add('dragging');row.setPointerCapture(gesture.id);markDrop();scrollFrame=requestAnimationFrame(autoScroll);
     }
     row.addEventListener('pointerdown',e=>{
-      if(e.button!==0||!e.isPrimary||e.target.closest('.song-more-wrap')||(isBlock&&e.target.closest('input,select,label,button:not(.song-block-header)')))return;
+      if(e.button!==0||!e.isPrimary||e.target.closest('.song-more-wrap')||(isBlock&&!e.target.closest('.song-reorder-handle')))return;
       if(gesture)return;
       gesture={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,scrollTop:panel.scrollTop,active:false,scrolling:false,index:0,valid:false};
       row.setPointerCapture(e.pointerId);
@@ -694,7 +877,8 @@ const p=profile();if(!p.songs.some(s=>s.id===selectedSong))selectedSong=null;
     if(s){
       if(openSectionId!==null&&!s.sections.some(section=>section.id===openSectionId))openSectionId=s.sections[0].id;
       const songTitle=field('Titre du morceau',songPane,s.name,value=>{s.name=value.trim()||'Sans titre';changed();});songTitle.addEventListener('input',()=>{s.name=songTitle.value.trim()||'Sans titre';schedulePersist();});
-      el('p','Sélectionne un bloc pour le régler dans le métronome.',songPane,'song-note');
+      const selectionNote=el('p','Sélectionne un bloc pour le régler dans le métronome.',songPane,'song-note');
+      const clearSelection=button('Désélectionner',selectionNote,clearGroupSelection);clearSelection.classList.add('song-selection-clear');clearSelection.hidden=true;
       const amorce=button('Guide Vocal',actions,()=>{s.amorce=!s.amorce;changed();if(s.amorce)RENAX_AMORCE.prepare(s).catch(error=>status(error.message));});amorce.id='songAmorceBtn';amorce.className='song-count-in-button';amorce.setAttribute('aria-pressed',String(!!s.amorce));if(s.amorce){amorce.style.borderColor='var(--orange)';amorce.style.color='var(--orange)';}amorce.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--orange)" aria-hidden="true"><path d="M4 21v-4a5 5 0 0 1-2-4V9a6 6 0 0 1 12 0v1l2 3h-2v3h-4v5M18 9a5 5 0 0 1 0 6M21 6a9 9 0 0 1 0 12"/></svg><span>Guide Vocal</span>';
       if(s.amorce){const ready=el('p','Préparation du guide vocal…',songPane,'song-note');RENAX_AMORCE.prepare(s).then(plan=>{if(ready.isConnected)ready.textContent='Guide vocal prêt · '+plan.countInMeasures+' mesures de décompte.';}).catch(error=>{if(ready.isConnected)ready.textContent=error.message;});}
       const addCountIn=button('Décompte',actions,()=>{if(s.countIn)delete s.countIn;else s.countIn={count:1,numerator:s.sections[0].measure.numerator,denominator:s.sections[0].measure.denominator};changed();});
@@ -732,6 +916,7 @@ const p=profile();if(!p.songs.some(s=>s.id===selectedSong))selectedSong=null;
       }
       s.sections.forEach((section,i)=>{const card=el('div',undefined,songPane,'song-section measure-card');card.dataset.sectionId=section.id;card.classList.toggle('song-continuous',!!section.continuous);enableSongDrag(card,section,s,true);card.style.touchAction='none';card.tabIndex=0;card.setAttribute('role','group');
         const head=el('button',undefined,card,'measure-head song-block-header');head.type='button';
+        const grip=el('span','⠿',head,'song-reorder-handle');grip.title='Déplacer le bloc';grip.setAttribute('aria-hidden','true');
         const title=el('span',section.label||'Bloc '+(i+1),head,'measure-num');title.dataset.noTranslate='';
         const countLabel=el('span',section.continuous?'Clic continu':section.count+' M',head,'song-block-count');countLabel.style.cssText='margin-left:auto;white-space:nowrap;font-size:11px;color:var(--muted)';countLabel.setAttribute('aria-label',sectionCountText(section));
         el('span',section.measure.numerator+'/'+section.measure.denominator,head,'measure-sig');
@@ -831,7 +1016,7 @@ const p=profile();if(!p.songs.some(s=>s.id===selectedSong))selectedSong=null;
     }
     const transferPane=el('section',undefined,profilePane,'backup-json');el('h3','Copie JSON',transferPane);
     const transfers=el('div',undefined,transferPane,'song-actions');button('Exporter',transfers,()=>{const blob=new Blob([JSON.stringify(library,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='renax-morceaux.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});const importer=el('input',undefined,transferPane);importer.type='file';importer.accept='.json,application/json';importer.hidden=true;button('Importer',transfers,()=>importer.click());importer.onchange=async()=>{try{if(importer.files[0].size>5000000)throw Error('Fichier JSON trop volumineux.');const data=JSON.parse(await importer.files[0].text());validateLibrary(data);if(!await askSongConfirmation('Importer '+data.profiles.length+' profils et '+data.profiles.reduce((n,p)=>n+p.songs.length,0)+' tracks ? Ils seront ajoutés sans remplacer les tracks existants.','Importer'))return;unload();for(const imported of data.profiles){const p=clone(imported);p.id=id();p.name+=' (importé)';p.songs.forEach(s=>s.id=id());library.profiles.push(p);}library.activeProfile=library.profiles.at(-1).id;selectedSong=null;persist();render();status('Bibliothèque importée sans remplacer les morceaux existants.');}catch(e){status('Import refusé : '+e.message);}};
-    el('p','Gardez une copie indépendante. Effacer les données du navigateur peut supprimer la sauvegarde locale.',transferPane,'song-note');el('div',storageStatus,transferPane).id='songStatus';setSectionOpen(openSectionId);selectOpenBlock();updatePosition();syncSongTransport();
+    el('p','Gardez une copie indépendante. Effacer les données du navigateur peut supprimer la sauvegarde locale.',transferPane,'song-note');el('div',storageStatus,transferPane).id='songStatus';setSectionOpen(openSectionId);selectOpenBlock();refreshGroupMarks();updatePosition();syncSongTransport();
   }
   // Song playback uses a snapshot; editing the saved arrangement stops its playback.
   // Keep ordinary sequencer and polyrhythm behavior untouched when no song is loaded.
@@ -863,10 +1048,11 @@ const p=profile();if(!p.songs.some(s=>s.id===selectedSong))selectedSong=null;
   actionStyle.textContent+='#songPane .song-actions.song-detail-toolbar > .btn.song-back,#songPane > .btn.song-back{display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px!important;width:36px!important;min-width:36px!important;max-width:36px;height:36px;min-height:36px;padding:0!important;border:1px solid var(--border);background:rgba(255,255,255,.025)!important;color:var(--orange)!important;border-radius:6px;}#songPane .song-back svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}#songPane .song-back:hover{border-color:var(--orange);background:rgba(255,111,0,.08);}';
   actionStyle.textContent+='.song-confirmation{position:fixed;inset:0;margin:auto!important;height:fit-content;padding:20px;width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;}.song-confirmation::backdrop{background:#0008;}.song-confirmation h3{margin:0 0 12px;font:600 15px/1.4 var(--font);}.song-confirm-message{margin:0 0 20px;font:500 12px/1.5 var(--font);overflow-wrap:anywhere;}.song-confirm-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;}.song-confirm-actions .btn{min-height:40px;padding:9px 16px;border:1px solid #505b69;border-radius:6px;background:#343b45;color:var(--text);font:600 11px/1.4 var(--font);text-transform:none;letter-spacing:0;}.song-confirm-actions .song-confirm-accept{border-color:var(--orange);color:var(--orange);}.song-confirm-actions .btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;}';
   actionStyle.textContent+='.song-name-label{display:flex;flex-direction:column;gap:8px;margin-bottom:20px;color:var(--text-muted);font:500 12px/1.4 var(--font);}.song-name-input{width:100%;min-width:0;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid #505b69;border-radius:6px;background:#343b45;color:var(--text);font:500 14px/1.4 var(--font);}.song-name-input:focus{outline:2px solid var(--cyan);outline-offset:2px;}.song-name-dialog .btn:disabled{opacity:.4;cursor:not-allowed;}';
+  actionStyle.textContent+='#songPane .song-section.song-multi-selected{outline:2px solid var(--orange);outline-offset:-2px;background-image:linear-gradient(color-mix(in srgb,var(--orange) 12%,transparent),color-mix(in srgb,var(--orange) 12%,transparent));}#songPane .song-reorder-handle{cursor:grab;flex:0 0 auto;color:var(--muted);font-size:15px;line-height:1;}#songPane .song-selection-clear{margin-left:6px;}#songPane .song-selection-clear[hidden]{display:none;}@media(min-width:1101px){#songPane .song-selection-clear{display:none;}}';
   document.head.append(actionStyle);
   render();
   window.RENAX_SONGS={flushPending,playbackSections,validateLibrary,loadSong,unload,locate,
-    replaceLibrary(value,preserveNavigation=false){validateLibrary(value);clearTimeout(persistTimer);persistTimer=null;persistFailed=false;unload();library=clone(value);lastTrackSelection=null;if(!preserveNavigation){selectedSong=null;openSectionId=null;songView='home';}else if(!profile().songs.some(s=>s.id===selectedSong)){selectedSong=null;openSectionId=null;if(songView==='detail')songView='playlist';}render();},
+    replaceLibrary(value,preserveNavigation=false){validateLibrary(value);clearGroupSelection();clearTimeout(persistTimer);persistTimer=null;persistFailed=false;unload();library=clone(value);lastTrackSelection=null;if(!preserveNavigation){selectedSong=null;openSectionId=null;songView='home';}else if(!profile().songs.some(s=>s.id===selectedSong)){selectedSong=null;openSectionId=null;if(songView==='detail')songView='playlist';}render();},
     get navigation(){return {pane:songsRoot.hidden?'sequence':'songs',view:songView,song:selectedSong,profile:library.activeProfile,section:openSectionId};},
     restoreNavigation(state){
       const target=library.profiles.find(p=>p.id===state.profile)||profile();

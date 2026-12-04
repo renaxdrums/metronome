@@ -11,19 +11,21 @@
  const settings=['trainStart','trainEnd','trainDuration','trainDurationUnit','trainStep','trainInterval','trainIntervalUnit'];
  function snapshot(){const songs=window.RENAX_SONGS;return {mode:appMode,metro:clone(songs?.loaded?songs.loaded.previous:metronomeMeasures),poly:clone(polyrhythmMeasures),active:activeMeasureIndex,tempo,bank:currentBank,volume:masterVolume,silent:silentModeEnabled,clickMeasures,silentMeasures,direction:training.direction,training:window.RENAX_TRAINING?.editState,fields:Object.fromEntries(settings.map(id=>[id,document.getElementById(id)?.value])),library:songs?clone(songs.library):null,navigation:songs?.navigation};}
  function signature(s){const {active,navigation,tempo,...edit}=s;return JSON.stringify(edit);}
- let restoring=false,pending=null,baseline=snapshot(),history=[];
+ let restoring=false,pending=null,baseline=snapshot(),history=[],trackTempoGroup=false;
  const workspaceHistories=new Map();let workspace='metronome';
- window.RENAX_EDIT_HISTORY={leaveWorkspace(){commit();workspaceHistories.set(workspace,history);},enterWorkspace(next){clearTimeout(pending);pending=null;workspace=next;history=workspaceHistories.get(next)||[];baseline=snapshot();sync();}};
+ function beginTrackTempo(){if(trackTempoGroup||restoring)return;commit();trackTempoGroup=true;}
+ function endTrackTempo(){if(!trackTempoGroup)return;trackTempoGroup=false;commit();}
+ window.RENAX_EDIT_HISTORY={beginTrackTempo,endTrackTempo,undoTrackTempo(){endTrackTempo();undo.onclick();},leaveWorkspace(){endTrackTempo();commit();workspaceHistories.set(workspace,history);},enterWorkspace(next){trackTempoGroup=false;clearTimeout(pending);pending=null;workspace=next;history=workspaceHistories.get(next)||[];baseline=snapshot();sync();}};
  function sync(){undo.disabled=!history.length;undo.setAttribute('aria-disabled',String(undo.disabled));}
- function commit(){clearTimeout(pending);pending=null;if(restoring)return;const next=snapshot();if(signature(next)!==signature(baseline)){history.push(baseline);baseline=next;}else baseline=next;sync();}
- function queue(){if(restoring)return;clearTimeout(pending);pending=setTimeout(commit,200);}
+ function commit(){clearTimeout(pending);pending=null;if(restoring||trackTempoGroup)return;const next=snapshot();if(signature(next)!==signature(baseline)){history.push(baseline);baseline=next;}else baseline=next;sync();}
+ function queue(){if(restoring||trackTempoGroup)return;clearTimeout(pending);pending=setTimeout(commit,200);}
  document.addEventListener('change',queue,true);
  document.addEventListener('input',e=>{if(e.target.matches('#volumeSlider,#bpmSlider,.measure-tempo-input,.training-fields input'))queue();},true);
  document.addEventListener('click',e=>{if(!e.target.closest('#undoBtn,#playBtn,#trainBtn'))queue();},true);
  window.addEventListener('renax-library-edited',queue);
  document.addEventListener('pointerup',()=>{if(pending)queue();});
  undo.onclick=()=>{
-  commit();if(!history.length)return;restoring=true;const s=history.pop(),songs=window.RENAX_SONGS;
+  endTrackTempo();commit();if(!history.length)return;restoring=true;const s=history.pop(),songs=window.RENAX_SONGS;
   try{
    stopMetronome();endTraining();songs?.unload();
    if(s.library&&JSON.stringify(s.library)!==JSON.stringify(songs.library)){songs.replaceLibrary(clone(s.library));RENAX_STORAGE.write(s.library);window.dispatchEvent(new Event('renax-library-edited'));}

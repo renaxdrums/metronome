@@ -21,8 +21,9 @@ const {start,save}=require('./audio-harness.cjs');
   await require('./audio-harness.cjs').showMeasures(p);
   // Reorder through the actual drag handler, rather than changing the test data.
   await p.locator('[data-section-id="a"] .song-block-header').click();
-  const a=await p.locator('[data-section-id="a"]').boundingBox(),b=await p.locator('[data-section-id="b"]').boundingBox();
-  await p.mouse.move(a.x+40,a.y+18);await p.mouse.down();await p.waitForTimeout(280);
+  const b=await p.locator('[data-section-id="b"]').boundingBox();
+  const grip=await p.locator('[data-section-id="a"] .song-reorder-handle').boundingBox();
+  await p.mouse.move(grip.x+grip.width/2,grip.y+grip.height/2);await p.mouse.down();await p.waitForTimeout(280);
   await p.mouse.move(b.x+40,b.y+b.height-4,{steps:8});await p.mouse.up();await p.waitForTimeout(180);
   assert.equal(await p.evaluate(()=>RENAX_SONGS.library.profiles[0].songs.find(s=>s.id==='count-test').sections[0].id),'b');
   assert((await p.locator('.song-count-in-tempo').textContent()).startsWith('180 BPM'));

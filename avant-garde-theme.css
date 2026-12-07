@@ -579,6 +579,11 @@ html#renaxApp[data-theme="avant"] body #profilePane :is(.backup-json,.backup-cho
   color:var(--ag-lime);
   border-color:var(--ag-header-border);
 }
+/* Account controls move outside #profilePane while the Save dialog is open. */
+html#renaxApp[data-theme="avant"] body #directAccountDialog .btn {
+  --text:var(--ag-lime);
+  --orange:var(--ag-lime);
+}
 html#renaxApp[data-theme="avant"] body #songPane .song-count-in-button {
   background:var(--song-toggle-bg,var(--ag-header));
   color:var(--song-toggle-text,var(--ag-lime));

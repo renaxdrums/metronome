@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "8e8a96d910520e5a",
+  "revision": "b99db248105a3208",
   "resources": [
     {
       "path": "accessibility.css",
@@ -129,7 +129,7 @@
     },
     {
       "path": "avant-garde-theme.css",
-      "sha256": "7a1f23e3a60d3a282833fd47bef028d914be7d175373319533acfe5b96e4ac6b",
+      "sha256": "f74744de1bf5c3c5d9ad38d6662974832a24ec06d0c51f988a609fc33cef4b35",
       "text": true
     },
     {
@@ -284,7 +284,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "b654f9b48213ba3c2e3d55beb405511e6272381271d6c5615c1b04f423134fc2",
+      "sha256": "7b663e586e26116d4e78bad1a343fea6373472145fb77c6bafaeedfb9081d59d",
       "text": true
     },
     {

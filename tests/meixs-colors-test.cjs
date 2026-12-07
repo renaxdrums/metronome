@@ -424,6 +424,45 @@ const { start, showMeasures, openControls, newTrack } = require('./audio-harness
       await action('#profilePane .backup-json');
       await colour('#profilePane .backup-json .song-note', 'color', palette.lime);
       await capture('backup');
+      await p.locator('#directAccountBtn').click();
+      const accountDialog = p.locator('#directAccountDialog');
+      const localBackup = accountDialog.getByRole('button', {
+        name: 'Sauvegarde locale',
+        exact: true,
+      });
+      assert.equal(await localBackup.evaluate((e) => getComputedStyle(e).color), palette.lime);
+      assert.equal(
+        await accountDialog.locator('.backup-auth .btn').first().evaluate((e) =>
+          getComputedStyle(e).color,
+        ),
+        palette.lime,
+      );
+      assert.equal(
+        await localBackup.locator('svg').evaluate((e) => getComputedStyle(e).color),
+        palette.lime,
+      );
+      assert.equal(
+        await accountDialog.getByRole('button', { name: 'Fermer' }).evaluate((e) =>
+          getComputedStyle(e).color,
+        ),
+        palette.lime,
+      );
+      // The signed-in control uses this class; verify its style without contacting Firebase.
+      assert.equal(
+        await accountDialog.evaluate((dialog) => {
+          const button = document.createElement('button');
+          button.className = 'btn backup-signout';
+          button.innerHTML = '<svg style="color:var(--orange)"></svg>';
+          dialog.append(button);
+          const color = getComputedStyle(button).color;
+          const icon = getComputedStyle(button.querySelector('svg')).color;
+          button.remove();
+          return color === icon ? color : null;
+        }),
+        palette.lime,
+      );
+      await p.screenshot({ path: path.join(output, `citron-account-${width}.png`) });
+      await accountDialog.getByRole('button', { name: 'Fermer' }).click();
       assert.equal(
         await p.evaluate(() => document.documentElement.scrollWidth > innerWidth),
         false,

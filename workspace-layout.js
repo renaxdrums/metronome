@@ -292,7 +292,7 @@
   chooser.replaceChildren(new Option(list.length?'Choisir un preset':'Aucun preset',''));
   for(const preset of list)chooser.append(new Option(preset.name,preset.id));
   chooser.value=selected?.id||'';name.value=selected?.name||'';
-  buttons.load.disabled=!selected;buttons.save.disabled=!selected||blocked;
+  buttons.load.disabled=!selected;buttons.save.disabled=blocked;
   buttons.rename.disabled=!selected||blocked;buttons.duplicate.disabled=!selected||blocked;buttons.remove.disabled=!selected||blocked;
   buttons.create.disabled=blocked;
   feedback.textContent=notice||'Bibliothèque locale indépendante · sauvegarde explicite';
@@ -319,23 +319,28 @@
   try{apply(kind,preset.state);}catch(error){notify('Preset incompatible : '+error.message);}
  });
  buttons.save.addEventListener('click',()=>{
-  const {kind,preset}=selectedOrWarn();if(!preset||blocked)return;
+  const kind=current();if(!kinds.includes(kind)||blocked)return;
+  const requestedName=name.value.trim().slice(0,100);
+  if(!requestedName){notify('Indique le nom du preset à enregistrer.');name.focus();return;}
   try{
-   const proposedName=name.value.trim().slice(0,100),snapshot=capture(kind);
-   // Save As never changes the selected preset's original stored snapshot.
-   if(proposedName&&proposedName!==preset.name&&pendingCreateId!==preset.id){
-    if(entries(kind).length>=200){notify('Maximum de 200 presets atteint.');return;}
-    const created={id:crypto.randomUUID(),name:proposedName,state:snapshot};
-    database.libraries[kind].push(created);database.selected[kind]=created.id;
-    if(write()){pendingCreateId=null;notice='Nouveau preset enregistré ; le précédent est conservé.';render();}
-    else {database.libraries[kind].pop();database.selected[kind]=preset.id;}
+   const snapshot=capture(kind);
+   // The name is the save target: same name updates, new name creates.
+   // Selecting a preset never authorizes overwriting it under a different name.
+   const normalized=value=>value.trim().normalize('NFC').toLocaleLowerCase();
+   const matches=entries(kind).filter(item=>normalized(item.name)===normalized(requestedName));
+   if(matches.length>1){notify('Plusieurs presets portent ce nom. Renomme-les avant de sauvegarder.');return;}
+   const previousId=database.selected[kind],existing=matches[0];
+   if(existing){
+    const previousState=existing.state;
+    existing.state=snapshot;database.selected[kind]=existing.id;
+    if(write()){notice='Preset « '+existing.name+' » mis à jour.';render();}
+    else {existing.state=previousState;database.selected[kind]=previousId;}
    }else{
-    const oldState=preset.state,oldName=preset.name;
-    preset.state=snapshot;
-    // The first save of a newly created preset can also name that preset.
-    if(proposedName&&pendingCreateId===preset.id)preset.name=proposedName;
-    if(write()){pendingCreateId=null;notice='Réglages sauvegardés.';render();}
-    else {preset.state=oldState;preset.name=oldName;}
+    if(entries(kind).length>=200){notify('Maximum de 200 presets atteint.');return;}
+    const created={id:crypto.randomUUID(),name:requestedName,state:snapshot};
+    database.libraries[kind].push(created);database.selected[kind]=created.id;
+    if(write()){notice='Preset « '+requestedName+' » créé ; les autres sont conservés.';render();}
+    else {database.libraries[kind].pop();database.selected[kind]=previousId;}
    }
   }catch(error){notify('Enregistrement impossible : '+error.message);}
  });
@@ -343,6 +348,8 @@
   const {preset}=selectedOrWarn();if(!preset||blocked)return;
   const text=name.value.trim().slice(0,100);
   if(!text){notify('Indique un nom de preset.');name.focus();return;}
+  const normalized=value=>value.trim().normalize('NFC').toLocaleLowerCase();
+  if(entries(current()).some(item=>item!==preset&&normalized(item.name)===normalized(text))){notify('Ce nom appartient déjà à un autre preset.');return;}
   const oldName=preset.name;preset.name=text;if(write()){pendingCreateId=null;notice='Preset renommé.';render();}else preset.name=oldName;
  });
  buttons.duplicate.addEventListener('click',()=>{

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "cb35152d8fe003b2",
+  "revision": "bb5be1accd3b4d69",
   "resources": [
     {
       "path": "accessibility.css",
@@ -359,7 +359,7 @@
     },
     {
       "path": "mp3-export-worker.js",
-      "sha256": "c257842dde4e0d08cce1611448a5bf8790b2ba6102234447f698409b053c6d1d",
+      "sha256": "23371af93d917a4ce50c2607fa96c571d4d5d8d35df33e43234823fe716c94a2",
       "text": true
     },
     {

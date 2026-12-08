@@ -21,16 +21,16 @@ function truePeak(a) {
   // Skip windows that cannot beat the already measured sample peak.
   const maximumWeight=phases.reduce((v,c)=>Math.max(v,c.reduce((sum,x)=>sum+Math.abs(x),0)),0);
   const capacity=33,deque=new Int32Array(capacity);let head=0,tail=0,added=-1;
-  for(let i=-1;i<a.length;i++)for(const c of phases){
-    if(c===phases[0]){
+  for(let i=-1;i<a.length;i++){
       const end=Math.min(a.length-1,i+16);
       while(added<end){const n=++added;while(tail>head&&Math.abs(a[deque[(tail-1)%capacity]])<=Math.abs(a[n]))tail--;deque[tail%capacity]=n;tail++;}
       while(tail>head&&deque[head%capacity]<i-15)head++;
-    }
     if(tail===head||Math.abs(a[deque[head%capacity]])*maximumWeight<peak*.999999999)continue;
+    for(const c of phases){
     let v=0;
     for(let j=0;j<32;j++){const n=i+j-15;if(n>=0&&n<a.length)v+=a[n]*c[j];}
     peak=Math.max(peak,Math.abs(v));
+    }
   }
   return peak;
 }

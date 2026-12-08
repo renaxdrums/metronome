@@ -20,6 +20,7 @@
     "tests/audio-first-start-test.cjs",
     "tests/audio-fast-headroom-test.cjs",
     "tests/audio-headroom-test.cjs",
+    "tests/audio-headroom-extremes-test.cjs",
     "tests/audio-lab-aiff-test.mjs",
     "tests/audio-lab-aiff-browser-test.cjs",
     "tests/audio-lab-browser-test.cjs",

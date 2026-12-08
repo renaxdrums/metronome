@@ -1,7 +1,8 @@
 /* Standard MIDI file export, independent of the live audio engine. */
 (() => {
   'use strict';
-  const PPQ = 960;
+  // 960 ticks cannot represent sevenths exactly. 6720 also covers fifths and triplets.
+  const PPQ = 6720;
   /** @param {string} text */
   const bytes = (text) => Array.from(new TextEncoder().encode(text));
   /** @param {number} n */
@@ -91,7 +92,7 @@
             if (++notes > 1000000) throw Error('Morceau trop long pour cet export MIDI.');
             const end = Math.min(
               Math.round(sectionStart + (bar * m.numerator + beat + (sub + 1) / count) * beatTicks),
-              at + Math.max(1, Math.min(60, Math.round(beatTicks / count / 2))),
+              at + Math.max(1, Math.min(PPQ / 16, Math.round(beatTicks / count / 2))),
             );
             const velocity = [0, 64, 96, 127][state];
             events.push(

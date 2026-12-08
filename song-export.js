@@ -37,9 +37,11 @@
     const tail=voice?0:(SOUND_BANKS[bank].tail??(bank==='cloche'?.44:bank==='clic808'?.22:bank==='claves'?.075:bank==='beep'?.075:.055));
     const length=Math.ceil((lead+duration+tail)*RATE);
     if(!Number.isSafeInteger(length)||length>2147483647)throw Error('Morceau trop long pour le rendu audio de ce navigateur.');
-    audioCtx=new OfflineAudioContext(1,length,RATE);currentBank=bank;masterVolume=volume;
+    const chunked=duration>=120&&!voice&&!amorcePlan,planned=[];
+    if(!chunked)audioCtx=new OfflineAudioContext(1,length,RATE);
+    currentBank=bank;masterVolume=volume;
     // Personal samples are decoded per context; never export silent fallback audio.
-    if(window.RENAX_CUSTOM_SAMPLES?.isLocalBank(bank))await ensureInstrumentBankReady(bank);
+    if(!chunked&&window.RENAX_CUSTOM_SAMPLES?.isLocalBank(bank))await ensureInstrumentBankReady(bank);
     if(amorcePlan)RENAX_AMORCE.begin(audioCtx,lead,amorcePlan);
     let time=lead,events=0,steps=0;
     for(const section of song.sections){
@@ -52,8 +54,10 @@
           for(let sub=0;sub<subdivisions;sub++){
             const state=m.beatStates[beat][sub];
             if(!RENAX_AMORCE.step(time,state,beat===0&&sub===0,sub,beat)&&state){
-              if(m.countIn)playCountIn(time,beat===0&&sub===0);
-              else playClick(state,time,beat===0&&sub===0,{mode:'metronome',isMainBeat:sub===0,isOtherStrongBeat:isOtherStrongBeat(m,beat,sub),beatNumber:beat%group===0?Math.floor(beat/group)+1:0,subIndex:sub,beatDurationSec:beatDuration*group});
+              const context={mode:'metronome',isMainBeat:sub===0,isOtherStrongBeat:isOtherStrongBeat(m,beat,sub),beatNumber:beat%group===0?Math.floor(beat/group)+1:0,subIndex:sub,beatDurationSec:beatDuration*group};
+              if(chunked)planned.push({time,state,first:beat===0&&sub===0,countIn:!!m.countIn,context});
+              else if(m.countIn)playCountIn(time,beat===0&&sub===0);
+              else playClick(state,time,beat===0&&sub===0,context);
               events++;
             }
             time+=RENAX_SONG_TEMPO.stepDuration(section,bar,beat,sub,subdivisions);
@@ -62,9 +66,30 @@
         }
       }
     }
+    if(chunked){
+      // Re-render the preceding natural decay at every boundary. The live mix
+      // uses a memoryless safety shaper, so overlapping tails remain identical.
+      const pcm=new Float32Array(length),block=10*RATE,overlap=Math.ceil(Math.max(tail,.1)+1)*RATE;
+      let first=0;
+      for(let offset=0;offset<length;offset+=block){
+        const frames=Math.min(block,length-offset),origin=Math.max(0,offset-overlap),end=offset+frames;
+        audioCtx=new OfflineAudioContext(1,end-origin,RATE);
+        if(window.RENAX_CUSTOM_SAMPLES?.isLocalBank(bank))await ensureInstrumentBankReady(bank);
+        while(first<planned.length&&planned[first].time*RATE<origin)first++;
+        for(let i=first;i<planned.length&&planned[i].time*RATE<end;i++){
+          const event=planned[i],at=event.time-origin/RATE;
+          if(event.countIn)playCountIn(at,event.first);
+          else playClick(event.state,at,event.first,event.context);
+        }
+        const rendered=await audioCtx.startRendering();
+        pcm.set(rendered.getChannelData(0).subarray(offset-origin),offset);
+        await pause();
+      }
+      return {pcm,rate:RATE,score:{name:song.name,duration,lead,tail,events,steps,sections}};
+    }
     if(voice)for(const source of scheduledVoiceSources)source.stop(lead+duration);
     const buffer=await audioCtx.startRendering();
-    return {pcm:buffer.getChannelData(0).slice(),rate:RATE,score:{name:song.name,duration,lead,tail,events,steps,sections}};
+    return {pcm:buffer.getChannelData(0),rate:RATE,score:{name:song.name,duration,lead,tail,events,steps,sections}};
   }
   if(new URLSearchParams(location.search).has('mp3-render')){
     window.RENAX_MP3_RENDER={renderPCM};return;
@@ -102,7 +127,7 @@
         const decoder=new OfflineAudioContext(1,1,RATE);
         const decoded=await decoder.decodeAudioData(result.bytes.buffer.slice(0));
         decodedDuration=decoded.duration;
-        const pcm=decoded.getChannelData(0).slice();
+        const pcm=decoded.getChannelData(0);
         decodedPeak=(await client.call({op:'peak',pcm},[pcm.buffer])).peak;
         if(decodedPeak<=TARGET)break;
         if(attempt===4)throw Error('Le niveau du MP3 ne peut pas être validé. Aucun fichier écrit.');

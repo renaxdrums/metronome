@@ -33,6 +33,9 @@ for(const [id,factor] of Object.entries({
  userViii:1.25,userWater:1.58,userMetroclic:1.58,userTicking:1.08,
  gospelTambourine:1.25,gospelKick:1.1,gospelSnare:1.25,gospelHiHat:1.25
 }))if(Number.isFinite(BANK_GAINS[id]))BANK_GAINS[id]*=factor;
+// Measured 45 ms attack matching; trims are capped by pre-limiter overlap headroom.
+const attackTrimDb={"clic":-0.459,"cloche":0.3824,"claves":0.6574,"clic808":0.6853,"beep":3.3397,"proClaves":0.8298,"proCowbell":2.4331,"proTriangle":1.0607,"proShaker":3.3397,"proDigital":0.0208,"proQuartz":0.7256,"proTick":-0.0328,"proSoft":0.0314,"userElectric":-0.1916,"userDrumsticks":0.8623,"userViii":2.2193,"userWater":0.2231,"userMetroclic":0.2112,"userTicking":0.6527,"gospelTambourine":-0.1073,"gospelKick":-2.8213,"gospelSnare":-2.0468,"gospelHiHat":-1.32};
+for(const [bank,db] of Object.entries(attackTrimDb))BANK_GAINS[bank]*=Math.pow(10,db/20);
 const names={clic:'Clic bois',cloche:'Cowbell',claves:'Claves',clic808:'Kit TR-808',beep:'Shaker acoustique',voiceMale:'Voix masculine EN',voiceFemale:'Voix féminine EN'};
 for(const option of menu.options){if(names[option.value])option.textContent=names[option.value];}
 if(currentBank==='proGuiro'){currentBank='clic';menu.value='clic';}

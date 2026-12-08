@@ -15,27 +15,43 @@ const phases = Array.from({length:7}, (_, p) => {
 function truePeak(a) {
   let peak=0;
   for(let i=0;i<a.length;i++)peak=Math.max(peak,Math.abs(a[i]));
-  for(let i=-1;i<a.length;i++)for(const c of phases){
+  if(!peak)return 0;
+  // For each phase, |interpolated sample| is bounded by the largest input
+  // magnitude in its 32-tap window times the sum of absolute coefficients.
+  // Skip windows that cannot beat the already measured sample peak.
+  const maximumWeight=phases.reduce((v,c)=>Math.max(v,c.reduce((sum,x)=>sum+Math.abs(x),0)),0);
+  const capacity=33,deque=new Int32Array(capacity);let head=0,tail=0,added=-1;
+  for(let i=-1;i<a.length;i++){
+      const end=Math.min(a.length-1,i+16);
+      while(added<end){const n=++added;while(tail>head&&Math.abs(a[deque[(tail-1)%capacity]])<=Math.abs(a[n]))tail--;deque[tail%capacity]=n;tail++;}
+      while(tail>head&&deque[head%capacity]<i-15)head++;
+    if(tail===head||Math.abs(a[deque[head%capacity]])*maximumWeight<peak*.999999999)continue;
+    for(const c of phases){
     let v=0;
     for(let j=0;j<32;j++){const n=i+j-15;if(n>=0&&n<a.length)v+=a[n]*c[j];}
     peak=Math.max(peak,Math.abs(v));
+    }
   }
   return peak;
 }
 function limit(a, rate, ceiling=CEILING, reinforced=false) {
   const look=Math.ceil(rate*(reinforced ? .001 : .005)), release=Math.exp(-1/(rate*(reinforced ? .005 : .05)));
-  const deque=new Int32Array(a.length), out=new Float32Array(a.length);
+  // The maximum look-ahead window is only a few milliseconds. Keep its
+  // monotonic deque in a ring and write samples after they leave the window.
+  const capacity=look+2,deque=new Int32Array(capacity);
   let head=0,tail=0,gain=1,minGain=1;
   for(let i=0;i<a.length+look;i++) {
-    if(i<a.length){while(tail>head&&Math.abs(a[deque[tail-1]])<=Math.abs(a[i]))tail--;deque[tail++]=i;}
+    if(i<a.length){while(tail>head&&Math.abs(a[deque[(tail-1)%capacity]])<=Math.abs(a[i]))tail--;deque[tail%capacity]=i;tail++;}
     const n=i-look;if(n<0)continue;
-    while(tail>head&&deque[head]<n)head++;
-    const peak=tail>head?Math.abs(a[deque[head]]):0;
+    while(tail>head&&deque[head%capacity]<n)head++;
+    const peak=tail>head?Math.abs(a[deque[head%capacity]]):0;
     const required=peak>ceiling?ceiling/peak:1;
     gain=required<gain?required:Math.min(required,1-(1-gain)*release);
-    minGain=Math.min(minGain,gain);out[n]=a[n]*gain;
+    minGain=Math.min(minGain,gain);
+    if(tail>head&&deque[head%capacity]===n)head++;
+    a[n]*=gain;
   }
-  return {pcm:out,minGain};
+  return {pcm:a,minGain};
 }
 function encode(pcm,rate) {
   const encoder=new lamejs.Mp3Encoder(1,rate,320),chunks=[];
@@ -64,7 +80,7 @@ self.onmessage=({data})=>{
       const limited=limit(input,rate,CEILING,data.level==='boost');rendered=limited.pcm;
       const limitedPeak=truePeak(rendered);
       if(limitedPeak>CEILING)for(let i=0;i<rendered.length;i++)rendered[i]*=CEILING/limitedPeak;
-      report={level:data.level==='boost'?'boost':'original',boostDb,sourceTruePeak:peak,gainDb:20*Math.log10(gain),limiterMinGain:limited.minGain,preEncodingTruePeak:truePeak(rendered)};
+      report={level:data.level==='boost'?'boost':'original',boostDb,sourceTruePeak:peak,gainDb:20*Math.log10(gain),limiterMinGain:limited.minGain,preEncodingTruePeak:limitedPeak>CEILING?CEILING:limitedPeak};
     }
     if(!rendered)throw Error('Rendu audio absent.');
     const correction=data.correction||1;

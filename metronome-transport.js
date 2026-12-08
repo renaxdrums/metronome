@@ -3,7 +3,7 @@
   scheduleVisualUpdate, createPolyMeasure, ensurePolyStates, clampPolyValue, getPolyEvents,
   buildPolyVisualizer, renderPolyrhythmList, renderSequencerListMetronome, renderActiveMeasureMetronome, schedulePolyVisualUpdate,
   schedulerPolyrhythm, setAppMode, updateActivePolyRatio, startMetronome, stopMetronome,
-  setDirection, startTraining, resetTrainingToStart, restartTraining, trainingTick,
+  setDirection, startTraining, trainingStartGeneration, resetTrainingToStart, restartTraining, trainingTick,
   endTraining, updateTrainButton, tapTimes, tapFlashTimeout, doTapTempo,
   isEditingField, voicePreparationSection, voicePreparationHeading, voicePreparationButton, voicePreparationStatus
 */
@@ -770,6 +770,7 @@
             isPlaying=true;
             const voiceLead=appMode==='metronome'&&(SOUND_BANKS[currentBank]?.isVoice||window.RENAX_AMORCE?.active)?Math.max(VOICE_MAX_ATTACK_SECONDS,window.RENAX_AMORCE?.maxAttackSeconds||0):0;
             nextNoteTime=audioCtx.currentTime+.05+voiceLead;
+            if(training.active)training.audioStartTime=nextNoteTime;
             window.RENAX_AMORCE?.begin(audioCtx,nextNoteTime);
             playhead.startTime=performance.now();schedulerSafely();renderSequencerList();
            }catch(error){stopMetronome({startupFailure:true});throw error;}
@@ -851,9 +852,12 @@
       restartTraining();
     }
 
+    let trainingStartGeneration = 0;
     function resetTrainingToStart() {
+      trainingStartGeneration++;
       training.active = false;
       training.startTime = 0;
+      training.audioStartTime = null;
       if (training.intervalId) { clearInterval(training.intervalId); training.intervalId = null; }
       tempo = training.startBpm;
       bpmSlider.value = tempo;
@@ -862,16 +866,18 @@
       updateTrainButton();
     }
 
-    function restartTraining() {
+    async function restartTraining() {
       if (!training.engaged) return;
+      const generation = ++trainingStartGeneration;
       training.active = true;
+      training.audioStartTime = null;
       window.RENAX_TRAINING?.begin();
       if (training.run?.stepMeasures) {
         training.run.scheduledMeasures = 0;
         training.run.scheduledResult = { bpm: training.startBpm, done: false };
         training.run.measureChanges = [];
       }
-      training.startTime = performance.now();
+      training.startTime = 0;
       tempo = training.startBpm;
       bpmSlider.value = tempo;
       bpmDisplay.innerHTML = `${tempo} <span>BPM</span>`; updateMobileTrainingBpm(tempo);
@@ -879,13 +885,26 @@
       pauseWorkTimer();
       updateTrainButton();
       clearInterval(training.intervalId);
-      training.intervalId = setInterval(trainingTick, 100);
-      if (!isPlaying) startMetronome().catch(reportAudioFailure);
+      training.intervalId = null;
+      try {
+        if (!isPlaying) await startMetronome();
+        if (generation !== trainingStartGeneration || !training.engaged) return;
+        if (!isPlaying || !audioCtx || audioCtx.state !== 'running') throw Error('Lecture audio non démarrée.');
+        if(!Number.isFinite(training.audioStartTime))training.audioStartTime = audioCtx.currentTime;
+        training.startTime = performance.now();
+        training.intervalId = setInterval(trainingTick, 100);
+        updateTimerDisplay();
+      } catch (error) {
+        if (generation !== trainingStartGeneration) return;
+        endTraining();
+        reportAudioFailure(error);
+      }
     }
 
     function trainingTick() {
       if (!training.active) return;
-      const elapsed = performance.now() - training.startTime;
+      if (!Number.isFinite(training.audioStartTime)) return;
+      const elapsed = trainingElapsedMs();
       const progress = Math.min(elapsed / training.duration, 1);
       let result;
       if (training.run?.stepMeasures) {
@@ -917,10 +936,12 @@
     }
 
     function endTraining() {
+      trainingStartGeneration++;
       const wasEngaged = training.engaged;
       training.active = false;
       training.engaged = false;
       training.startTime = 0;
+      training.audioStartTime = null;
       if (training.intervalId) { clearInterval(training.intervalId); training.intervalId = null; }
       bpmSlider.disabled = false;
       if (wasEngaged) syncTempoUI(measures[activeMeasureIndex]);

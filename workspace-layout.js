@@ -161,7 +161,7 @@
  const titles={metronome:'Métronome',polyrhythm:'Polyrythmie',training:'Entraînement',sequence:'Séquenceur'};
  const deepCopy=value=>JSON.parse(JSON.stringify(value));
  const empty=()=>({version:1,libraries:Object.fromEntries(kinds.map(kind=>[kind,[]])),selected:{}});
- let database=empty(),lastRaw=null,blocked=false,notice='',pendingDelete=null;
+ let database=empty(),lastRaw=null,blocked=false,notice='',pendingDelete=null,pendingCreateId=null;
  try{
   lastRaw=localStorage.getItem(KEY);
   if(lastRaw){
@@ -175,8 +175,9 @@
    database={version:1,libraries:stored.libraries,selected:stored.selected||{}};
   }
  }catch(error){blocked=true;notice='Presets illisibles : la sauvegarde existante est conservée.';console.warn('RENAX presets:',error);}
- const panel=document.createElement('section');panel.id='workspacePresetBar';panel.setAttribute('aria-label','Presets du module');
- const caption=document.createElement('span');caption.className='workspace-preset-title';
+ const panel=document.createElement('details');panel.id='workspacePresetBar';panel.setAttribute('aria-label','Presets du module');
+ const caption=document.createElement('summary');caption.className='workspace-preset-title';
+ const content=document.createElement('div');content.className='workspace-preset-content';
  const chooser=document.createElement('select');chooser.setAttribute('aria-label','Choisir un preset');
  const name=document.createElement('input');name.type='text';name.maxLength=100;name.placeholder='Nom du preset';name.setAttribute('aria-label','Nom du preset');
  const actions=document.createElement('div');actions.className='workspace-preset-actions';
@@ -186,13 +187,30 @@
   const button=document.createElement('button');button.type='button';button.textContent=label;
   button.dataset.presetAction=key;buttons[key]=button;actions.append(button);
  }
- panel.append(caption,chooser,name,actions,feedback);
- const anchor=document.getElementById('workspaceMobileViews')||document.getElementById('workspaceNav');
- anchor.after(panel);
+ content.append(chooser,name,actions,feedback);
+ panel.append(caption,content);
+ const visual=document.querySelector('.panel-visu'),toolbar=visual.querySelector('.visu-toolbar'),controls=document.getElementById('workspaceControls');
+ const compact=matchMedia('(max-width:1100px)');
+ function placePresetPanel(){
+  const kind=window.RENAX_WORKSPACE?.current,pane=document.body.dataset.mobilePane;
+  if(compact.matches&&pane==='seq'&&['sequence','polyrhythm'].includes(kind)){
+   const host=document.getElementById('sequencePane');
+   if(host&&panel.parentNode!==host)host.prepend(panel);
+  }else if(compact.matches){
+   if(panel.previousElementSibling!==controls)controls.after(panel);
+  }else if(panel.previousElementSibling!==toolbar)toolbar.after(panel);
+ }
+ placePresetPanel();
  const css=document.createElement('style');
  css.textContent=[
- '#workspacePresetBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 12px 8px;padding:9px 12px;box-sizing:border-box;background:var(--panel,#20212a);border:1px solid var(--border,#424550);border-radius:10px;box-shadow:0 3px 14px #0002}',
- '#workspacePresetBar[hidden]{display:none!important}',
+ '#workspacePresetBar{display:block;flex:0 0 auto;min-width:0;margin:0 0 8px;padding:0;box-sizing:border-box;background:var(--panel,#20212a);border:1px solid var(--border,#424550);border-radius:8px;box-shadow:0 3px 14px #0002}',
+ '#workspacePresetBar[hidden],body[data-experience=essential] #workspacePresetBar{display:none!important}',
+ '#workspacePresetBar>summary{display:flex;align-items:center;gap:9px;min-height:42px;padding:9px 12px;box-sizing:border-box;list-style:none;cursor:pointer;color:var(--text);font:600 12px/1.3 var(--font)}',
+ '#workspacePresetBar>summary::-webkit-details-marker{display:none}',
+ '#workspacePresetBar>summary::before{content:"▸";font-size:14px;color:var(--text-muted,var(--muted));line-height:1}',
+ '#workspacePresetBar[open]>summary::before{content:"▾"}',
+ '#workspacePresetBar>summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:7px}',
+ '#workspacePresetBar .workspace-preset-content{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px 12px;border-top:1px solid var(--border,#424550)}',
  '#workspacePresetBar .workspace-preset-title{color:var(--text);font:700 11px/1.3 var(--font);white-space:nowrap;letter-spacing:.02em}',
  '#workspacePresetBar select,#workspacePresetBar input{min-height:36px;min-width:0;box-sizing:border-box;padding:6px 10px;background:var(--grey,#272932);color:var(--text);border:1px solid var(--border,#40444d);border-radius:7px;font:500 12px/1.2 var(--font)}',
  '#workspacePresetBar select{flex:1 1 150px;max-width:240px}#workspacePresetBar input{flex:1 1 115px;max-width:185px}',
@@ -203,7 +221,7 @@
  '#workspacePresetBar button:focus-visible,#workspacePresetBar select:focus-visible,#workspacePresetBar input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}',
  '#workspacePresetBar button:disabled{opacity:.45;cursor:default}',
  '#workspacePresetBar .workspace-preset-feedback{flex:1 0 100%;margin:0;color:var(--text-muted,var(--muted));font:500 10px/1.35 var(--font)}',
- '@media(max-width:600px){#workspacePresetBar{margin:6px 8px;padding:9px;gap:7px}#workspacePresetBar .workspace-preset-title{width:100%}#workspacePresetBar select{max-width:none;flex-basis:48%}#workspacePresetBar input{max-width:none;flex-basis:42%}#workspacePresetBar .workspace-preset-actions{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#workspacePresetBar button{padding:8px 4px;font-size:10px}}'
+ '@media(max-width:600px){#workspacePresetBar{margin:0 0 8px}#workspacePresetBar .workspace-preset-content{padding:9px;gap:7px}#workspacePresetBar select{max-width:none;flex-basis:48%}#workspacePresetBar input{max-width:none;flex-basis:42%}#workspacePresetBar .workspace-preset-actions{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#workspacePresetBar button{padding:8px 4px;font-size:10px}}'
  ].join('\n');document.head.append(css);
  const current=()=>window.RENAX_WORKSPACE?.current;
  const entries=kind=>database.libraries[kind]||[];
@@ -267,7 +285,7 @@
   }catch(error){blocked=true;notify('Impossible de sauvegarder les presets.');console.warn(error);return false;}
  }
  function render(){
-  const kind=current();panel.hidden=!kinds.includes(kind);
+  const kind=current();panel.hidden=!kinds.includes(kind)||document.body.dataset.experience==='essential';
   if(panel.hidden)return;
   caption.textContent='PRESETS · '+titles[kind];
   const list=entries(kind),selected=selection(kind);
@@ -279,7 +297,7 @@
   buttons.create.disabled=blocked;
   feedback.textContent=notice||'Bibliothèque locale indépendante · sauvegarde explicite';
  }
- chooser.addEventListener('change',()=>{const kind=current();if(!kinds.includes(kind))return;database.selected[kind]=chooser.value;pendingDelete=null;notice='';write();render();});
+ chooser.addEventListener('change',()=>{const kind=current();if(!kinds.includes(kind))return;database.selected[kind]=chooser.value;pendingCreateId=null;pendingDelete=null;notice='';write();render();});
  function selectedOrWarn(){
   const kind=current(),preset=kinds.includes(kind)?selection(kind):null;
   if(!preset)notify('Sélectionne un preset.');return {kind,preset};
@@ -288,10 +306,12 @@
   const kind=current();if(!kinds.includes(kind)||blocked)return;
   if(entries(kind).length>=200){notify('Maximum de 200 presets atteint.');return;}
   try{
-   const n=entries(kind).length+1;
+   let n=1;while(entries(kind).some(item=>item.name==='Preset '+n))n++;
+   const previousId=database.selected[kind];
    const preset={id:crypto.randomUUID(),name:'Preset '+n,state:capture(kind)};
    database.libraries[kind].push(preset);database.selected[kind]=preset.id;
-   if(write()){notice='Nouveau preset sauvegardé.';render();}
+   if(write()){pendingCreateId=preset.id;notice='Nouveau preset indépendant créé.';render();name.focus();name.select();}
+   else {database.libraries[kind].pop();database.selected[kind]=previousId;}
   }catch(error){notify('Impossible de créer le preset : '+error.message);}
  });
  buttons.load.addEventListener('click',()=>{
@@ -300,29 +320,48 @@
  });
  buttons.save.addEventListener('click',()=>{
   const {kind,preset}=selectedOrWarn();if(!preset||blocked)return;
-  try{preset.state=capture(kind);if(write()){notice='Réglages sauvegardés.';render();}}
-  catch(error){notify('Enregistrement impossible : '+error.message);}
+  try{
+   const proposedName=name.value.trim().slice(0,100),snapshot=capture(kind);
+   // Save As never changes the selected preset's original stored snapshot.
+   if(proposedName&&proposedName!==preset.name&&pendingCreateId!==preset.id){
+    if(entries(kind).length>=200){notify('Maximum de 200 presets atteint.');return;}
+    const created={id:crypto.randomUUID(),name:proposedName,state:snapshot};
+    database.libraries[kind].push(created);database.selected[kind]=created.id;
+    if(write()){pendingCreateId=null;notice='Nouveau preset enregistré ; le précédent est conservé.';render();}
+    else {database.libraries[kind].pop();database.selected[kind]=preset.id;}
+   }else{
+    const oldState=preset.state,oldName=preset.name;
+    preset.state=snapshot;
+    // The first save of a newly created preset can also name that preset.
+    if(proposedName&&pendingCreateId===preset.id)preset.name=proposedName;
+    if(write()){pendingCreateId=null;notice='Réglages sauvegardés.';render();}
+    else {preset.state=oldState;preset.name=oldName;}
+   }
+  }catch(error){notify('Enregistrement impossible : '+error.message);}
  });
  buttons.rename.addEventListener('click',()=>{
   const {preset}=selectedOrWarn();if(!preset||blocked)return;
   const text=name.value.trim().slice(0,100);
   if(!text){notify('Indique un nom de preset.');name.focus();return;}
-  preset.name=text;if(write()){notice='Preset renommé.';render();}
+  const oldName=preset.name;preset.name=text;if(write()){pendingCreateId=null;notice='Preset renommé.';render();}else preset.name=oldName;
  });
  buttons.duplicate.addEventListener('click',()=>{
   const {kind,preset}=selectedOrWarn();if(!preset||blocked)return;
   if(entries(kind).length>=200){notify('Maximum de 200 presets atteint.');return;}
   const copy={id:crypto.randomUUID(),name:(preset.name+' · copie').slice(0,100),state:deepCopy(preset.state)};
   database.libraries[kind].push(copy);database.selected[kind]=copy.id;
-  if(write()){notice='Preset dupliqué.';render();}
+  if(write()){pendingCreateId=copy.id;notice='Preset dupliqué.';render();}else {database.libraries[kind].pop();database.selected[kind]=preset.id;}
  });
  buttons.remove.addEventListener('click',()=>{
   const {kind,preset}=selectedOrWarn();if(!preset||blocked)return;
   if(pendingDelete!==preset.id){pendingDelete=preset.id;notify('Clique à nouveau sur Supprimer pour confirmer.');return;}
   pendingDelete=null;database.libraries[kind]=entries(kind).filter(item=>item.id!==preset.id);
-  database.selected[kind]='';if(write()){notice='Preset supprimé.';render();}
+  database.selected[kind]='';if(write()){pendingCreateId=null;notice='Preset supprimé.';render();}
  });
- new MutationObserver(render).observe(document.body,{attributes:true,attributeFilter:['data-workspace']});
+ const refreshLayout=()=>{placePresetPanel();render();};
+ new MutationObserver(refreshLayout).observe(document.body,{attributes:true,attributeFilter:['data-workspace','data-mobile-pane','data-experience']});
+ compact.addEventListener('change',refreshLayout);
+ window.addEventListener('resize',placePresetPanel);
  window.addEventListener('storage',event=>{if(event.key===KEY&&event.newValue!==lastRaw){blocked=true;notify('Autre onglet détecté : sauvegarde verrouillée.');render();}});
  window.RENAX_WORKSPACE_PRESETS=Object.freeze({get libraries(){return deepCopy(database.libraries);},refresh:render});
  render();

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "3c11e087650577ab",
+  "revision": "262b9711b3d17a4b",
   "resources": [
     {
       "path": "accessibility.css",
@@ -284,7 +284,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "c2f618cf5549761f93ac32872c7f23d1918be1eb63b3ccfa15a84cc228465861",
+      "sha256": "b9a1e79c1296293a5c095bed6c7af35e127e5f6c6e340ecd83f70fe636f5bf96",
       "text": true
     },
     {
@@ -414,7 +414,7 @@
     },
     {
       "path": "numbox-controls.js",
-      "sha256": "c87eab253c108955f6b1d7deaee0e267c5b28171723cf22ab61958108483e45e",
+      "sha256": "5048b61d9ddbb3973077af05077b9beb243ed56960259208869f7e2ca1a92c97",
       "text": true
     },
     {
@@ -519,7 +519,7 @@
     },
     {
       "path": "songs-index2.js",
-      "sha256": "e91027eeeae6437ede9402058cf599d4db2c6884ff4dcde8bdde7a5cee813159",
+      "sha256": "dcbbeed716fbdab2d113365ec9ed2ab81f081130541dc83661f5631a909a94a2",
       "text": true
     },
     {
@@ -624,7 +624,7 @@
     },
     {
       "path": "workspace-layout.js",
-      "sha256": "a50806c1e5eec67f7c850903349a6d1a439b7996b3ba6f4a737d50705c455683",
+      "sha256": "7bbdc812a64b869c8020eead4afe28faf1a0f984726483071bd08365d9044e14",
       "text": true
     }
   ]

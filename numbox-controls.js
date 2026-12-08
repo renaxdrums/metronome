@@ -77,7 +77,7 @@
     let optionSignature = null;
     function rebuild() {
       const signature = JSON.stringify(
-        [...select.options].map((option) => [option.value, option.textContent, option.disabled]),
+        [...select.options].map((option) => [option.value, option.textContent, option.disabled, option.hidden]),
       );
       if (signature === optionSignature) {
         sync();
@@ -91,6 +91,7 @@
         : null;
       const fragment = document.createDocumentFragment();
       for (const option of select.options) {
+        if (option.hidden) continue;
         const item = document.createElement('button');
         item.type = 'button';
         item.className = 'numbox-option';

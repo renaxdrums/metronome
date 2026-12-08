@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "0c41666cd96f7733",
+  "revision": "3c11e087650577ab",
   "resources": [
     {
       "path": "accessibility.css",
@@ -284,7 +284,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "312115a7660e231cc7d6c5f4307127c21faec538bf60b172f8558337831bc172",
+      "sha256": "c2f618cf5549761f93ac32872c7f23d1918be1eb63b3ccfa15a84cc228465861",
       "text": true
     },
     {
@@ -344,7 +344,7 @@
     },
     {
       "path": "metronome-transport.js",
-      "sha256": "65d3571c32604b7bc83bbd80c8984fa05a0a9488ae5222e1d355beac8b3c28d3",
+      "sha256": "005a975338842f92b8fa7557b9c91e7f9d0b642f97f5015b1263c501692bdb0a",
       "text": true
     },
     {
@@ -414,7 +414,7 @@
     },
     {
       "path": "numbox-controls.js",
-      "sha256": "6c6ad2425a480cc9f5e18dcbd9937b47e07c9d2214dd9d6e5ed929674886afcc",
+      "sha256": "c87eab253c108955f6b1d7deaee0e267c5b28171723cf22ab61958108483e45e",
       "text": true
     },
     {
@@ -529,7 +529,7 @@
     },
     {
       "path": "sound-bank-menu.js",
-      "sha256": "4b24aaf8f0be53150111d142cb287c8efd7cc30f0b9639a24b460edc0a67d6f1",
+      "sha256": "e3a20447e7188d5cf48e2de97e8a61e5ea0795bc92f75623b2e8028df627839a",
       "text": true
     },
     {

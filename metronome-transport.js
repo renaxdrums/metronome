@@ -385,7 +385,7 @@
     soundBankSel.addEventListener('change',()=>queueMicrotask(syncPolySoundLabel));
     function polyBankForVoice(m,vi){
       const voice=m.polyVoices[vi];
-      if(voice?.bank&&SOUND_BANKS[voice.bank])return voice.bank;
+      if(voice?.bank&&SOUND_BANKS[voice.bank]&&!SOUND_BANKS[voice.bank].isVoice)return voice.bank;
       if(m.polyVoices.length<4)return currentBank;
       // Four clearly distinct recorded accent timbres when the general bank is used.
       return [currentBank,...['clic','cloche','claves','clic808','beep'].filter(key=>key!==currentBank)][vi]||'clic';
@@ -426,8 +426,8 @@
       const soundLabel=document.createElement('label');soundLabel.textContent='Son de la voie';
       const sound=document.createElement('select');sound.setAttribute('aria-label','Son de la voie '+(voiceIndex+1));
       const general=document.createElement('option');general.value='';general.textContent='Banque générale';sound.append(general);
-      for(const option of soundBankSel.options){if(!SOUND_BANKS[option.value])continue;const copy=document.createElement('option');copy.value=option.value;copy.textContent=option.textContent;sound.append(copy);}
-      sound.value=voice.bank||'';
+      for(const option of soundBankSel.options){if(!SOUND_BANKS[option.value]||SOUND_BANKS[option.value].isVoice)continue;const copy=document.createElement('option');copy.value=option.value;copy.textContent=option.textContent;sound.append(copy);}
+      sound.value=voice.bank&&!SOUND_BANKS[voice.bank]?.isVoice?voice.bank:'';
       sound.onchange=()=>{
         voice.bank=sound.value||null;
         syncPolySoundLabel();
@@ -663,11 +663,25 @@
       clearTimeout(timerID);schedulerSafely();
     },true);
 
+    let bankBeforePoly=null,polyGeneralBank=null;
     function setAppMode(mode) {
       if(mode!== 'metronome' && mode!=='polyrhythm') return;
       if(isPlaying) stopMetronome();
       if(appMode==='metronome') metronomeMeasures=measures; else polyrhythmMeasures=measures;
+      if(mode!==appMode){
+        if(mode==='polyrhythm'){
+          bankBeforePoly=currentBank;
+          currentBank=polyGeneralBank||currentBank;
+          if(SOUND_BANKS[currentBank]?.isVoice)currentBank=SOUND_BANKS.userMetroclic?'userMetroclic':'clic';
+        }else{
+          polyGeneralBank=currentBank;
+          if(bankBeforePoly)currentBank=bankBeforePoly;
+        }
+      }
       appMode=mode;
+      for(const option of soundBankSel.options){if(SOUND_BANKS[option.value]?.isVoice)option.hidden=mode==='polyrhythm';}
+      soundBankSel.value=currentBank;
+      closeAllNumboxes();numboxWidgets.get(soundBankSel)?.rebuild();updateVoiceGroupLabel();
       particles.length = 0;
       pulses.length = 0;
       clearProgressTrail();
@@ -1043,6 +1057,7 @@
 
     soundBankSel.addEventListener('change', async (e) => {
       const requestedBank = e.target.value;
+      if(appMode==='polyrhythm'&&SOUND_BANKS[requestedBank]?.isVoice){soundBankSel.value=currentBank;syncNumbox(soundBankSel);return;}
       const wasPlaying = isPlaying;
       // A live switch is an explicit vocal action too. Keep the current bank
       // until recordings are decoded, rather than substituting subdivision ticks.

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "50dff4c6b0ec8bed",
+  "revision": "812d48d4a109d840",
   "resources": [
     {
       "path": "accessibility.css",
@@ -284,7 +284,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "42e7d61a03b14d385da5c52a7fe68469bacd0433773ae8b62c509e5ca094f930",
+      "sha256": "e0ecdaaee5e7762c538b4d09e7230bb044aad1aac789e5d35e4f8230d02e4ff5",
       "text": true
     },
     {
@@ -509,7 +509,7 @@
     },
     {
       "path": "song-export.js",
-      "sha256": "a21d9d8862ba421f30f6970f105c74c0fa43cffd15fbe3414c0231040717f98b",
+      "sha256": "6bccbd1e08d17a7a83b705f6faa264c8cedc950ac4f7efdffbf8d3c4d50b2a41",
       "text": true
     },
     {

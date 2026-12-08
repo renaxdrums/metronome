@@ -85,6 +85,7 @@
     "tests/mobile-landscape-test.cjs",
     "tests/module-extraction-test.cjs",
     "tests/mp3-export-test.cjs",
+    "tests/mp3-chunk-render-test.cjs",
     "tests/mp3-output-level-test.cjs",
     "tests/mp3-published-test.cjs",
     "tests/mp3-score-reference-test.cjs",

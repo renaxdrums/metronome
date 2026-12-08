@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "812d48d4a109d840",
+  "revision": "60385fbc42b2e4d6",
   "resources": [
     {
       "path": "accessibility.css",
@@ -284,7 +284,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "e0ecdaaee5e7762c538b4d09e7230bb044aad1aac789e5d35e4f8230d02e4ff5",
+      "sha256": "1f77e4317cda21a0e19fb8e2a6b54110f5dc510f56d96aac8c13e6656231d34c",
       "text": true
     },
     {
@@ -384,7 +384,7 @@
     },
     {
       "path": "multi-metronome.js",
-      "sha256": "bf64ff96845a26fe498adbed5ba587fab6e0743c722e4e2465ade469d11fa52e",
+      "sha256": "f7775fd2110085a0583710a594ba0a2b550ea02004f6e6fdb341e4101ef299de",
       "text": true
     },
     {

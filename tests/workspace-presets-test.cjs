@@ -59,9 +59,17 @@ const {start}=require('./audio-harness.cjs');
   assert.deepEqual(snapshots[0],original,'Save As must preserve every original field');
   assert.equal(snapshots[1].name,'Preset 2');
   assert.equal(snapshots[1].state.measures[0].tempo,142);
-  await bar.locator('select').selectOption(original.id);
+  // Even with Preset 2 selected, naming Preset 1 updates Preset 1 only.
+  await page.evaluate(()=>{measures[0].tempo=156;renderActiveMeasure();});
+  await bar.locator('input[aria-label="Nom du preset"]').fill('preset 1');
+  await bar.locator('[data-preset-action=save]').click();
+  const updated=await page.evaluate(()=>RENAX_WORKSPACE_PRESETS.libraries.metronome);
+  assert.equal(updated.length,2,'Same name must not create another preset');
+  assert.equal(updated[0].state.measures[0].tempo,156,'Preset 1 saved under its existing name');
+  assert.equal(updated[1].state.measures[0].tempo,142,'Preset 2 must remain unchanged');
+  assert.equal(await bar.locator('select').inputValue(),original.id,'Saving by name selects the matching preset');
   await bar.locator('[data-preset-action=load]').click();
-  assert.equal(await page.evaluate(()=>measures[0].tempo),original.state.measures[0].tempo,'Original tempo restored');
+  assert.equal(await page.evaluate(()=>measures[0].tempo),156,'Updated Preset 1 restored');
   await page.setViewportSize({width:1440,height:900});
   assert.equal(await bar.evaluate(el=>el.previousElementSibling?.classList.contains('visu-toolbar')),true,'Desktop presets below toolbar');
   await page.reload();
@@ -70,6 +78,6 @@ const {start}=require('./audio-harness.cjs');
   assert.equal(await page.evaluate(()=>Object.values(RENAX_WORKSPACE_PRESETS.libraries).map(list=>list.length).join(',')),'2,1,1,1');
   assert.equal(await page.locator('#workspacePresetBar').evaluate(el=>el.open),false,'Disclosure remains folded after reload');
   assert.deepEqual(errors,[]);
-  console.log('PASS Essential visibility, responsive Pro disclosure, four isolated libraries and immutable Save As');
+  console.log('PASS Essential visibility, responsive Pro disclosure, four isolated libraries and name-based saves and independent Save As');
  }finally{await h.browser.close();h.server?.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -92,7 +92,7 @@
             if (++notes > 1000000) throw Error('Morceau trop long pour cet export MIDI.');
             const end = Math.min(
               Math.round(sectionStart + (bar * m.numerator + beat + (sub + 1) / count) * beatTicks),
-              at + Math.max(1, Math.min(60, Math.round(beatTicks / count / 2))),
+              at + Math.max(1, Math.min(PPQ / 16, Math.round(beatTicks / count / 2))),
             );
             const velocity = [0, 64, 96, 127][state];
             events.push(

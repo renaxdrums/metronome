@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "bb5be1accd3b4d69",
+  "revision": "50dff4c6b0ec8bed",
   "resources": [
     {
       "path": "accessibility.css",
@@ -284,7 +284,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "7f1fd46fd95528758e685dc29b1ceac613e1f50c57597e067e7768f747080783",
+      "sha256": "42e7d61a03b14d385da5c52a7fe68469bacd0433773ae8b62c509e5ca094f930",
       "text": true
     },
     {
@@ -349,7 +349,7 @@
     },
     {
       "path": "midi-export.js",
-      "sha256": "db4c9abfb734322b241e10c1eb00146483e9a1d03f03c297a532b99ad34c222f",
+      "sha256": "2821c3234a7b724590f1faef1c1f79df39665efbb583de35a6db654a42814cd2",
       "text": true
     },
     {

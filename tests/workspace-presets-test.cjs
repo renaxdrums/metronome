@@ -6,16 +6,18 @@ const {start}=require('./audio-harness.cjs');
  try{
   await page.goto(h.url);
   await page.waitForFunction(()=>window.RENAX_WORKSPACE&&window.RENAX_WORKSPACE_PRESETS&&window.RENAX_EXPERIENCE);
-  const essential=page.locator('#experienceSwitch [data-experience-mode=essential]');
-  const pro=page.locator('#experienceSwitch [data-experience-mode=pro]');
-  await essential.click();
+  const switcher=page.locator('#experienceToggle[role=switch]');
+  assert.equal(await switcher.getAttribute('aria-checked'),'true','Pro is enabled by default');
+  assert.equal(await page.locator('#experienceSwitch [data-experience-mode]').count(),0,'Old segmented buttons removed');
+  await switcher.click();
   assert.equal(await page.locator('body').getAttribute('data-experience'),'essential');
   assert.equal(await page.locator('#workspaceNav').isVisible(),false);
   assert.equal(await page.locator('#workspacePresetBar').isVisible(),false,'Essential must never display presets');
   assert.equal(await page.evaluate(()=>RENAX_WORKSPACE.current),'metronome');
-  await pro.click();
+  assert.equal(await switcher.getAttribute('aria-checked'),'false','Essential is the left/off position');
+  await switcher.click();
   assert.equal(await page.locator('#workspaceNav').isVisible(),true);
-  assert.equal(await pro.getAttribute('aria-pressed'),'true');
+  assert.equal(await switcher.getAttribute('aria-checked'),'true','Pro is the right/on position');
   assert.equal(await page.locator('#workspacePresetBar').evaluate(el=>el.open),false,'Pro presets collapsed by default');
   for(const kind of ['metronome','polyrhythm','training','sequence']){
    await page.evaluate(kind=>RENAX_WORKSPACE.go(kind),kind);
@@ -75,9 +77,10 @@ const {start}=require('./audio-harness.cjs');
   await page.reload();
   await page.waitForFunction(()=>window.RENAX_WORKSPACE_PRESETS&&window.RENAX_EXPERIENCE);
   assert.equal(await page.evaluate(()=>RENAX_EXPERIENCE.mode),'pro');
+  assert.equal(await page.locator('#experienceToggle').getAttribute('aria-checked'),'true','Switch position is persisted on reload');
   assert.equal(await page.evaluate(()=>Object.values(RENAX_WORKSPACE_PRESETS.libraries).map(list=>list.length).join(',')),'2,1,1,1');
   assert.equal(await page.locator('#workspacePresetBar').evaluate(el=>el.open),false,'Disclosure remains folded after reload');
   assert.deepEqual(errors,[]);
-  console.log('PASS Essential visibility, responsive Pro disclosure, four isolated libraries and name-based saves and independent Save As');
+  console.log('PASS mobile Essential/Pro switch, persistence, independent presets, responsive Pro disclosure and name-based saves');
  }finally{await h.browser.close();h.server?.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -67,35 +67,40 @@
  function rememberControls(){if(!desktop.matches&&shownWorkspace!==null)controlOpenByWorkspace.set(shownWorkspace,controls.open);}
  function restoreControls(workspace){shownWorkspace=workspace;controls.open=desktop.matches||(controlOpenByWorkspace.get(workspace)??false);}
  for(const id of items){const b=nav.querySelector('[data-workspace="'+id+'"]');b.onclick=()=>go(id);buttons.set(id,b);}
- // Compact, keyboard-accessible segmented control in the existing header.
+ // One-action Essential / Pro switch: compact in the existing header.
  const experienceSwitch=document.createElement('div');experienceSwitch.id='experienceSwitch';
- experienceSwitch.setAttribute('role','group');experienceSwitch.setAttribute('aria-label',"Interface Essential ou Pro");
- for(const mode of ['essential','pro']){
-  const option=document.createElement('button');option.type='button';
-  option.dataset.experienceMode=mode;option.textContent=mode==='essential'?'Essential':'Pro';
-  option.setAttribute('aria-pressed',String(experience===mode));
-  option.addEventListener('click',()=>setExperience(mode));experienceSwitch.append(option);
- }
+ const experienceToggle=document.createElement('button');experienceToggle.id='experienceToggle';experienceToggle.type='button';
+ experienceToggle.setAttribute('role','switch');
+ experienceToggle.setAttribute('aria-label','Mode Pro (désactivé : Essential, activé : Pro)');
+ experienceToggle.setAttribute('aria-checked',String(experience==='pro'));
+ experienceToggle.innerHTML='<span class="experience-thumb" aria-hidden="true"></span><span class="experience-label experience-label--essential" aria-hidden="true">Essential</span><span class="experience-label experience-label--pro" aria-hidden="true">Pro</span>';
+ experienceToggle.addEventListener('click',()=>setExperience(experience==='pro'?'essential':'pro'));
+ experienceSwitch.dataset.experience=experience;
+ experienceSwitch.append(experienceToggle);
  document.querySelector('.index2-header-actions').prepend(experienceSwitch);
  const experienceStyle=document.createElement('style');
  experienceStyle.textContent=`
- #experienceSwitch{display:inline-flex;flex:none;gap:2px;align-items:center;padding:3px;border:1px solid var(--border,#40404a);border-radius:999px;background:color-mix(in srgb,var(--text) 5%,transparent);box-sizing:border-box}
- #experienceSwitch button{min-height:28px;padding:4px 10px;border:0;border-radius:999px;background:transparent;color:var(--text-muted,var(--muted));font:600 11px/1.2 var(--font);cursor:pointer;white-space:nowrap}
- #experienceSwitch button[aria-pressed=true]{background:var(--orange);color:#17171b;box-shadow:0 1px 5px #0004}
- #experienceSwitch button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+ #experienceSwitch{display:inline-flex;flex:none;align-items:center;box-sizing:border-box}
+ #experienceToggle{position:relative;isolation:isolate;display:grid;grid-template-columns:64px 38px;align-items:center;width:108px;height:36px;padding:3px;border:1px solid var(--border,#40404a);border-radius:999px;background:color-mix(in srgb,var(--text) 5%,var(--panel,#20212a));font:600 10.5px/1.2 var(--font);letter-spacing:-.01em;cursor:pointer;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+ #experienceToggle .experience-thumb{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;width:64px;border-radius:999px;background:var(--orange);box-shadow:0 1px 5px #0004;transition:left 180ms ease,width 180ms ease}
+ #experienceSwitch[data-experience=pro] .experience-thumb{left:67px;width:37px}
+ #experienceToggle .experience-label{position:relative;z-index:1;text-align:center;color:var(--text-muted,var(--muted));transition:color 150ms ease;pointer-events:none}
+ #experienceSwitch[data-experience=essential] .experience-label--essential,#experienceSwitch[data-experience=pro] .experience-label--pro{color:#17171b}
+ #experienceToggle:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+ @media(prefers-reduced-motion:reduce){#experienceToggle .experience-thumb,#experienceToggle .experience-label{transition:none}}
  body[data-experience=essential] #workspaceNav,
  body[data-experience=essential] #mobileTabs [data-tab=seq],
  body[data-experience=essential] #mobileTabs [data-tab=training],
  body[data-experience=essential] #modeSwitch [data-mode=polyrhythm]{display:none!important}
- @media(max-width:540px){#experienceSwitch{padding:2px;gap:1px}#experienceSwitch button{min-height:30px;padding:5px 6px;font-size:10px;letter-spacing:-.01em}}
  `;
  document.head.append(experienceStyle);
  function setExperience(next){
   if(!['essential','pro'].includes(next))return;
-  // A metronome already playing is never stopped/restarted by this switch.
+  // Switching does not stop or restart metronome playback.
   if(next==='essential'&&page!=='metronome')go('metronome',true);
   experience=next;document.body.dataset.experience=experience;
-  for(const button of experienceSwitch.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.experienceMode===experience));
+  experienceSwitch.dataset.experience=experience;
+  experienceToggle.setAttribute('aria-checked',String(experience==='pro'));
   try{localStorage.setItem('renax.experience.v1',experience);}catch{}
  }
 

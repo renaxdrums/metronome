@@ -28,6 +28,10 @@
  const nav=document.getElementById('workspaceNav');nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Espaces de travail');
  const items=[...nav.querySelectorAll('[data-workspace]')].map(button=>button.dataset.workspace);
  let page='metronome',changing=false;
+ // Presentation mode only: never rebuild a musical model when switching.
+ let experience='pro';
+ try{if(localStorage.getItem('renax.experience.v1')==='essential')experience='essential';}catch{}
+ document.body.dataset.experience=experience;
  // Each native workspace owns its musical model. The audio scheduler is reused.
  const musicalStates=new Map();
  const nativeWorkspaces=new Set(['metronome','training','sequence']);
@@ -63,6 +67,38 @@
  function rememberControls(){if(!desktop.matches&&shownWorkspace!==null)controlOpenByWorkspace.set(shownWorkspace,controls.open);}
  function restoreControls(workspace){shownWorkspace=workspace;controls.open=desktop.matches||(controlOpenByWorkspace.get(workspace)??false);}
  for(const id of items){const b=nav.querySelector('[data-workspace="'+id+'"]');b.onclick=()=>go(id);buttons.set(id,b);}
+ // Compact, keyboard-accessible segmented control in the existing header.
+ const experienceSwitch=document.createElement('div');experienceSwitch.id='experienceSwitch';
+ experienceSwitch.setAttribute('role','group');experienceSwitch.setAttribute('aria-label',"Interface Essential ou Pro");
+ for(const mode of ['essential','pro']){
+  const option=document.createElement('button');option.type='button';
+  option.dataset.experienceMode=mode;option.textContent=mode==='essential'?'Essential':'Pro';
+  option.setAttribute('aria-pressed',String(experience===mode));
+  option.addEventListener('click',()=>setExperience(mode));experienceSwitch.append(option);
+ }
+ document.querySelector('.index2-header-actions').prepend(experienceSwitch);
+ const experienceStyle=document.createElement('style');
+ experienceStyle.textContent=`
+ #experienceSwitch{display:inline-flex;flex:none;gap:2px;align-items:center;padding:3px;border:1px solid var(--border,#40404a);border-radius:999px;background:color-mix(in srgb,var(--text) 5%,transparent);box-sizing:border-box}
+ #experienceSwitch button{min-height:28px;padding:4px 10px;border:0;border-radius:999px;background:transparent;color:var(--text-muted,var(--muted));font:600 11px/1.2 var(--font);cursor:pointer;white-space:nowrap}
+ #experienceSwitch button[aria-pressed=true]{background:var(--orange);color:#17171b;box-shadow:0 1px 5px #0004}
+ #experienceSwitch button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+ body[data-experience=essential] #workspaceNav,
+ body[data-experience=essential] #mobileTabs [data-tab=seq],
+ body[data-experience=essential] #mobileTabs [data-tab=training],
+ body[data-experience=essential] #modeSwitch [data-mode=polyrhythm]{display:none!important}
+ @media(max-width:540px){#experienceSwitch{padding:2px;gap:1px}#experienceSwitch button{min-height:30px;padding:5px 6px;font-size:10px;letter-spacing:-.01em}}
+ `;
+ document.head.append(experienceStyle);
+ function setExperience(next){
+  if(!['essential','pro'].includes(next))return;
+  // A metronome already playing is never stopped/restarted by this switch.
+  if(next==='essential'&&page!=='metronome')go('metronome',true);
+  experience=next;document.body.dataset.experience=experience;
+  for(const button of experienceSwitch.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.experienceMode===experience));
+  try{localStorage.setItem('renax.experience.v1',experience);}catch{}
+ }
+
  nav.addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const list=[...buttons.values()],i=list.indexOf(document.activeElement),next=event.key==='Home'?0:event.key==='End'?list.length-1:(i+(event.key==='ArrowRight'?1:-1)+list.length)%list.length;list[next].click();list[next].focus();});
  const mobileViews=document.createElement('div');mobileViews.id='workspaceMobileViews';mobileViews.setAttribute('role','group');mobileViews.setAttribute('aria-label','Vue de travail');
  mobileViews.innerHTML='<button type="button" data-pane="visu">Visualisation</button><button type="button" data-pane="seq">Mesures</button>';nav.after(mobileViews);
@@ -87,7 +123,7 @@
   const viewButton=mobileViews.querySelector('button:last-child');viewButton.dataset.pane=page==='training'?'training':'seq';const viewSource=page==='training'?'Paramètres':page==='multi'?'Pistes':page==='tracks'?'Playlist':'Mesures';const viewLabel=window.RENAX_I18N?.t(viewSource)??viewSource;if(viewButton.textContent!==viewLabel)viewButton.textContent=viewLabel;for(const b of mobileViews.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.pane===document.body.dataset.mobilePane));
   for(const [id,b] of buttons){const selected=id===page;b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;}try{localStorage.setItem('renax.workspace.v1',page);}catch{}place();syncAdd();
  }
- function go(next){if(!buttons.has(next))return;if(next===page&&shownWorkspace!==null){if(next==='training'&&!desktop.matches&&document.body.dataset.mobilePane!=='training')switchTab('training');return;}rememberControls();window.RENAX_EDIT_HISTORY?.leaveWorkspace();stopMetronome();endTraining();if(nativeWorkspaces.has(page)&&!window.RENAX_MULTI?.active&&document.getElementById('songsRoot').hidden)musicalStates.set(page,captureMusic());changing=true;try{
+ function go(next,experienceTransition=false){if(!buttons.has(next)||experience==='essential'&&next!=='metronome'&&!experienceTransition)return;if(next===page&&shownWorkspace!==null){if(next==='training'&&!desktop.matches&&document.body.dataset.mobilePane!=='training')switchTab('training');return;}rememberControls();window.RENAX_EDIT_HISTORY?.leaveWorkspace();stopMetronome();endTraining();if(nativeWorkspaces.has(page)&&!window.RENAX_MULTI?.active&&document.getElementById('songsRoot').hidden)musicalStates.set(page,captureMusic());changing=true;try{
   if(next==='tracks'){if(appMode!=='metronome')nativeMode.querySelector('[data-mode="metronome"]').click();songTabs.querySelector('[data-pane="songs"]').click();}
   else{if(window.RENAX_MULTI?.active&&next!=='multi')multiTabs.querySelector('button:first-child').click();
    if(!document.getElementById('songsRoot').hidden)songTabs.querySelector('[data-pane="sequence"]').click();
@@ -107,7 +143,9 @@
  const defaultScreen=!restored||(restored.workspace==='metronome'&&restored.tab==='visu'&&!restored.settings&&restored.songs?.pane==='sequence');
  const freshDefault=defaultScreen&&initial==='metronome'&&appMode==='metronome'&&!window.RENAX_MULTI?.active&&document.getElementById('songsRoot').hidden&&!isPlaying&&!playbackStarting&&!trainBtn.classList.contains('active');
  if(freshDefault){restoreControls('metronome');resetCustomizationTimer();window.RENAX_EDIT_HISTORY?.enterWorkspace('metronome');if(!desktop.matches)switchTab('visu');sync();}
- else go(buttons.has(initial)?initial:'metronome');
+ else go(experience==='essential'?'metronome':buttons.has(initial)?initial:'metronome');
+ setExperience(experience);
+ window.RENAX_EXPERIENCE=Object.freeze({get mode(){return experience;},set:setExperience});
  // Reveal after controls have moved and the canvas has its final dimensions.
  const reveal=()=>requestAnimationFrame(()=>{
   sync();place();resizeCanvas();updateRingRadius();

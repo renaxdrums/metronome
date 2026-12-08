@@ -279,7 +279,7 @@
   buttons.create.disabled=blocked;
   feedback.textContent=notice||'Bibliothèque locale indépendante · sauvegarde explicite';
  }
- chooser.addEventListener('change',()=>{const kind=current();if(!kinds.includes(kind))return;database.selected[kind]=chooser.value;pendingDelete=null;notice='';render();});
+ chooser.addEventListener('change',()=>{const kind=current();if(!kinds.includes(kind))return;database.selected[kind]=chooser.value;pendingDelete=null;notice='';write();render();});
  function selectedOrWarn(){
   const kind=current(),preset=kinds.includes(kind)?selection(kind):null;
   if(!preset)notify('Sélectionne un preset.');return {kind,preset};

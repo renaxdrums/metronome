@@ -238,7 +238,7 @@ const { start } = require('../tests/audio-harness.cjs');
             };
           });
           assert.equal(exported.duration, 2);
-          assert.equal(exported.ticks, 3840);
+          assert.equal(exported.ticks, 26880); // Four quarter notes at 6720 PPQ.
           assert(exported.unchanged);
           assert.deepEqual(errors, []);
           results.push({

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "f510b7ffe266208a",
+  "revision": "0c41666cd96f7733",
   "resources": [
     {
       "path": "accessibility.css",
@@ -149,7 +149,7 @@
     },
     {
       "path": "console-intro.js",
-      "sha256": "a4b721d8c260fff8e936fc2d3e3489930067fb84bc68cd44280e31c1eb195d4e",
+      "sha256": "1d7111448c8aead87e7bc66a8531910e523e1916b0db1207408dacc04bb6bb58",
       "text": true
     },
     {
@@ -284,7 +284,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "80551c9adc7ec69ede33d8bdbea3d79f44fb886a685c0935c223674a27d911ca",
+      "sha256": "312115a7660e231cc7d6c5f4307127c21faec538bf60b172f8558337831bc172",
       "text": true
     },
     {

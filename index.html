@@ -459,12 +459,12 @@
   <script src="ui-feedback.js?v=eae7d41e1fb6"></script>
 <script src="numbox-controls.js?v=6c6ad2425a48"></script>
   <script src="metronome-audio.js?v=8d81b23038ca"></script>
-  <script src="sequence-parallel.js?v=7e849a3254eb"></script>
-  <script src="metronome-core.js?v=dfb52792137c"></script>
+  <script src="sequence-parallel.js?v=b1f30a8b0ef6"></script>
+  <script src="metronome-core.js?v=964549043ca3"></script>
   <link rel="stylesheet" href="playback-support.css?v=87b2fe9d2986">
   <script src="playback-support.js?v=906fd4c12e7e"></script>
-  <script src="metronome-transport.js?v=65d05385296d"></script>
-  <script src="pro-sound-bank.js?v=0ca9920a8560"></script>
+  <script src="metronome-transport.js?v=65d3571c3260"></script>
+  <script src="pro-sound-bank.js?v=159c3d9cceca"></script>
 <script>/* Start with Metroclic on a fresh load; saved sound order is restored separately. */
 (()=>{const menu=document.getElementById("soundBank"),first=menu.querySelector('option[value="userMetroclic"]');if(first){menu.prepend(first);menu.value="userMetroclic";currentBank="userMetroclic";numboxWidgets.get(menu)?.rebuild();}})();
 </script>
@@ -495,8 +495,8 @@
       }, true);
     })();
   </script>
-  <script src="midi-export.js?v=08b4e13a18a1"></script>
-  <script src="song-export.js?v=5382a2ef49d0"></script>
+  <script src="midi-export.js?v=db4c9abfb734"></script>
+  <script src="song-export.js?v=a21d9d8862ba"></script>
 
   <script>
   (() => {
@@ -552,7 +552,7 @@
   <script src="compact-controls.js?v=24ce2f42ed2a"></script>
   <script src="navigation-history.js?v=157c31114aa0"></script>
   <script src="rhythm-score.js?v=e3f571b1fa5a"></script>
-  <script src="edit-history.js?v=df544116dc1b"></script>
+  <script src="edit-history.js?v=68b0e9c797a6"></script>
 <script>
 (()=>{const sync=()=>{const playing=playBtn.classList.contains('btn-cyan');const raw=playBtn.textContent.trim();const label=playing?'Stop':(!raw||/^(start|play)$/i.test(raw)?'Play':raw);if(/^(start|play)$/i.test(raw)&&raw!==label)playBtn.textContent=label;playBtn.dataset.transportLabel=label;playBtn.setAttribute('aria-label',label);playBtn.title=label;playBtn.setAttribute('aria-pressed',String(playing));};sync();new MutationObserver(sync).observe(playBtn,{childList:true,attributes:true,attributeFilter:['class']});})();
 </script>
@@ -606,7 +606,7 @@ bpmSlider.addEventListener('input',sync);bpmSlider.addEventListener('change',syn
 new MutationObserver(sync).observe(bpmDisplay,{childList:true});new MutationObserver(sync).observe(bpmSlider,{attributes:true,attributeFilter:['disabled']});sync();
 })();</script>
 <script src="multi-clock.js?v=200171f7f4fd"></script>
-<script src="multi-metronome.js?v=9e41c3a2ab8c"></script>
+<script src="multi-metronome.js?v=bf64ff96845a"></script>
 <script src="offline-cache.js?v=f41c06ec6200"></script>
 <script src="interface-translations.js?v=9962c15a7568"></script>
 <script src="vendor/i18next-25.6.0.js?v=6077ce0b0640"></script>

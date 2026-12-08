@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "b99db248105a3208",
+  "revision": "cb35152d8fe003b2",
   "resources": [
     {
       "path": "accessibility.css",
@@ -164,7 +164,7 @@
     },
     {
       "path": "edit-history.js",
-      "sha256": "df544116dc1baa19bba4f186c834cf422d59a9d4d77e28f6a2bb78864b4b2f87",
+      "sha256": "68b0e9c797a6107547d2da8658ee86b447a81a3a9b91ce883b2b419e159e1ec6",
       "text": true
     },
     {
@@ -284,7 +284,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "7b663e586e26116d4e78bad1a343fea6373472145fb77c6bafaeedfb9081d59d",
+      "sha256": "7f1fd46fd95528758e685dc29b1ceac613e1f50c57597e067e7768f747080783",
       "text": true
     },
     {
@@ -339,17 +339,17 @@
     },
     {
       "path": "metronome-core.js",
-      "sha256": "dfb52792137c042db9434528ac742fe243c033ecd07670e9150444f5c3317e1e",
+      "sha256": "964549043ca35d6f886273432120f62ea46acd8ca31aaf72a12fb3830956aa04",
       "text": true
     },
     {
       "path": "metronome-transport.js",
-      "sha256": "65d05385296d81ebac6e91d3ea38ca5c2715f8f24804ba288cfe8a44fd75cd39",
+      "sha256": "65d3571c32604b7bc83bbd80c8984fa05a0a9488ae5222e1d355beac8b3c28d3",
       "text": true
     },
     {
       "path": "midi-export.js",
-      "sha256": "08b4e13a18a137652af2c39b4d38ffb9a1b376b3837ad3aca70aaee9a951356f",
+      "sha256": "db4c9abfb734322b241e10c1eb00146483e9a1d03f03c297a532b99ad34c222f",
       "text": true
     },
     {
@@ -359,7 +359,7 @@
     },
     {
       "path": "mp3-export-worker.js",
-      "sha256": "9359a5d0d72ee445f880b847ea3ec35a0982a9bdefe71f8cd94e317deed0577d",
+      "sha256": "c257842dde4e0d08cce1611448a5bf8790b2ba6102234447f698409b053c6d1d",
       "text": true
     },
     {
@@ -369,7 +369,7 @@
     },
     {
       "path": "mp3-export.js",
-      "sha256": "759ed0de890c170d341804c395ed3b17b94c0c44aee01209402b67557f9f74b8",
+      "sha256": "f0ca413dcfbe0e901165405ae81b95bd3271987689fc1c406d9e639a5df339bf",
       "text": true
     },
     {
@@ -384,7 +384,7 @@
     },
     {
       "path": "multi-metronome.js",
-      "sha256": "9e41c3a2ab8c89db4f3712b6d49b8e5ec5fa7f4e1eaf246a80af99642fa01fcc",
+      "sha256": "bf64ff96845a26fe498adbed5ba587fab6e0743c722e4e2465ade469d11fa52e",
       "text": true
     },
     {
@@ -454,7 +454,7 @@
     },
     {
       "path": "pro-sound-bank.js",
-      "sha256": "0ca9920a85600b6546de43d9de60c0123d9cb2d59dabff528bfff6fac77e2d52",
+      "sha256": "159c3d9cceca828718bd6a92af9337a17a3e4cf57d32588e08342261b6343be2",
       "text": true
     },
     {
@@ -489,7 +489,7 @@
     },
     {
       "path": "sequence-parallel.js",
-      "sha256": "7e849a3254eb848069aba9a8b71b0601f777faf85d702b0831c49138de44d59b",
+      "sha256": "b1f30a8b0ef6892d0085d8c0db014acc009939e4beb59cd89863330d6a5b9a6f",
       "text": true
     },
     {
@@ -509,7 +509,7 @@
     },
     {
       "path": "song-export.js",
-      "sha256": "5382a2ef49d0751e2adaf7a54140d78f7f81247f5f1613a1a010415e5f4f069d",
+      "sha256": "a21d9d8862ba421f30f6970f105c74c0fa43cffd15fbe3414c0231040717f98b",
       "text": true
     },
     {

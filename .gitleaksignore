@@ -1,0 +1,10 @@
+# Gitleaks findings confirmed as public client identifiers in the 2026-12-07 audit.
+# The exact historical fingerprints are ignored; new findings remain reported.
+# Firebase Web API key and reCAPTCHA App Check site key are public browser configuration.
+# Other three matches are localStorage key names, not credentials.
+59b3469f05c5bcc62a7758bd7fea77ac21fc5ffc:firebase-config.js:generic-api-key:11
+6ac6d953e6fd76767f7ccf62501526c262e5c2ed:firebase-config.js:generic-api-key:11
+8aa66904afc603e00a75345105dd545d056fc3af:sound-bank-menu.js:generic-api-key:4
+faf42715cff82036d72715f7b569f879a1583307:firebase-config.js:gcp-api-key:3
+faf42715cff82036d72715f7b569f879a1583307:songs-index2.js:generic-api-key:3
+9fd5c15445995089b35f360ee119da42c4e6bd79:songs.js:generic-api-key:3

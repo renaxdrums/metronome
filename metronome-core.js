@@ -22,7 +22,7 @@
   pctx, particles, pulses, STEP_RGB, clearParticleCanvas,
   resizeCanvas, getStepXY, emitBurst, drawOrbitPlayhead, animate,
   resetCustomizationTimer, customizationFields, formatTime, getWorkElapsed, startWorkTimer,
-  pauseWorkTimer, resetWorkTimer, updateTimerDisplay, loopedMeasure, draggedSequenceMeasure,
+  pauseWorkTimer, resetWorkTimer, trainingElapsedMs, updateTimerDisplay, loopedMeasure, draggedSequenceMeasure,
   sequenceTransportIcon, finishSequenceEdit, duplicateSequenceMeasure, renameSequenceMeasure, removeSequenceMeasure,
   moveSequenceMeasure, previewSequenceMeasure, suppressSequenceClickUntil, enableSequenceDrag, decorateSequenceCards,
   blockNumberMenu, renderSequencerList, refreshMeasurePreviews, renderActiveMeasure, beatEditorSelection,
@@ -527,13 +527,18 @@
     function startWorkTimer() { if (workStartTime === 0) workStartTime = performance.now(); }
     function pauseWorkTimer() { if (workStartTime > 0) { workElapsed += performance.now() - workStartTime; workStartTime = 0; } }
     function resetWorkTimer() { workElapsed = 0; workStartTime = 0; }
+    function trainingElapsedMs() {
+      return training.active && audioCtx && Number.isFinite(training.audioStartTime)
+        ? Math.max(0, (audioCtx.currentTime - training.audioStartTime) * 1000) : 0;
+    }
 
     function updateTimerDisplay() {
       let text;
       if (training.engaged) {
-        const remaining = training.active ? Math.max(0, training.duration - (performance.now() - training.startTime)) : training.duration;
+        const elapsed = trainingElapsedMs();
+        const remaining = Math.max(0, training.duration - elapsed);
         text = training.run?.mode === 'steps'
-          ? formatTime(Math.floor((training.active ? performance.now() - training.startTime : 0) / 1000))
+          ? formatTime(Math.floor(elapsed / 1000))
           : formatTime(Math.ceil(remaining / 1000));
         trainTimerEl.classList.add('active', 'training');
       } else if (isPlaying || workElapsed > 0 || workStartTime > 0) {

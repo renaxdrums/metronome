@@ -30,6 +30,10 @@ for (const [num,den,bpm] of [[3,2,180],[2,3,80],[4,3,160]]) {
 assert.equal(api.config({ ...base, parallelTempo:{unit:'custom',numerator:'bad',denominator:'3'} }),null);
 assert.equal(api.config({ ...base, denominator:8,parallelTempo:{unit:'quarter'} }),null);
 assert.equal(api.config(base),null);
+for (const tempo of [1, 1000, Infinity, NaN])
+  assert.equal(api.config({ ...model('quarter'), tempo }), null);
+assert.equal(api.config({ ...model('eighthTriplet'), tempo: 999 }), null);
+assert.equal(api.config({ ...model('dottedQuarter'), tempo: 2 }), null);
 const transport = fs.readFileSync(path.join(root,'metronome-transport.js'),'utf8');
 assert.match(transport,/nextNoteTime\s*=\s*parallel\s*\?\s*Math\.min\(parallelBlock\.endTime,/);
 assert.match(transport,/advanceScheduledMeasure\(true\)/);

@@ -64,7 +64,7 @@
     }
     if(voice)for(const source of scheduledVoiceSources)source.stop(lead+duration);
     const buffer=await audioCtx.startRendering();
-    return {pcm:buffer.getChannelData(0).slice(),rate:RATE,score:{name:song.name,duration,lead,tail,events,steps,sections}};
+    return {pcm:buffer.getChannelData(0),rate:RATE,score:{name:song.name,duration,lead,tail,events,steps,sections}};
   }
   if(new URLSearchParams(location.search).has('mp3-render')){
     window.RENAX_MP3_RENDER={renderPCM};return;
@@ -102,7 +102,7 @@
         const decoder=new OfflineAudioContext(1,1,RATE);
         const decoded=await decoder.decodeAudioData(result.bytes.buffer.slice(0));
         decodedDuration=decoded.duration;
-        const pcm=decoded.getChannelData(0).slice();
+        const pcm=decoded.getChannelData(0);
         decodedPeak=(await client.call({op:'peak',pcm},[pcm.buffer])).peak;
         if(decodedPeak<=TARGET)break;
         if(attempt===4)throw Error('Le niveau du MP3 ne peut pas être validé. Aucun fichier écrit.');

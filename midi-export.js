@@ -1,7 +1,8 @@
 /* Standard MIDI file export, independent of the live audio engine. */
 (() => {
   'use strict';
-  const PPQ = 960;
+  // 960 ticks cannot represent sevenths exactly. 6720 also covers fifths and triplets.
+  const PPQ = 6720;
   /** @param {string} text */
   const bytes = (text) => Array.from(new TextEncoder().encode(text));
   /** @param {number} n */

@@ -49,6 +49,56 @@ function song(count, silent = false, ramp = false) {
     const data = Buffer.from(await context.RENAX_MIDI_EXPORT.exportSong(value).blob.arrayBuffer());
     assert.equal(crypto.createHash('sha256').update(data).digest('hex'), fixture[name], name);
   }
+  function noteTicks(data) {
+    const ppq = data.readUInt16BE(12),
+      notes = [];
+    let offset = 22,
+      tick = 0;
+    const variable = () => {
+      let value = 0,
+        byte;
+      do {
+        byte = data[offset++];
+        value = value * 128 + (byte & 127);
+      } while (byte & 128);
+      return value;
+    };
+    while (offset < data.length) {
+      tick += variable();
+      const status = data[offset++];
+      if (status === 255) {
+        offset++;
+        const length = variable();
+        offset += length;
+      } else if (status === 0x99 || status === 0x89) {
+        offset++;
+        const velocity = data[offset++];
+        if (status === 0x99 && velocity) notes.push(tick);
+      } else throw Error('Unexpected MIDI event ' + status + ' at byte ' + (offset - 1));
+    }
+    return { ppq, notes };
+  }
+  for (const subdivisions of [3, 5, 7]) {
+    const value = song(1000);
+    value.sections[0].measure.beatSubdivisions = [subdivisions, subdivisions, subdivisions];
+    value.sections[0].measure.beatStates = Array.from({ length: 3 }, () =>
+      Array(subdivisions).fill(1),
+    );
+    const data = Buffer.from(await context.RENAX_MIDI_EXPORT.exportSong(value).blob.arrayBuffer());
+    const actual = noteTicks(data),
+      beatTicks = actual.ppq / 2;
+    assert.equal(actual.ppq, 6720);
+    assert.equal(actual.notes.length, 1000 * 3 * subdivisions);
+    for (let i = 0; i < actual.notes.length; i++) {
+      const bar = Math.floor(i / (3 * subdivisions)),
+        beat = Math.floor(i / subdivisions) % 3,
+        sub = i % subdivisions;
+      assert.equal(
+        actual.notes[i],
+        (bar * 3 + beat) * beatTicks + (sub * beatTicks) / subdivisions,
+      );
+    }
+  }
   const timings = [];
   for (const value of [song(1000000000), song(1000000000, true), song(1000000000, true, true)]) {
     context.input = value;

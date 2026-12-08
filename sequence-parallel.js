@@ -11,6 +11,7 @@
     ['custom', 'Rapport libre (avancé)', 0, 0]
   ];
   const positive = x => /^[1-9][0-9]*$/.test(String(x)) && Number.isSafeInteger(Number(x));
+  const validBpm = bpm => Number.isFinite(bpm) && bpm >= 2 && bpm <= 999;
   function gcd(a, b) { while (b) { const c = a % b; a = b; b = c; } return a; }
   function config(model) {
     const stored = model?.parallelTempo;
@@ -30,7 +31,7 @@
     num /= common; den /= common;
     if ((num === 2 && den === 1) || (num === 1 && den === 2)) return null;
     const bpm = Number(model.tempo) * num / den;
-    if (!Number.isFinite(bpm) || bpm <= 0) return null;
+    if (!validBpm(Number(model.tempo)) || !validBpm(bpm)) return null;
     return { numerator: num, denominator: den, bpm, mode: stored.mode === 'cycle' ? 'cycle' : 'free' };
   }
   function repetitions(m) {
@@ -140,12 +141,11 @@
       if (ratio && mode.value === 'cycle' && !customDuration) count.value = String(suggested(ratio));
       const validCount = /^[0-9]+$/.test(count.value.trim()) && /[1-9]/.test(count.value.trim());
       const n = validCount ? BigInt(count.value.trim()) : 0n;
-      const validBpm = ratio && ratio.bpm >= 2 && ratio.bpm <= 999;
-      apply.disabled = !validCount || !validBpm;
+      const bpmAllowed = !!ratio;
+      apply.disabled = !validCount || !bpmAllowed;
       suggestion.textContent = ratio ? 'Cycle complet suggéré : ' + suggested(ratio) + ' mesure(s) de référence ; valeur modifiable.' : '';
       const format = n => n.toLocaleString('fr-BE', { maximumFractionDigits: 3 });
-      if (!ratio) output.textContent = 'Valeur invalide ou rapport simple 2:1 / 1:2 exclu.';
-      else if (!validBpm) output.textContent = 'Tempo calculé hors plage du métronome (2 à 999 BPM).';
+      if (!ratio) output.textContent = 'Rapport invalide, exclu ou tempo hors plage (2 à 999 BPM).';
       else if (!validCount) output.textContent = 'Indique un nombre entier de mesures strictement positif.';
       else {
         const scaled = n * BigInt(ratio.numerator), whole = scaled / BigInt(ratio.denominator);
@@ -167,7 +167,7 @@
     disable.addEventListener('click', () => { delete m.parallelTempo; dialog.close(); rerender(); });
     apply.addEventListener('click', () => {
       const ratio = config(draft()), raw = count.value.trim();
-      if (!ratio || ratio.bpm < 2 || ratio.bpm > 999 || !/^[0-9]+$/.test(raw) || !/[1-9]/.test(raw)) return;
+      if (!ratio || !/^[0-9]+$/.test(raw) || !/[1-9]/.test(raw)) return;
       m.parallelTempo = { unit: select.value, mode: mode.value };
       if (select.value === 'custom') {
         m.parallelTempo.numerator = String(ratio.numerator);

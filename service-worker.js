@@ -1,6 +1,6 @@
 /* Atomic public application cache. Never cache account requests or library records. */
 'use strict';
-const MANIFEST_REVISION='b99db248105a3208';
+const MANIFEST_REVISION='cb35152d8fe003b2';
 const base=new URL('./',self.location.href),prefix='renax-offline:'+encodeURIComponent(base.pathname)+':';
 const shellName=prefix+'shell:'+MANIFEST_REVISION,audioName=prefix+'audio';
 let manifestPromise;
@@ -13,6 +13,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const name of await caches.keys())if(name.startsWith(prefix+'shell:')&&name!==shellName)await caches.delete(name);await self.clients.claim();})()));
 function audioURL(url){return url.origin===base.origin&&url.pathname.startsWith(base.pathname+'assets/voices/')&&url.pathname.endsWith('.wav');}
+const temporaryHttpError=response=>response.status===408||response.status===429||response.status>=500;
 async function cacheAudio(request){
  const cache=await caches.open(audioName),hit=await cache.match(request);if(hit)return hit;
  const response=await fetch(request);if(response.ok){try{await cache.put(request,response.clone());const keys=await cache.keys();for(const key of keys.slice(0,Math.max(0,keys.length-64)))await cache.delete(key);}catch{}}
@@ -22,7 +23,7 @@ self.addEventListener('fetch',event=>{
  const request=event.request,url=new URL(request.url);
  if(request.method!=='GET'||url.origin!==base.origin||!url.pathname.startsWith(base.pathname))return;
  if(request.mode==='navigate'){
-  event.respondWith((async()=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2500);try{return await fetch(new Request(request,{signal:controller.signal}));}catch{return await (await caches.open(shellName)).match(new URL('index.html',base))||new Response('Application indisponible hors connexion.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});}finally{clearTimeout(timer);}})());return;
+  event.respondWith((async()=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2500);try{const response=await fetch(new Request(request,{signal:controller.signal}));if(temporaryHttpError(response))throw Error('Temporary navigation failure');return response;}catch{return await (await caches.open(shellName)).match(new URL('index.html',base))||new Response('Application indisponible hors connexion.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});}finally{clearTimeout(timer);}})());return;
  }
  if(audioURL(url)){event.respondWith(cacheAudio(request).catch(()=>new Response('Son non téléchargé.',{status:503})));return;}
  event.respondWith((async()=>{
@@ -39,7 +40,7 @@ self.addEventListener('fetch',event=>{
    const response=await fetch(request);return response;
   }
   // Historical pinned imports use dated versions; prefer the network and retain the verified snapshot as fallback.
-  try{return await fetch(request);}catch{return cached;}
+  try{const response=await fetch(request);if(temporaryHttpError(response))return cached;return response;}catch{return cached;}
  })());
 });
 self.addEventListener('message',event=>{

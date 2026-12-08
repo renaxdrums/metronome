@@ -154,6 +154,180 @@
  reveal();window.addEventListener('load',()=>{sync();place();},{once:true});
 })();
 
+/* Four independent workspace preset libraries. Existing Multipiste/Track libraries stay untouched. */
+(()=>{
+ 'use strict';
+ const KEY='renax.workspacePresets.v1',kinds=['metronome','polyrhythm','training','sequence'];
+ const titles={metronome:'Métronome',polyrhythm:'Polyrythmie',training:'Entraînement',sequence:'Séquenceur'};
+ const deepCopy=value=>JSON.parse(JSON.stringify(value));
+ const empty=()=>({version:1,libraries:Object.fromEntries(kinds.map(kind=>[kind,[]])),selected:{}});
+ let database=empty(),lastRaw=null,blocked=false,notice='',pendingDelete=null;
+ try{
+  lastRaw=localStorage.getItem(KEY);
+  if(lastRaw){
+   if(lastRaw.length>1000000)throw Error('Sauvegarde de presets trop volumineuse');
+   const stored=JSON.parse(lastRaw);
+   if(stored?.version!==1||!stored.libraries||kinds.some(kind=>!Array.isArray(stored.libraries[kind])||stored.libraries[kind].length>200))throw Error('Format de presets incompatible');
+   for(const kind of kinds)for(const preset of stored.libraries[kind]){
+    if(typeof preset.id!=='string'||typeof preset.name!=='string'||preset.name.length>100)throw Error('Preset incorrect');
+    validateState(kind,preset.state);
+   }
+   database={version:1,libraries:stored.libraries,selected:stored.selected||{}};
+  }
+ }catch(error){blocked=true;notice='Presets illisibles : la sauvegarde existante est conservée.';console.warn('RENAX presets:',error);}
+ const panel=document.createElement('section');panel.id='workspacePresetBar';panel.setAttribute('aria-label','Presets du module');
+ const caption=document.createElement('span');caption.className='workspace-preset-title';
+ const chooser=document.createElement('select');chooser.setAttribute('aria-label','Choisir un preset');
+ const name=document.createElement('input');name.type='text';name.maxLength=100;name.placeholder='Nom du preset';name.setAttribute('aria-label','Nom du preset');
+ const actions=document.createElement('div');actions.className='workspace-preset-actions';
+ const feedback=document.createElement('p');feedback.className='workspace-preset-feedback';feedback.setAttribute('role','status');feedback.setAttribute('aria-live','polite');
+ const buttons={};
+ for(const [key,label] of [['create','Nouveau'],['load','Charger'],['save','Enregistrer'],['rename','Renommer'],['duplicate','Dupliquer'],['remove','Supprimer']]){
+  const button=document.createElement('button');button.type='button';button.textContent=label;
+  button.dataset.presetAction=key;buttons[key]=button;actions.append(button);
+ }
+ panel.append(caption,chooser,name,actions,feedback);
+ const anchor=document.getElementById('workspaceMobileViews')||document.getElementById('workspaceNav');
+ anchor.after(panel);
+ const css=document.createElement('style');
+ css.textContent=[
+ '#workspacePresetBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 12px 8px;padding:9px 12px;box-sizing:border-box;background:var(--panel,#20212a);border:1px solid var(--border,#424550);border-radius:10px;box-shadow:0 3px 14px #0002}',
+ '#workspacePresetBar[hidden]{display:none!important}',
+ '#workspacePresetBar .workspace-preset-title{color:var(--text);font:700 11px/1.3 var(--font);white-space:nowrap;letter-spacing:.02em}',
+ '#workspacePresetBar select,#workspacePresetBar input{min-height:36px;min-width:0;box-sizing:border-box;padding:6px 10px;background:var(--grey,#272932);color:var(--text);border:1px solid var(--border,#40444d);border-radius:7px;font:500 12px/1.2 var(--font)}',
+ '#workspacePresetBar select{flex:1 1 150px;max-width:240px}#workspacePresetBar input{flex:1 1 115px;max-width:185px}',
+ '#workspacePresetBar .workspace-preset-actions{display:flex;gap:5px;flex-wrap:wrap}',
+ '#workspacePresetBar button{min-height:36px;padding:7px 10px;border:1px solid var(--border,#41454b);border-radius:7px;background:transparent;color:var(--text);font:600 11px/1.2 var(--font);cursor:pointer}',
+ '#workspacePresetBar button[data-preset-action=load],#workspacePresetBar button[data-preset-action=create]{border-color:var(--orange);color:var(--orange)}',
+ '#workspacePresetBar button:hover:not(:disabled){background:color-mix(in srgb,var(--orange) 9%,transparent)}',
+ '#workspacePresetBar button:focus-visible,#workspacePresetBar select:focus-visible,#workspacePresetBar input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}',
+ '#workspacePresetBar button:disabled{opacity:.45;cursor:default}',
+ '#workspacePresetBar .workspace-preset-feedback{flex:1 0 100%;margin:0;color:var(--text-muted,var(--muted));font:500 10px/1.35 var(--font)}',
+ '@media(max-width:600px){#workspacePresetBar{margin:6px 8px;padding:9px;gap:7px}#workspacePresetBar .workspace-preset-title{width:100%}#workspacePresetBar select{max-width:none;flex-basis:48%}#workspacePresetBar input{max-width:none;flex-basis:42%}#workspacePresetBar .workspace-preset-actions{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#workspacePresetBar button{padding:8px 4px;font-size:10px}}'
+ ].join('\n');document.head.append(css);
+ const current=()=>window.RENAX_WORKSPACE?.current;
+ const entries=kind=>database.libraries[kind]||[];
+ const selection=kind=>entries(kind).find(p=>p.id===database.selected[kind])||null;
+ function validateState(kind,state){
+  if(!state||!Array.isArray(state.measures)||state.measures.length<1||state.measures.length>8)throw Error('Nombre de mesures invalide');
+  if(!Number.isSafeInteger(state.index)||state.index<0||state.index>=state.measures.length)throw Error('Index de mesure invalide');
+  for(const m of state.measures){
+   if(!m||!Number.isInteger(m.numerator)||m.numerator<1||m.numerator>20||!Number.isInteger(m.denominator)||m.denominator<2||m.denominator>32||!Number.isFinite(m.tempo)||m.tempo<2||m.tempo>999)throw Error('Mesure invalide');
+   if(kind==='polyrhythm'){
+    if(!Array.isArray(m.outerStates)||!Array.isArray(m.innerStates)||m.outerStates.length!==m.numerator||m.innerStates.length!==m.denominator)throw Error('Voix polyrythmiques invalides');
+   }else if(!Array.isArray(m.beatSubdivisions)||!Array.isArray(m.beatStates)||m.beatStates.length!==m.numerator||m.beatSubdivisions.length!==m.numerator)throw Error('Rythme invalide');
+  }
+ }
+ function capture(kind){
+  const state={measures:deepCopy(measures),index:activeMeasureIndex,bank:currentBank,silent:!!silentModeEnabled,click:clickMeasures,quiet:silentMeasures};
+  if(kind==='training'){
+   state.training={edit:deepCopy(window.RENAX_TRAINING?.editState||{}),
+    direction:document.querySelector('#dirToggle button.active')?.dataset.dir||'up',
+    fields:Object.fromEntries(['trainStart','trainEnd','trainDuration','trainDurationUnit','trainStep','trainInterval','trainIntervalUnit'].map(id=>[id,document.getElementById(id)?.value||'']))};
+  }
+  validateState(kind,state);return state;
+ }
+ function apply(kind,state){
+  if(isPlaying||playbackStarting||training.engaged||window.RENAX_SONGS?.loaded){notify('Arrête la lecture pour charger un preset.');return false;}
+  validateState(kind,state);
+  const data=deepCopy(state);
+  if(kind==='polyrhythm'){polyrhythmMeasures=data.measures;measures=polyrhythmMeasures;}
+  else {metronomeMeasures=data.measures;measures=metronomeMeasures;}
+  activeMeasureIndex=data.index;playingMeasureIndex=data.index;currentStepInMeasure=0;
+  if([...soundBankSel.options].some(option=>option.value===data.bank&&!option.hidden)){
+   currentBank=data.bank;soundBankSel.value=currentBank;syncNumbox(soundBankSel);
+  }
+  clickMeasures=Number.isInteger(data.click)?data.click:3;
+  silentMeasures=Number.isInteger(data.quiet)?data.quiet:1;
+  clickMeasureCountSel.value=String(clickMeasures);silentMeasureCountSel.value=String(silentMeasures);
+  syncNumbox(clickMeasureCountSel);syncNumbox(silentMeasureCountSel);setSilentMode(!!data.silent);
+  if(kind==='training'&&data.training){
+   const edit=data.training;
+   for(const [id,value] of Object.entries(edit.fields||{})){
+    const field=document.getElementById(id);
+    if(field&&typeof value==='string')field.value=value;
+   }
+   document.getElementById('trainDurationUnit')?.dispatchEvent(new Event('change',{bubbles:true}));
+   const direction=document.querySelector('#dirToggle button[data-dir="'+(edit.direction==='down'?'down':'up')+'"]');
+   if(direction&&!direction.classList.contains('active'))direction.click();
+   window.RENAX_TRAINING?.restoreEditState(edit.edit);
+  }
+  measureCountSel.value=String(measures.length);syncNumbox(measureCountSel);
+  renderSequencerList();renderActiveMeasure();refreshMeasurePreviews();resetCustomizationTimer();
+  notify('Preset chargé.');return true;
+ }
+ function notify(message){notice=message;feedback.textContent=message;}
+ function write(){
+  if(blocked){notify('Sauvegarde désactivée : source conservée.');return false;}
+  try{
+   if(localStorage.getItem(KEY)!==lastRaw){blocked=true;notify('Presets modifiés dans un autre onglet : copie locale protégée.');return false;}
+   const next=JSON.stringify(database);
+   if(next.length>1000000){notify('Bibliothèque de presets trop volumineuse.');return false;}
+   localStorage.setItem(KEY,next);lastRaw=next;return true;
+  }catch(error){blocked=true;notify('Impossible de sauvegarder les presets.');console.warn(error);return false;}
+ }
+ function render(){
+  const kind=current();panel.hidden=!kinds.includes(kind);
+  if(panel.hidden)return;
+  caption.textContent='PRESETS · '+titles[kind];
+  const list=entries(kind),selected=selection(kind);
+  chooser.replaceChildren(new Option(list.length?'Choisir un preset':'Aucun preset',''));
+  for(const preset of list)chooser.append(new Option(preset.name,preset.id));
+  chooser.value=selected?.id||'';name.value=selected?.name||'';
+  buttons.load.disabled=!selected;buttons.save.disabled=!selected||blocked;
+  buttons.rename.disabled=!selected||blocked;buttons.duplicate.disabled=!selected||blocked;buttons.remove.disabled=!selected||blocked;
+  buttons.create.disabled=blocked;
+  feedback.textContent=notice||'Bibliothèque locale indépendante · sauvegarde explicite';
+ }
+ chooser.addEventListener('change',()=>{const kind=current();if(!kinds.includes(kind))return;database.selected[kind]=chooser.value;pendingDelete=null;notice='';render();});
+ function selectedOrWarn(){
+  const kind=current(),preset=kinds.includes(kind)?selection(kind):null;
+  if(!preset)notify('Sélectionne un preset.');return {kind,preset};
+ }
+ buttons.create.addEventListener('click',()=>{
+  const kind=current();if(!kinds.includes(kind)||blocked)return;
+  if(entries(kind).length>=200){notify('Maximum de 200 presets atteint.');return;}
+  try{
+   const n=entries(kind).length+1;
+   const preset={id:crypto.randomUUID(),name:'Preset '+n,state:capture(kind)};
+   database.libraries[kind].push(preset);database.selected[kind]=preset.id;
+   if(write()){notice='Nouveau preset sauvegardé.';render();}
+  }catch(error){notify('Impossible de créer le preset : '+error.message);}
+ });
+ buttons.load.addEventListener('click',()=>{
+  const {kind,preset}=selectedOrWarn();if(!preset)return;
+  try{apply(kind,preset.state);}catch(error){notify('Preset incompatible : '+error.message);}
+ });
+ buttons.save.addEventListener('click',()=>{
+  const {kind,preset}=selectedOrWarn();if(!preset||blocked)return;
+  try{preset.state=capture(kind);if(write()){notice='Réglages sauvegardés.';render();}}
+  catch(error){notify('Enregistrement impossible : '+error.message);}
+ });
+ buttons.rename.addEventListener('click',()=>{
+  const {preset}=selectedOrWarn();if(!preset||blocked)return;
+  const text=name.value.trim().slice(0,100);
+  if(!text){notify('Indique un nom de preset.');name.focus();return;}
+  preset.name=text;if(write()){notice='Preset renommé.';render();}
+ });
+ buttons.duplicate.addEventListener('click',()=>{
+  const {kind,preset}=selectedOrWarn();if(!preset||blocked)return;
+  if(entries(kind).length>=200){notify('Maximum de 200 presets atteint.');return;}
+  const copy={id:crypto.randomUUID(),name:(preset.name+' · copie').slice(0,100),state:deepCopy(preset.state)};
+  database.libraries[kind].push(copy);database.selected[kind]=copy.id;
+  if(write()){notice='Preset dupliqué.';render();}
+ });
+ buttons.remove.addEventListener('click',()=>{
+  const {kind,preset}=selectedOrWarn();if(!preset||blocked)return;
+  if(pendingDelete!==preset.id){pendingDelete=preset.id;notify('Clique à nouveau sur Supprimer pour confirmer.');return;}
+  pendingDelete=null;database.libraries[kind]=entries(kind).filter(item=>item.id!==preset.id);
+  database.selected[kind]='';if(write()){notice='Preset supprimé.';render();}
+ });
+ new MutationObserver(render).observe(document.body,{attributes:true,attributeFilter:['data-workspace']});
+ window.addEventListener('storage',event=>{if(event.key===KEY&&event.newValue!==lastRaw){blocked=true;notify('Autre onglet détecté : sauvegarde verrouillée.');render();}});
+ window.RENAX_WORKSPACE_PRESETS=Object.freeze({get libraries(){return deepCopy(database.libraries);},refresh:render});
+ render();
+})();
+
 /* Text fitting is presentation only; option names and handlers are preserved. */
 (()=>{
  const selectors='.numbox-button,#workspaceNav button,#tapBtn,.btn,.multi-add,.training-mode-tabs button';

@@ -39,11 +39,18 @@ const {start,openControls}=require('./audio-harness.cjs');
   assert.equal(await button.getAttribute('aria-expanded'),'true','Arrows keep bank open');
   await page.keyboard.press('Alt+ArrowDown');
   assert.equal(await page.evaluate(()=>currentBank),next,'Alt+Arrow must only reorder, never switch bank');
+  const expectedAfterReorder=await page.evaluate(()=>{
+   const select=document.querySelector('#soundBank');
+   const menu=select.closest('.numbox-custom').querySelector('.numbox-menu');
+   const options=[...menu.querySelectorAll('.numbox-option:not(:disabled)')].filter(item=>item.dataset.value!=='addLocalSamples');
+   const index=options.findIndex(item=>item.dataset.value===select.value);
+   return options[(index+1)%options.length].dataset.value;
+  });
   await page.keyboard.press('Escape');
   assert.equal(await button.getAttribute('aria-expanded'),'false');
   await button.focus();
   await page.keyboard.press('ArrowDown');
-  assert.equal(await page.locator('#soundBank').inputValue(),next2,'Arrow also works when dropdown starts closed');
+  assert.equal(await page.locator('#soundBank').inputValue(),expectedAfterReorder,'Arrow also works when dropdown starts closed');
   assert.deepEqual(errors,[]);
   console.log('PASS: desktop bank arrow selection and audible preview, open/closed, Alt+Arrow protected');
  }finally{

@@ -822,6 +822,7 @@
           if(readyToSchedule&&generation===window.RENAX_PLAYBACK?.generation){
            try{
             isPlaying=true;
+            window.RENAX_SEQUENCE_TRANSPORT?.sync();
             const voiceLead=appMode==='metronome'&&(SOUND_BANKS[currentBank]?.isVoice||window.RENAX_AMORCE?.active)?Math.max(VOICE_MAX_ATTACK_SECONDS,window.RENAX_AMORCE?.maxAttackSeconds||0):0;
             nextNoteTime=audioCtx.currentTime+.05+voiceLead;
             if(training.active)training.audioStartTime=nextNoteTime;
@@ -845,6 +846,7 @@
       pendingSequencePhaseEvents = [];
       if (!isPlaying) return;
       isPlaying = false;
+      window.RENAX_SEQUENCE_TRANSPORT?.sync();
       updateTrainButton();
       clearTimeout(timerID);
       timerID = null;

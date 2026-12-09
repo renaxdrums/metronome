@@ -128,7 +128,7 @@
   try{localStorage.setItem(sequenceModeKey,sequencePlaybackMode);}catch{}
   syncSequenceMode();
  });
- window.RENAX_SEQUENCE_TRANSPORT=Object.freeze({get mode(){return sequencePlaybackMode;}});
+ window.RENAX_SEQUENCE_TRANSPORT=Object.freeze({get mode(){return sequencePlaybackMode;},sync:syncSequenceMode});
  function syncSequenceMode(){
   const looping=sequencePlaybackMode==='loop';
   sequenceModeButton.setAttribute('aria-pressed',String(looping));

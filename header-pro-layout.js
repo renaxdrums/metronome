@@ -31,14 +31,35 @@
     ['directAccountBtn', account],
     ['index2SettingsBtn', account]
   ];
+  const compact = matchMedia('(max-width: 700px)');
+  function sequence(parent, nodes) {
+    let anchor = null;
+    for (let i = nodes.length - 1; i >= 0; i--) {
+      const node = nodes[i];
+      if (node.parentNode !== parent || node.nextSibling !== anchor) {
+        parent.insertBefore(node, anchor);
+      }
+      anchor = node;
+    }
+  }
   function arrange() {
     for (const [id, host] of positions) {
       const control = document.getElementById(id);
       if (control && control.parentElement !== host) host.append(control);
     }
+    const experience = document.getElementById('experienceSwitch');
+    if (compact.matches) {
+      // Visual reading order: account (row one), mode and tools (row two).
+      // Matching DOM order keeps keyboard focus predictable.
+      if (experience) sequence(actions, [account, experience, primary, tools]);
+    } else {
+      sequence(tools, [primary, account]);
+      if (experience) sequence(actions, [experience, tools]);
+    }
   }
 
   arrange();
+  compact.addEventListener('change', arrange);
   // The account button is injected later by the deferred backup module.
   // Watch only top-level additions to avoid cycles when moving controls.
   new MutationObserver(records => {

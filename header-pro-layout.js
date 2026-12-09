@@ -47,6 +47,9 @@
       const control = document.getElementById(id);
       if (control && control.parentElement !== host) host.append(control);
     }
+    const accountButton = document.getElementById('directAccountBtn');
+    const settingsButton = document.getElementById('index2SettingsBtn');
+    sequence(account, [accountButton, settingsButton].filter(Boolean));
     const experience = document.getElementById('experienceSwitch');
     if (compact.matches) {
       // Visual reading order: account (row one), mode and tools (row two).

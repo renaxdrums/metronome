@@ -27,7 +27,7 @@
   const positions = [
     ['experienceSwitch', actions],
     ['toolSwitchLink', primary],
-    ['fullscreenBtn', primary],
+    ['fullscreenBtn', account],
     ['directAccountBtn', account],
     ['index2SettingsBtn', account]
   ];
@@ -49,7 +49,7 @@
     }
     const accountButton = document.getElementById('directAccountBtn');
     const settingsButton = document.getElementById('index2SettingsBtn');
-    sequence(account, [accountButton, settingsButton].filter(Boolean));
+    sequence(account, [accountButton, document.getElementById('fullscreenBtn'), settingsButton].filter(Boolean));
     const experience = document.getElementById('experienceSwitch');
     if (compact.matches) {
       // Visual reading order: account (row one), mode and tools (row two).

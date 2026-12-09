@@ -682,7 +682,8 @@
         enableSequenceDrag(card,m);
         const play=document.createElement('button');play.type='button';play.className='sequence-preview-play';
         const playing=isPlaying&&loopedMeasure===m;
-        play.innerHTML=sequenceTransportIcon(playing);play.setAttribute('aria-label',playing?'Arrêter la mesure '+(i+1):'Écouter la mesure '+(i+1)+' en boucle');play.title=play.getAttribute('aria-label');play.setAttribute('aria-pressed',String(playing));play.disabled=playbackStarting||training.engaged;
+        const previewOnce=appMode==='metronome'&&document.body.dataset.workspace==='sequence'&&window.RENAX_SEQUENCE_TRANSPORT?.mode==='once';
+        play.innerHTML=sequenceTransportIcon(playing);play.setAttribute('aria-label',playing?'Arrêter la mesure '+(i+1):'Écouter la mesure '+(i+1)+(previewOnce?' une seule fois':' en boucle'));play.title=play.getAttribute('aria-label');play.setAttribute('aria-pressed',String(playing));play.disabled=playbackStarting||training.engaged;
         play.onclick=e=>{e.stopPropagation();previewSequenceMeasure(m);};
         const menu=document.createElement('details');menu.className='sequence-more';
         const summary=document.createElement('summary');summary.textContent='⋯';summary.setAttribute('aria-label','Options de la mesure '+(i+1));

@@ -28,21 +28,36 @@
  // Arrow navigation in a sound bank changes the selected sound immediately, without closing the list.
  // Alt+Arrow keeps its existing reorder behavior; ordinary numboxes are untouched.
  function enableArrowSelection(menu){
-  if(menu.dataset.arrowSoundSelection)return;menu.dataset.arrowSoundSelection='1';
+  if(menu.dataset.arrowSoundSelection)return;
   const wrap=menu.closest('.numbox-custom'),field=wrap?.querySelector('select.numbox-native');
-  if(!field)return;
-  const selectFocused=event=>{
-   if(!['ArrowDown','ArrowUp'].includes(event.key)||event.altKey||event.ctrlKey||event.metaKey)return;
+  const trigger=wrap?.querySelector('.numbox-button');
+  if(!field||!trigger)return;
+  menu.dataset.arrowSoundSelection='1';
+  const handleArrow=event=>{
+   if(!['ArrowDown','ArrowUp'].includes(event.key)||event.altKey||event.ctrlKey||event.metaKey||event.isComposing)return;
    const focused=document.activeElement;
-   if(!focused?.matches('.numbox-option')||!menu.contains(focused)||focused.dataset.value==='addLocalSamples')return;
+   if(focused!==trigger&&!menu.contains(focused))return;
+   const options=[...menu.querySelectorAll('.numbox-option:not(:disabled)')]
+     .filter(item=>item.dataset.value!=='addLocalSamples');
+   if(!options.length)return;
+   const focusedIndex=options.indexOf(focused);
+   const selectedIndex=options.findIndex(item=>item.dataset.value===field.value);
+   const index=focusedIndex>=0?focusedIndex:selectedIndex;
+   const next=options[(index+(event.key==='ArrowDown'?1:-1)+options.length)%options.length];
+   event.preventDefault();
+   // This bank owns its arrow selection: don't let the generic numbox only move focus.
+   event.stopImmediatePropagation();
+   if(!wrap.classList.contains('open'))trigger.click();
+   next.focus({preventScroll:true});
+   next.scrollIntoView({block:'nearest'});
+   if(field.value===next.dataset.value)return;
    const previousValue=field.value;
-   if(previousValue===focused.dataset.value)return;
-   field.value=focused.dataset.value;
+   field.value=next.dataset.value;
    field.dispatchEvent(new CustomEvent('change',{bubbles:true,detail:{previousValue}}));
   };
-  // The shared numbox handler moves focus first; this listener then commits that sound.
-  menu.addEventListener('keydown',selectFocused);
-  wrap.querySelector('.numbox-button')?.addEventListener('keydown',selectFocused);
+  // Capture before the shared numbox keyboard handler, leaving its other menus intact.
+  menu.addEventListener('keydown',handleArrow,true);
+  trigger.addEventListener('keydown',handleArrow,true);
  }
  function decorateList(menu,canReorder=false){enableArrowSelection(menu);for(const item of menu.querySelectorAll('.numbox-option')){if(item.dataset.bankCard)return;item.dataset.bankCard='1';const label=item.textContent;item.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icon(item.dataset.value)+'</svg><span></span>';item.querySelector('span').textContent=label;item.setAttribute('aria-label',label);if(item.dataset.value==='addLocalSamples'){item.title='Choisir des fichiers audio locaux';continue;}if(!canReorder)continue;item.title='Appuyer et glisser pour déplacer · Alt + flèche pour réordonner';
  item.addEventListener('click',e=>{if(Date.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation();}},true);

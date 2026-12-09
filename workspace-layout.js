@@ -116,34 +116,26 @@
  const sequenceModeKey='renax.sequencePlaybackMode.v1';
  let sequencePlaybackMode='loop';
  try{if(localStorage.getItem(sequenceModeKey)==='once')sequencePlaybackMode='once';}catch{}
- const sequenceModes=document.createElement('div');sequenceModes.id='sequencePlaybackMode';
- sequenceModes.setAttribute('role','group');sequenceModes.setAttribute('aria-label','Mode de lecture du séquenceur');
- const sequenceModeLabel=document.createElement('span');sequenceModeLabel.className='sequence-playback-label';sequenceModeLabel.textContent='LECTURE';
- const sequenceModeOptions=document.createElement('div');sequenceModeOptions.className='sequence-playback-options';
- const modeButtons=new Map();
- const icons={
-  loop:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3l4 4-4 4M3 11V9a2 2 0 0 1 2-2h16M7 21l-4-4 4-4M21 13v2a2 2 0 0 1-2 2H3"/></svg>',
-  once:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16l11-8L5 4Z"/><path d="M20 4v16"/></svg>'
- };
- const titles={loop:'Boucle : rejouer la séquence sans arrêt',once:'Lecture seule : arrêter après la dernière mesure'};
- for(const mode of ['loop','once']){
-  const button=document.createElement('button');button.type='button';button.className='sequence-playback-button';
-  button.dataset.mode=mode;button.innerHTML=icons[mode];button.setAttribute('aria-label',titles[mode]);button.title=titles[mode];
-  button.addEventListener('click',()=>{
-   if(playbackStarting||isPlaying)return;
-   sequencePlaybackMode=mode;
-   try{localStorage.setItem(sequenceModeKey,mode);}catch{}
-   syncSequenceMode();
-  });
-  sequenceModeOptions.append(button);modeButtons.set(mode,button);
- }
- sequenceModes.append(sequenceModeLabel,sequenceModeOptions);countRow.after(sequenceModes);
+ // A single accessible loop icon: pressed repeats, unpressed plays once.
+ const sequenceModeButton=document.createElement('button');
+ sequenceModeButton.id='sequencePlaybackMode';
+ sequenceModeButton.type='button';
+ sequenceModeButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3l4 4-4 4M3 11V9a2 2 0 0 1 2-2h16M7 21l-4-4 4-4M21 13v2a2 2 0 0 1-2 2H3"/></svg>';
+ countRow.parentElement.querySelector('.panel-title').append(sequenceModeButton);
+ sequenceModeButton.addEventListener('click',()=>{
+  if(playbackStarting||isPlaying)return;
+  sequencePlaybackMode=sequencePlaybackMode==='loop'?'once':'loop';
+  try{localStorage.setItem(sequenceModeKey,sequencePlaybackMode);}catch{}
+  syncSequenceMode();
+ });
  window.RENAX_SEQUENCE_TRANSPORT=Object.freeze({get mode(){return sequencePlaybackMode;}});
  function syncSequenceMode(){
-  for(const [mode,button] of modeButtons){
-   button.setAttribute('aria-pressed',String(sequencePlaybackMode===mode));
-   button.disabled=playbackStarting||isPlaying;
-  }
+  const looping=sequencePlaybackMode==='loop';
+  sequenceModeButton.setAttribute('aria-pressed',String(looping));
+  const hint=looping?'Boucle activée : cliquer pour lire une seule fois':'Boucle désactivée : lecture seule, arrêt après la dernière mesure';
+  sequenceModeButton.setAttribute('aria-label',hint);
+  sequenceModeButton.title=hint;
+  sequenceModeButton.disabled=playbackStarting||isPlaying;
  }
  function syncAdd(){add.disabled=playbackStarting||measures.length>=8;syncSequenceMode();}
  add.onclick=()=>{if(playbackStarting||!['metronome','polyrhythm'].includes(appMode)||window.RENAX_MULTI?.active||measures.length>=8)return;stopMetronome();measureCountSel.value=String(measures.length+1);measureCountSel.dispatchEvent(new Event('change',{bubbles:true}));activeMeasureIndex=measures.length-1;renderSequencerList();renderActiveMeasure();syncAdd();};

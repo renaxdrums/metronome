@@ -219,7 +219,7 @@
  '#workspaceControls[open]>summary::before,#workspacePresetBar[open]>summary::before{content:"▾"}',
  '#workspaceControls>summary:focus-visible,#workspacePresetBar>summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:7px}',
  '#workspacePresetBar .workspace-preset-content{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px 12px;border-top:1px solid var(--border,#424550)}',
- '@media(max-width:1100px){#workspaceControls>summary{min-height:36px;border:1px solid var(--border,#424550);border-radius:8px;background:var(--panel,#20212a)}#workspacePresetBar>summary{min-height:34px}}',
+ '@media(max-width:1100px){#workspaceControls>summary{min-height:34px;border:1px solid var(--border,#424550);border-radius:8px;background:var(--panel,#20212a)}#workspacePresetBar>summary{min-height:34px}}',
  '#workspacePresetBar select,#workspacePresetBar input{min-height:36px;min-width:0;box-sizing:border-box;padding:6px 10px;background:var(--grey,#272932);color:var(--text);border:1px solid var(--border,#40444d);border-radius:7px;font:500 12px/1.2 var(--font)}',
  '#workspacePresetBar select{flex:1 1 150px;max-width:240px}#workspacePresetBar input{flex:1 1 115px;max-width:185px}',
  '#workspacePresetBar .workspace-preset-actions{display:flex;gap:5px;flex-wrap:wrap}',

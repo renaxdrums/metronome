@@ -1,0 +1,151 @@
+/* RENAX Zone Proto — responsive header hierarchy.
+   Desktop: brand / mode / utilities. Small portrait: two intentional rows.
+   All themes retain their validated colors and their existing interactions. */
+html#renaxApp.renax-header-ready body > header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: clamp(10px, 1.8vw, 26px);
+  min-width: 0;
+}
+html#renaxApp.renax-header-ready body > header .header-center { display: none !important; }
+html#renaxApp.renax-header-ready body > header .header-left {
+  min-width: 0;
+  grid-column: 1;
+  grid-row: 1;
+}
+html#renaxApp.renax-header-ready body > header .index2-header-actions {
+  display: contents !important;
+}
+html#renaxApp.renax-header-ready body > header #experienceSwitch {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+}
+html#renaxApp.renax-header-ready body > header #headerTools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-width: 0;
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+}
+html#renaxApp.renax-header-ready body > header :is(#headerPrimaryActions, #headerAccountActions) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  min-width: 0;
+}
+html#renaxApp.renax-header-ready body > header #headerAccountActions {
+  padding-left: 12px;
+  border-left: 1px solid var(--border);
+}
+html#renaxApp.renax-header-ready body > header :is(#experienceSwitch, #headerPrimaryActions, #headerAccountActions) {
+  position: relative;
+  z-index: 3;
+}
+html#renaxApp.renax-header-ready body > header :is(.index2-header-btn, .tool-nav-link, #experienceToggle) {
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+html#renaxApp.renax-header-ready body > header :is(.index2-header-btn, .tool-nav-link, #experienceToggle):focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+html#renaxApp.renax-header-ready body > header .index2-header-btn:hover {
+  border-color: var(--orange);
+}
+@media (max-width: 1100px) {
+  html#renaxApp.renax-header-ready body > header #headerTools { gap: 7px; }
+  html#renaxApp.renax-header-ready body > header #headerAccountActions {
+    padding-left: 8px;
+  }
+}
+@media (max-width: 700px) {
+  html#renaxApp.renax-header-ready body > header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand account"
+      "mode primary";
+    column-gap: 10px;
+    row-gap: 7px;
+    height: auto;
+    min-height: 0;
+    padding-block: 5px 9px;
+    align-items: center;
+  }
+  html#renaxApp.renax-header-ready body > header .header-left {
+    grid-area: brand;
+    grid-column: auto;
+    grid-row: auto;
+  }
+  html#renaxApp.renax-header-ready body > header #experienceSwitch {
+    grid-area: mode;
+    grid-column: auto;
+    grid-row: auto;
+    justify-self: start;
+  }
+  html#renaxApp.renax-header-ready body > header #headerTools {
+    display: contents;
+  }
+  html#renaxApp.renax-header-ready body > header #headerPrimaryActions {
+    grid-area: primary;
+    justify-self: end;
+  }
+  html#renaxApp.renax-header-ready body > header #headerAccountActions {
+    grid-area: account;
+    justify-self: end;
+    padding-left: 0;
+    border-left: 0;
+  }
+  html#renaxApp.renax-header-ready body > header :is(#headerPrimaryActions, #headerAccountActions) {
+    gap: 6px;
+  }
+  html#renaxApp.renax-header-ready body > header :is(#directAccountBtn, #index2SettingsBtn, #fullscreenBtn) {
+    width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+  }
+  html#renaxApp.renax-header-ready body > header .tool-nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 6px 9px;
+    font-size: 11px;
+  }
+  html#renaxApp.renax-header-ready body > header .tool-nav-link[hidden] {
+    display: none;
+  }
+}
+@media (max-width: 700px) and (orientation: landscape) and (min-width: 500px) and (max-height: 600px) {
+  html#renaxApp.renax-header-ready body > header {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    grid-template-areas: "brand mode primary account";
+    column-gap: 8px;
+    row-gap: 0;
+    min-height: 40px;
+    height: auto;
+    padding-block: 2px 5px;
+  }
+  html#renaxApp.renax-header-ready body > header :is(#directAccountBtn, #index2SettingsBtn, #fullscreenBtn) {
+    width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+  }
+  html#renaxApp.renax-header-ready body > header .tool-nav-link {
+    min-height: 34px;
+    padding-inline: 7px;
+    font-size: 10px;
+  }
+  html#renaxApp.renax-header-ready body > header #experienceToggle {
+    height: 34px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html#renaxApp.renax-header-ready body > header :is(.index2-header-btn, .tool-nav-link, #experienceToggle) {
+    transition: none;
+  }
+}

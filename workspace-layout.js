@@ -82,7 +82,7 @@
  experienceStyle.textContent=`
  #experienceSwitch{display:inline-flex;flex:none;align-items:center;box-sizing:border-box}
  #experienceToggle{position:relative;isolation:isolate;display:grid;grid-template-columns:64px 38px;align-items:center;width:108px;height:36px;padding:3px;border:1px solid var(--border,#40404a);border-radius:999px;background:color-mix(in srgb,var(--text) 5%,var(--panel,#20212a));font:600 10.5px/1.2 var(--font);letter-spacing:-.01em;cursor:pointer;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
- #experienceToggle .experience-thumb{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;width:64px;border-radius:999px;background:var(--orange);box-shadow:0 1px 5px #0004;transition:left 180ms ease,width 180ms ease}
+ #experienceToggle .experience-thumb{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;width:64px;border-radius:999px;background:var(--cyan);box-shadow:0 1px 5px #0004;transition:left 180ms ease,width 180ms ease}
  #experienceSwitch[data-experience=pro] .experience-thumb{left:67px;width:37px}
  #experienceToggle .experience-label{position:relative;z-index:1;text-align:center;color:var(--text-muted,var(--muted));transition:color 150ms ease;pointer-events:none}
  #experienceSwitch[data-experience=essential] .experience-label--essential,#experienceSwitch[data-experience=pro] .experience-label--pro{color:#17171b}
@@ -167,7 +167,7 @@
  const deepCopy=value=>JSON.parse(JSON.stringify(value));
  const empty=()=>({version:1,libraries:Object.fromEntries(kinds.map(kind=>[kind,[]])),selected:{}});
  let database=empty(),lastRaw=null,blocked=false,notice='',pendingDelete=null;
- const draftNames=new Map();
+ const draftNames=new Map(),editedNames=new Map();
  const normalizeName=value=>value.trim().normalize('NFC').toLocaleLowerCase();
  try{
   lastRaw=localStorage.getItem(KEY);
@@ -212,13 +212,14 @@
  css.textContent=[
  '#workspacePresetBar{display:block;flex:0 0 auto;min-width:0;margin:0 0 8px;padding:0;box-sizing:border-box;background:var(--panel,#20212a);border:1px solid var(--border,#424550);border-radius:8px;box-shadow:0 3px 14px #0002}',
  '#workspacePresetBar[hidden],body[data-experience=essential] #workspacePresetBar{display:none!important}',
- '#workspacePresetBar>summary{display:flex;align-items:center;gap:9px;min-height:42px;padding:9px 12px;box-sizing:border-box;list-style:none;cursor:pointer;color:var(--text);font:600 12px/1.3 var(--font)}',
- '#workspacePresetBar>summary::-webkit-details-marker{display:none}',
- '#workspacePresetBar>summary::before{content:"▸";font-size:14px;color:var(--text-muted,var(--muted));line-height:1}',
- '#workspacePresetBar[open]>summary::before{content:"▾"}',
- '#workspacePresetBar>summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:7px}',
+ '#workspaceControls{border-bottom:0}',
+ '#workspaceControls>summary,#workspacePresetBar>summary{display:flex;align-items:center;gap:8px;box-sizing:border-box;margin:0;padding:6px 10px;min-height:34px;list-style:none;cursor:pointer;color:var(--text);font:600 11px/1.2 var(--font);letter-spacing:0;white-space:nowrap}',
+ '#workspaceControls>summary::-webkit-details-marker,#workspacePresetBar>summary::-webkit-details-marker{display:none}',
+ '#workspaceControls>summary::before,#workspacePresetBar>summary::before{content:"▸";display:inline-flex;align-items:center;justify-content:center;flex:none;width:11px;height:14px;color:var(--text-muted,var(--muted));font:600 12px/1 var(--font)}',
+ '#workspaceControls[open]>summary::before,#workspacePresetBar[open]>summary::before{content:"▾"}',
+ '#workspaceControls>summary:focus-visible,#workspacePresetBar>summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:7px}',
  '#workspacePresetBar .workspace-preset-content{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px 12px;border-top:1px solid var(--border,#424550)}',
- '#workspacePresetBar .workspace-preset-title{color:var(--text);font:700 11px/1.3 var(--font);white-space:nowrap;letter-spacing:.02em}',
+ '@media(max-width:1100px){#workspaceControls>summary{min-height:36px;border:1px solid var(--border,#424550);border-radius:8px;background:var(--panel,#20212a)}#workspacePresetBar>summary{min-height:34px}}',
  '#workspacePresetBar select,#workspacePresetBar input{min-height:36px;min-width:0;box-sizing:border-box;padding:6px 10px;background:var(--grey,#272932);color:var(--text);border:1px solid var(--border,#40444d);border-radius:7px;font:500 12px/1.2 var(--font)}',
  '#workspacePresetBar select{flex:1 1 150px;max-width:240px}#workspacePresetBar input{flex:1 1 115px;max-width:185px}',
  '#workspacePresetBar .workspace-preset-actions{display:flex;gap:5px;flex-wrap:wrap}',
@@ -294,11 +295,11 @@
  function render(){
   const kind=current();panel.hidden=!kinds.includes(kind)||document.body.dataset.experience==='essential';
   if(panel.hidden)return;
-  caption.textContent='PRESETS · '+titles[kind];
+  caption.textContent='Presets';
   const list=entries(kind),selected=selection(kind);
   chooser.replaceChildren(new Option(list.length?'Choisir un preset':'Aucun preset',''));
   for(const preset of list)chooser.append(new Option(preset.name,preset.id));
-  chooser.value=selected?.id||'';name.value=draftNames.has(kind)?draftNames.get(kind):(selected?.name||'');
+  chooser.value=selected?.id||'';name.value=draftNames.has(kind)?draftNames.get(kind):(editedNames.has(kind)?editedNames.get(kind):(selected?.name||''));
   buttons.load.disabled=!selected;buttons.save.disabled=blocked;
   buttons.rename.disabled=!selected||blocked;buttons.duplicate.disabled=!selected||blocked;buttons.remove.disabled=!selected||blocked;
   buttons.create.disabled=blocked;
@@ -307,15 +308,21 @@
  }
  chooser.addEventListener('change',()=>{
   const kind=current();if(!kinds.includes(kind))return;
-  const previousId=database.selected[kind];
-  draftNames.delete(kind);pendingDelete=null;notice='';
-  database.selected[kind]=chooser.value;
+  const previousId=database.selected[kind],target=entries(kind).find(item=>item.id===chooser.value);
+  // The selector must immediately restore the selected preset on mobile and desktop.
+  if(target){
+   try{if(!apply(kind,target.state)){render();return;}}
+   catch(error){notify('Preset incompatible : '+error.message);render();return;}
+  }
+  draftNames.delete(kind);editedNames.delete(kind);pendingDelete=null;
+  database.selected[kind]=target?.id||'';
   if(!write())database.selected[kind]=previousId;
   render();
  });
  name.addEventListener('input',()=>{
   const kind=current();
   if(draftNames.has(kind))draftNames.set(kind,name.value);
+  else if(kinds.includes(kind))editedNames.set(kind,name.value);
   if(pendingDelete){pendingDelete=null;buttons.remove.textContent='Supprimer';}
  });
  function selectedOrWarn(){
@@ -326,7 +333,7 @@
   const kind=current();if(!kinds.includes(kind)||blocked)return;
   if(entries(kind).length>=200){notify('Maximum de 200 presets atteint.');return;}
   let n=1;while(entries(kind).some(item=>normalizeName(item.name)===normalizeName('Preset '+n)))n++;
-  draftNames.set(kind,'Preset '+n);
+  draftNames.set(kind,'Preset '+n);editedNames.delete(kind);
   pendingDelete=null;notice='Nouveau preset : indique son nom puis Enregistrer.';
   render();name.focus();name.select();
  });
@@ -348,13 +355,13 @@
    if(existing){
     const previousState=existing.state;
     existing.state=snapshot;database.selected[kind]=existing.id;
-    if(write()){draftNames.delete(kind);pendingDelete=null;notice='Preset « '+existing.name+' » mis à jour.';render();}
+    if(write()){draftNames.delete(kind);editedNames.delete(kind);pendingDelete=null;notice='Preset « '+existing.name+' » mis à jour.';render();}
     else {existing.state=previousState;database.selected[kind]=previousId;}
    }else{
     if(entries(kind).length>=200){notify('Maximum de 200 presets atteint.');return;}
     const created={id:crypto.randomUUID(),name:requestedName,state:snapshot};
     database.libraries[kind].push(created);database.selected[kind]=created.id;
-    if(write()){draftNames.delete(kind);pendingDelete=null;notice='Preset « '+requestedName+' » créé ; les autres sont conservés.';render();}
+    if(write()){draftNames.delete(kind);editedNames.delete(kind);pendingDelete=null;notice='Preset « '+requestedName+' » créé ; les autres sont conservés.';render();}
     else {database.libraries[kind].pop();database.selected[kind]=previousId;}
    }
   }catch(error){notify('Enregistrement impossible : '+error.message);}
@@ -365,7 +372,7 @@
   if(!text){notify('Indique un nom de preset.');name.focus();return;}
   if(entries(kind).some(item=>item!==preset&&normalizeName(item.name)===normalizeName(text))){notify('Ce nom appartient déjà à un autre preset.');return;}
   const oldName=preset.name;preset.name=text;
-  if(write()){pendingDelete=null;notice='Preset renommé.';render();}
+  if(write()){editedNames.delete(kind);pendingDelete=null;notice='Preset renommé.';render();}
   else {preset.name=oldName;render();}
  });
  buttons.duplicate.addEventListener('click',()=>{
@@ -378,7 +385,7 @@
   }while(entries(kind).some(item=>normalizeName(item.name)===normalizeName(copyName)));
   const copy={id:crypto.randomUUID(),name:copyName,state:deepCopy(preset.state)};
   database.libraries[kind].push(copy);database.selected[kind]=copy.id;
-  if(write()){pendingDelete=null;notice='Preset dupliqué.';render();}
+  if(write()){draftNames.delete(kind);editedNames.delete(kind);pendingDelete=null;notice='Preset dupliqué.';render();}
   else {database.libraries[kind].pop();database.selected[kind]=preset.id;render();}
  });
  buttons.remove.addEventListener('click',()=>{
@@ -393,7 +400,7 @@
   const previousEntries=entries(kind),previousId=database.selected[kind];
   database.libraries[kind]=previousEntries.filter(item=>item.id!==preset.id);
   database.selected[kind]='';
-  if(write()){notice='Preset « '+preset.name+' » supprimé.';render();}
+  if(write()){editedNames.delete(kind);draftNames.delete(kind);notice='Preset « '+preset.name+' » supprimé.';render();}
   else {database.libraries[kind]=previousEntries;database.selected[kind]=previousId;render();}
  });
  const refreshLayout=()=>{placePresetPanel();render();};

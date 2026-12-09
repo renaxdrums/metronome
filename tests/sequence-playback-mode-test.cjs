@@ -13,13 +13,13 @@ const { start, save, showMeasures } = require('./audio-harness.cjs');
       await page.goto(runtime.url);
       await page.getByRole('tab',{name:'Séquenceur',exact:true}).click();
       await showMeasures(page);
-      const loop = page.locator('#sequencePlaybackMode [data-mode="loop"]');
-      const once = page.locator('#sequencePlaybackMode [data-mode="once"]');
-      assert(await loop.isVisible(), 'Loop icon must be visible in Sequencer');
-      assert(await once.isVisible(), 'One-shot icon must be visible in Sequencer');
-      assert.equal(await loop.getAttribute('aria-pressed'), 'true', 'Loop is the default');
-      assert.equal(await once.getAttribute('aria-pressed'), 'false');
-      assert.equal(await page.evaluate(() => document.querySelector('#sequencePlaybackMode').getAttribute('role')), 'group');
+      const loop = page.locator('#sequencePlaybackMode');
+      assert.equal(await loop.count(),1,'Only one loop toggle exists');
+      assert(await loop.isVisible(),'Loop icon must be visible in Sequencer');
+      assert.equal(await loop.locator('svg').count(),1,'Single loop icon');
+      assert.equal(await loop.textContent(),'','No extra text or alternate one-shot button');
+      assert.equal(await loop.getAttribute('aria-pressed'),'true','Loop is the default');
+      assert.equal(await page.locator('#sequencePane .sequence-playback-options').count(),0,'No second mode selector');
       const overflow = await page.locator('#sequencePane').evaluate(el => el.scrollWidth - el.clientWidth);
       assert(overflow <= 1, 'Sequencer must not overflow horizontally: '+overflow);
 
@@ -30,8 +30,9 @@ const { start, save, showMeasures } = require('./audio-harness.cjs');
         ['loop',false,[13],60],
         ['loop',true,[13],60]
       ]) {
-        await (mode==='once'?once:loop).click();
-        assert.equal(await (mode==='once'?once:loop).getAttribute('aria-pressed'),'true');
+        const expectedPressed=String(mode==='loop');
+        if(await loop.getAttribute('aria-pressed')!==expectedPressed)await loop.click();
+        assert.equal(await loop.getAttribute('aria-pressed'),expectedPressed,'Single loop icon toggles the requested mode');
         const actual = await page.evaluate(({mode,preview,counts,expected}) => {
           const previous = { audioCtx, playClick, scheduleVisualUpdate, timeout:window.setTimeout,
             measures, metronomeMeasures, appMode, currentBank, isPlaying, playbackStarting,

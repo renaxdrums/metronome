@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "28e04c0af8b1b38e",
+  "revision": "ba1bb8f818d33977",
   "resources": [
     {
       "path": "accessibility.css",
@@ -279,7 +279,7 @@
     },
     {
       "path": "header-pro-layout.css",
-      "sha256": "078f2560d3873258b3f568238047dc83bb0d983636bd96a5bb95fea7527528a0",
+      "sha256": "7e223e82f8ae1dcbb47a27279fb1d92303e71528960c38c7f32b43716e7784ce",
       "text": true
     },
     {
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "9f5773568849ce172041501c7bfb17ad8355c93d14b3de420048ad870b19ba5c",
+      "sha256": "0e4a77ba366dafcd2fde360f0e7431f085631fb36e8e3bc38448f253cb27fc5c",
       "text": true
     },
     {
@@ -309,12 +309,12 @@
     },
     {
       "path": "interface-locales.js",
-      "sha256": "1718f965ac76d95497b2842f4118ef8eaa0f095a37d4ddcec3035e9de8921eee",
+      "sha256": "afc452e856ed3dd75b1f71e72f214293c3e22d51cdc8d997f5963da1bbc6719a",
       "text": true
     },
     {
       "path": "interface-translations.js",
-      "sha256": "9962c15a7568db6ccae1789a79d5e73d7f366c5b2fc84448c68bec287831a4f5",
+      "sha256": "c611106c4797447f18b37dbadc345bb9fbc5853a6c7b78e54d05aacd56a4f580",
       "text": true
     },
     {
@@ -539,7 +539,7 @@
     },
     {
       "path": "sound-bank-menu.js",
-      "sha256": "1eb1da98ee81880f43cb4e631a210ad617f75fc3021c3791158432f87051e313",
+      "sha256": "1282c2a71e2ac107683614ca293054ec2d97ec98fbd01323b42414310488816e",
       "text": true
     },
     {
@@ -634,7 +634,7 @@
     },
     {
       "path": "workspace-layout.js",
-      "sha256": "0b50ce0723871972c276dcab810242c1f52a4d760fda42dcbae3ed1adeb8569b",
+      "sha256": "0320ab9ae519a4dac798bcb2073db34207dd5d04a97e8e6cfb671820cddc8d6e",
       "text": true
     }
   ]

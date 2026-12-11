@@ -1,0 +1,60 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {start,openControls}=require('./audio-harness.cjs');
+
+(async()=>{
+ const harness=await start();
+ const page=await harness.browser.newPage({viewport:{width:1440,height:900}});
+ const errors=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ try{
+  await page.goto(harness.url);
+  await openControls(page);
+  const initial=await page.evaluate(()=>{
+   const bank=document.getElementById('soundBank');
+   window.soundArrowChanges=[];
+   window.soundArrowPreviews=[];
+   bank.addEventListener('change',()=>soundArrowChanges.push(bank.value));
+   for(const [id,item] of Object.entries(SOUND_BANKS)){
+    if(item.isVoice||typeof item.play!=='function')continue;
+    const play=item.play;
+    item.play=function(...args){soundArrowPreviews.push(id);return play.apply(this,args);};
+   }
+   return {value:bank.value,sounds:[...bank.options].filter(o=>!o.hidden&&o.value!=='addLocalSamples').map(o=>o.value)};
+  });
+  const button=page.locator('#soundBank').locator('..').locator('.numbox-button');
+  await button.click();
+  const next=initial.sounds[(initial.sounds.indexOf(initial.value)+1)%initial.sounds.length];
+  const next2=initial.sounds[(initial.sounds.indexOf(initial.value)+2)%initial.sounds.length];
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await page.locator('#soundBank').inputValue(),next,'First arrow must select NEXT sound');
+  await page.waitForFunction(id=>window.soundArrowPreviews.includes(id),next);
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await page.locator('#soundBank').inputValue(),next2);
+  await page.waitForFunction(id=>window.soundArrowPreviews.includes(id),next2);
+  await page.keyboard.press('ArrowUp');
+  assert.equal(await page.locator('#soundBank').inputValue(),next);
+  assert.equal(await page.evaluate(()=>currentBank),next);
+  assert.equal(await page.evaluate(()=>soundArrowChanges.length),3,'Each arrow changes sound without Enter');
+  assert.equal(await button.getAttribute('aria-expanded'),'true','Arrows keep bank open');
+  await page.keyboard.press('Alt+ArrowDown');
+  assert.equal(await page.evaluate(()=>currentBank),next,'Alt+Arrow must only reorder, never switch bank');
+  const expectedAfterReorder=await page.evaluate(()=>{
+   const select=document.querySelector('#soundBank');
+   const menu=select.closest('.numbox-custom').querySelector('.numbox-menu');
+   const options=[...menu.querySelectorAll('.numbox-option:not(:disabled)')].filter(item=>item.dataset.value!=='addLocalSamples');
+   const index=options.findIndex(item=>item.dataset.value===select.value);
+   return options[(index+1)%options.length].dataset.value;
+  });
+  await page.keyboard.press('Escape');
+  assert.equal(await button.getAttribute('aria-expanded'),'false');
+  await button.focus();
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await page.locator('#soundBank').inputValue(),expectedAfterReorder,'Arrow also works when dropdown starts closed');
+  assert.deepEqual(errors,[]);
+  console.log('PASS: desktop bank arrow selection and audible preview, open/closed, Alt+Arrow protected');
+ }finally{
+  await harness.browser.close();
+  harness.server?.close();
+ }
+})().catch(error=>{console.error(error);process.exitCode=1;});

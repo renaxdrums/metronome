@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "f510b7ffe266208a",
+  "revision": "262b9711b3d17a4b",
   "resources": [
     {
       "path": "accessibility.css",
@@ -149,7 +149,7 @@
     },
     {
       "path": "console-intro.js",
-      "sha256": "a4b721d8c260fff8e936fc2d3e3489930067fb84bc68cd44280e31c1eb195d4e",
+      "sha256": "1d7111448c8aead87e7bc66a8531910e523e1916b0db1207408dacc04bb6bb58",
       "text": true
     },
     {
@@ -284,7 +284,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "80551c9adc7ec69ede33d8bdbea3d79f44fb886a685c0935c223674a27d911ca",
+      "sha256": "b9a1e79c1296293a5c095bed6c7af35e127e5f6c6e340ecd83f70fe636f5bf96",
       "text": true
     },
     {
@@ -344,7 +344,7 @@
     },
     {
       "path": "metronome-transport.js",
-      "sha256": "65d3571c32604b7bc83bbd80c8984fa05a0a9488ae5222e1d355beac8b3c28d3",
+      "sha256": "005a975338842f92b8fa7557b9c91e7f9d0b642f97f5015b1263c501692bdb0a",
       "text": true
     },
     {
@@ -414,7 +414,7 @@
     },
     {
       "path": "numbox-controls.js",
-      "sha256": "6c6ad2425a480cc9f5e18dcbd9937b47e07c9d2214dd9d6e5ed929674886afcc",
+      "sha256": "5048b61d9ddbb3973077af05077b9beb243ed56960259208869f7e2ca1a92c97",
       "text": true
     },
     {
@@ -519,7 +519,7 @@
     },
     {
       "path": "songs-index2.js",
-      "sha256": "e91027eeeae6437ede9402058cf599d4db2c6884ff4dcde8bdde7a5cee813159",
+      "sha256": "dcbbeed716fbdab2d113365ec9ed2ab81f081130541dc83661f5631a909a94a2",
       "text": true
     },
     {
@@ -529,7 +529,7 @@
     },
     {
       "path": "sound-bank-menu.js",
-      "sha256": "4b24aaf8f0be53150111d142cb287c8efd7cc30f0b9639a24b460edc0a67d6f1",
+      "sha256": "e3a20447e7188d5cf48e2de97e8a61e5ea0795bc92f75623b2e8028df627839a",
       "text": true
     },
     {
@@ -624,7 +624,7 @@
     },
     {
       "path": "workspace-layout.js",
-      "sha256": "a50806c1e5eec67f7c850903349a6d1a439b7996b3ba6f4a737d50705c455683",
+      "sha256": "7bbdc812a64b869c8020eead4afe28faf1a0f984726483071bd08365d9044e14",
       "text": true
     }
   ]

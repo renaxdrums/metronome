@@ -1,4 +1,4 @@
-/* RENAX Zone Proto — responsive header hierarchy.
+/* RENAX Zone Proto - responsive header hierarchy.
    Desktop: brand / mode / utilities. Small portrait: two intentional rows.
    All themes retain their validated colors and their existing interactions. */
 html#renaxApp.renax-header-ready body > header {
@@ -109,9 +109,9 @@ html#renaxApp.renax-header-ready body > header :is(#headerTools .index2-header-b
     gap: 6px;
   }
   html#renaxApp.renax-header-ready body > header :is(#directAccountBtn, #index2SettingsBtn, #fullscreenBtn) {
-    width: 44px !important;
-    height: 44px !important;
-    min-height: 44px !important;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
   }
   html#renaxApp.renax-header-ready body > header #experienceToggle {
     height: 44px;
@@ -139,9 +139,9 @@ html#renaxApp.renax-header-ready body > header :is(#headerTools .index2-header-b
     padding-block: 0;
   }
   html#renaxApp.renax-header-ready body > header :is(#directAccountBtn, #index2SettingsBtn, #fullscreenBtn) {
-    width: 30px !important;
-    height: 26px !important;
-    min-height: 26px !important;
+    width: 30px;
+    height: 26px;
+    min-height: 26px;
   }
   html#renaxApp.renax-header-ready body > header .tool-nav-link {
     min-height: 26px;

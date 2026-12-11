@@ -1,4 +1,4 @@
-/* RENAX Zone Proto — header composition only.
+/* RENAX Zone Proto - header composition only.
    Existing controls and event listeners are moved, never cloned. */
 (() => {
   'use strict';
@@ -19,7 +19,7 @@
   account.id = 'headerAccountActions';
   account.className = 'renax-header-account';
   account.setAttribute('role', 'group');
-  account.setAttribute('aria-label', 'Compte et paramètres');
+  account.setAttribute('aria-label', 'Compte et param�tres');
 
   tools.append(primary, account);
   actions.append(tools);
@@ -49,7 +49,10 @@
     }
     const accountButton = document.getElementById('directAccountBtn');
     const settingsButton = document.getElementById('index2SettingsBtn');
-    sequence(account, [accountButton, document.getElementById('fullscreenBtn'), settingsButton].filter(Boolean));
+    const fullscreenButton = document.getElementById('fullscreenBtn');
+    // The compact-controls fallback sets 32px inline; let the responsive header rules size it.
+    for (const property of ['width', 'height', 'min-height']) fullscreenButton?.style.removeProperty(property);
+    sequence(account, [accountButton, fullscreenButton, settingsButton].filter(Boolean));
     const experience = document.getElementById('experienceSwitch');
     if (compact.matches) {
       // Visual reading order: account (row one), mode and tools (row two).

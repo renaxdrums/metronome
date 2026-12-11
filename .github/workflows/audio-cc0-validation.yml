@@ -139,7 +139,7 @@ jobs:
         run: |
           node tools/stamp-assets.cjs --check
           node tools/check-test-coverage.cjs
-      - uses: pnpm/action-setup@f53f5227a9e83886ab598c617f3c170fab62f0d3 # v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
         if: steps.audio_impact.outputs.run_audio == 'true'
         with:
           version: '11.25.0'
@@ -288,7 +288,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: pnpm/action-setup@f53f5227a9e83886ab598c617f3c170fab62f0d3 # v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
         with:
           version: '11.25.0'
       - run: pnpm install --frozen-lockfile --ignore-scripts
@@ -309,7 +309,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: '22'
-      - uses: pnpm/action-setup@f53f5227a9e83886ab598c617f3c170fab62f0d3 # v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
         with:
           version: '11.25.0'
       - run: pnpm install --frozen-lockfile --ignore-scripts
@@ -346,7 +346,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: '22'
-      - uses: pnpm/action-setup@f53f5227a9e83886ab598c617f3c170fab62f0d3 # v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
         with:
           version: '11.25.0'
       - run: pnpm install --frozen-lockfile --ignore-scripts

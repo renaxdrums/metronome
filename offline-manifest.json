@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "f510b7ffe266208a",
+  "revision": "79f55c04c2c04147",
   "resources": [
     {
       "path": "accessibility.css",
@@ -284,7 +284,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "80551c9adc7ec69ede33d8bdbea3d79f44fb886a685c0935c223674a27d911ca",
+      "sha256": "6edf8ef881a5d719f316adf7f5a65c7a12a65b682af15ca5b0607d9354b3c5f5",
       "text": true
     },
     {
@@ -339,12 +339,12 @@
     },
     {
       "path": "metronome-core.js",
-      "sha256": "964549043ca35d6f886273432120f62ea46acd8ca31aaf72a12fb3830956aa04",
+      "sha256": "0fd53d2aa4a09ae35af2a59165c0574d77167595cf552bdbd4b1bb9f7866d6c1",
       "text": true
     },
     {
       "path": "metronome-transport.js",
-      "sha256": "65d3571c32604b7bc83bbd80c8984fa05a0a9488ae5222e1d355beac8b3c28d3",
+      "sha256": "c6c0034b77621a114a93d3d6762d54e5b7ac7d1da092f74b3bcfb2a0f0ccb324",
       "text": true
     },
     {
@@ -539,12 +539,12 @@
     },
     {
       "path": "training-modes.css",
-      "sha256": "41282065510c4c0d9a390626b102018855d4626478f7874b26dbeefb48a992af",
+      "sha256": "b31c7920a18b9c87a4f99f2eca109efd961c5eb736a643bd9ac789b5f58856cc",
       "text": true
     },
     {
       "path": "training-modes.js",
-      "sha256": "ca8d54c32d807091901cd896ec63ed49285ed1fb1a053eb08e4ba421f4f1710e",
+      "sha256": "b9ac0fc0e76a18523f778ffaf4b6f46245ae0f98928aceb786872f29b281b4ce",
       "text": true
     },
     {

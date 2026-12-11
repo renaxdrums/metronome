@@ -50,6 +50,10 @@
   function makeRow(label,id,value,min,max){const wrapper=document.createElement('div');wrapper.className='training-row';const text=document.createElement('label');text.className='row-label';text.htmlFor=id;text.textContent=label;const input=document.createElement('input');input.type='number';input.id=id;input.inputMode='numeric';input.value=value;input.min=min;input.max=max;input.step=1;wrapper.append(text,input);fields.append(wrapper);return {wrapper,input};}
   const step=makeRow('Écart','trainStep',4,1,997);const stepUnit=document.createElement('span');stepUnit.className='unit';stepUnit.textContent='BPM';step.wrapper.append(stepUnit);
   const interval=makeRow('Toutes les','trainInterval',4,1,3600);const unit=document.createElement('select');unit.id='trainIntervalUnit';unit.setAttribute('aria-label','Unité de durée du palier');unit.innerHTML='<option value="measures">mesures</option><option value="seconds">secondes</option><option value="minutes">minutes</option>';interval.wrapper.append(unit);
+  const countInRow=document.createElement('div');countInRow.className='training-count-in-row';
+  const countInButton=document.createElement('button');countInButton.type='button';countInButton.id='trainingCountIn';countInButton.setAttribute('aria-pressed','false');countInButton.setAttribute('aria-label','Activer le décompte de quatre temps');countInButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span>Décompte</span>';
+  countInButton.addEventListener('click',()=>{if(training.engaged)return;const enabled=countInButton.getAttribute('aria-pressed')!=='true';countInButton.setAttribute('aria-pressed',String(enabled));countInButton.setAttribute('aria-label',(enabled?'Désactiver':'Activer')+' le décompte de quatre temps');});
+  countInRow.append(countInButton);fields.append(countInRow);
   // The mobile keyboard Done action confirms editing without starting playback.
   for(const input of fields.querySelectorAll('input[type="number"]')){
     input.enterKeyHint='done';
@@ -97,7 +101,7 @@
     selector.setAttribute('aria-disabled',String(training.engaged));summary.tabIndex=training.engaged?-1:0;
     if(training.engaged)selector.open=false;
     for(const button of curveButtons){button.setAttribute('aria-pressed',String(button.dataset.curve===curve));button.disabled=training.engaged;}
-    for(const element of fields.querySelectorAll('input,select,#dirToggle button'))element.disabled=training.engaged;
+    for(const element of fields.querySelectorAll('input,select,#dirToggle button,#trainingCountIn'))element.disabled=training.engaged;
     fields.querySelectorAll('select').forEach(select=>{const custom=select.parentElement.querySelector('.numbox-button');if(custom)custom.disabled=select.disabled;});
   }
   document.getElementById('dirToggle').addEventListener('click',update);
@@ -105,7 +109,7 @@
     const stepBpm=Math.max(1,Math.min(997,parseInt(step.input.value)||4));step.input.value=stepBpm;
     const max=unit.value==='minutes'?60:3600;const count=Math.max(1,Math.min(max,parseInt(interval.input.value)||1));interval.input.value=count;runStatus.hidden=true;
     const low=Math.min(a,b),high=Math.max(a,b),startsHigh=curve.includes('down')&&!curve.includes('up-down');
-    return {mode,curve,direction,startBpm:mode==='steps'?a:startsHigh?high:low,endBpm:mode==='steps'?(direction==='up'?999:2):startsHigh?low:high,lowBpm:low,highBpm:high,duration:dur*(durationUnit.value==='seconds'?1000:60000),stepBpm,
+    return {mode,curve,direction,countIn:countInButton.getAttribute('aria-pressed')==='true',startBpm:mode==='steps'?a:startsHigh?high:low,endBpm:mode==='steps'?(direction==='up'?999:2):startsHigh?low:high,lowBpm:low,highBpm:high,duration:dur*(durationUnit.value==='seconds'?1000:60000),stepBpm,
       stepMeasures:mode==='steps'&&unit.value==='measures'?count:0,
       stepMs:unit.value==='measures'?0:count*(unit.value==='minutes'?60000:1000)};
   }

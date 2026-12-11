@@ -150,6 +150,7 @@
     "tests/theme-navigation-test.cjs",
     "tests/timing-test.cjs",
     "tests/training-audio-clock-test.cjs",
+    "tests/training-count-in-test.cjs",
     "tests/tooling-contracts-test.cjs",
     "tests/tooling-guards-test.cjs",
     "tests/track-beat-corrections-test.cjs",

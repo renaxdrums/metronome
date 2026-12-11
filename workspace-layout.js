@@ -86,6 +86,8 @@
  #experienceSwitch[data-experience=pro] .experience-thumb{left:67px;width:37px}
  #experienceToggle .experience-label{position:relative;z-index:1;text-align:center;color:var(--text-muted,var(--muted));transition:color 150ms ease;pointer-events:none}
  #experienceSwitch[data-experience=essential] .experience-label--essential,#experienceSwitch[data-experience=pro] .experience-label--pro{color:#17171b}
+  html#renaxApp[data-theme=light] #experienceSwitch :is(.experience-label--essential,.experience-label--pro){color:var(--text-muted,var(--muted))}
+  html#renaxApp[data-theme=light] #experienceSwitch[data-experience=essential] .experience-label--essential,html#renaxApp[data-theme=light] #experienceSwitch[data-experience=pro] .experience-label--pro{color:#fff}
  #experienceToggle:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
  @media(prefers-reduced-motion:reduce){#experienceToggle .experience-thumb,#experienceToggle .experience-label{transition:none}}
  body[data-experience=essential] #workspaceNav,

@@ -53,7 +53,13 @@
    if(field.value===next.dataset.value)return;
    const previousValue=field.value;
    field.value=next.dataset.value;
+   const trackId=wrap.closest('.multi-track')?.dataset.trackId;
    field.dispatchEvent(new CustomEvent('change',{bubbles:true,detail:{previousValue}}));
+   // Multipiste rebuilds its track on change; keep keyboard focus on the new sound control.
+   if(trackId&&!wrap.isConnected){
+    const card=[...document.querySelectorAll('#multiTracks .multi-track')].find(item=>item.dataset.trackId===trackId);
+    card?.querySelector('.multi-sound-bank .numbox-button')?.focus({preventScroll:true});
+   }
   };
   // Capture before the shared numbox keyboard handler, leaving its other menus intact.
   menu.addEventListener('keydown',handleArrow,true);

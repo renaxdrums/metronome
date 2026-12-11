@@ -109,9 +109,9 @@ html#renaxApp.renax-header-ready body > header :is(#headerTools .index2-header-b
     gap: 6px;
   }
   html#renaxApp.renax-header-ready body > header :is(#directAccountBtn, #index2SettingsBtn, #fullscreenBtn) {
-    width: 44px;
-    height: 44px;
-    min-height: 44px;
+    width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
   }
   html#renaxApp.renax-header-ready body > header #experienceToggle {
     height: 44px;
@@ -139,9 +139,9 @@ html#renaxApp.renax-header-ready body > header :is(#headerTools .index2-header-b
     padding-block: 0;
   }
   html#renaxApp.renax-header-ready body > header :is(#directAccountBtn, #index2SettingsBtn, #fullscreenBtn) {
-    width: 30px;
-    height: 26px;
-    min-height: 26px;
+    width: 30px !important;
+    height: 26px !important;
+    min-height: 26px !important;
   }
   html#renaxApp.renax-header-ready body > header .tool-nav-link {
     min-height: 26px;

@@ -188,7 +188,6 @@
 (()=>{
  'use strict';
  const KEY='renax.workspacePresets.v1',kinds=['metronome','polyrhythm','training','sequence'];
- const titles={metronome:'Métronome',polyrhythm:'Polyrythmie',training:'Entraînement',sequence:'Séquenceur'};
  const deepCopy=value=>JSON.parse(JSON.stringify(value));
  const empty=()=>({version:1,libraries:Object.fromEntries(kinds.map(kind=>[kind,[]])),selected:{}});
  let database=empty(),lastRaw=null,blocked=false,notice='',pendingDelete=null;

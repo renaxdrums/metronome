@@ -14,11 +14,11 @@ const {start,openControls}=require('./audio-harness.cjs');
    const bank=document.getElementById('soundBank');
    window.soundArrowChanges=[];
    window.soundArrowPreviews=[];
-   bank.addEventListener('change',()=>soundArrowChanges.push(bank.value));
+   bank.addEventListener('change',()=>window.soundArrowChanges.push(bank.value));
    for(const [id,item] of Object.entries(SOUND_BANKS)){
     if(item.isVoice||typeof item.play!=='function')continue;
     const play=item.play;
-    item.play=function(...args){soundArrowPreviews.push(id);return play.apply(this,args);};
+    item.play=function(...args){window.soundArrowPreviews.push(id);return play.apply(this,args);};
    }
    return {value:bank.value,sounds:[...bank.options].filter(o=>!o.hidden&&o.value!=='addLocalSamples').map(o=>o.value)};
   });
@@ -35,7 +35,7 @@ const {start,openControls}=require('./audio-harness.cjs');
   await page.keyboard.press('ArrowUp');
   assert.equal(await page.locator('#soundBank').inputValue(),next);
   assert.equal(await page.evaluate(()=>currentBank),next);
-  assert.equal(await page.evaluate(()=>soundArrowChanges.length),3,'Each arrow changes sound without Enter');
+  assert.equal(await page.evaluate(()=>window.soundArrowChanges.length),3,'Each arrow changes sound without Enter');
   assert.equal(await button.getAttribute('aria-expanded'),'true','Arrows keep bank open');
   await page.keyboard.press('Alt+ArrowDown');
   assert.equal(await page.evaluate(()=>currentBank),next,'Alt+Arrow must only reorder, never switch bank');

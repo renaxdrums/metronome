@@ -33,7 +33,7 @@ const { start, save, showMeasures } = require('./audio-harness.cjs');
         const expectedPressed=String(mode==='loop');
         if(await loop.getAttribute('aria-pressed')!==expectedPressed)await loop.click();
         assert.equal(await loop.getAttribute('aria-pressed'),expectedPressed,'Single loop icon toggles the requested mode');
-        const actual = await page.evaluate(({mode,preview,counts,expected}) => {
+        const actual = await page.evaluate(({preview,counts,expected}) => {
           const previous = { audioCtx, playClick, scheduleVisualUpdate, timeout:window.setTimeout,
             measures, metronomeMeasures, appMode, currentBank, isPlaying, playbackStarting,
             loopedMeasure, playingMeasureIndex, currentStepInMeasure, nextNoteTime,

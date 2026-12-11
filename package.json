@@ -25,7 +25,7 @@
     "check:styles": "node tools/check-style-budget.cjs"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.0",
+    "@axe-core/playwright": "4.14.1",
     "@firebase/rules-unit-testing": "5.0.2",
     "@huggingface/transformers": "4.3.2",
     "esbuild": "0.28.2",

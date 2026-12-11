@@ -51,9 +51,9 @@
   const step=makeRow('Écart','trainStep',4,1,997);const stepUnit=document.createElement('span');stepUnit.className='unit';stepUnit.textContent='BPM';step.wrapper.append(stepUnit);
   const interval=makeRow('Toutes les','trainInterval',4,1,3600);const unit=document.createElement('select');unit.id='trainIntervalUnit';unit.setAttribute('aria-label','Unité de durée du palier');unit.innerHTML='<option value="measures">mesures</option><option value="seconds">secondes</option><option value="minutes">minutes</option>';interval.wrapper.append(unit);
   const countInRow=document.createElement('div');countInRow.className='training-count-in-row';
-  const countInButton=document.createElement('button');countInButton.type='button';countInButton.id='trainingCountIn';countInButton.setAttribute('aria-pressed','false');countInButton.setAttribute('aria-label','Activer le décompte de quatre temps');countInButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span>Décompte</span>';
-  countInButton.addEventListener('click',()=>{if(training.engaged)return;const enabled=countInButton.getAttribute('aria-pressed')!=='true';countInButton.setAttribute('aria-pressed',String(enabled));countInButton.setAttribute('aria-label',(enabled?'Désactiver':'Activer')+' le décompte de quatre temps');});
-  countInRow.append(countInButton);fields.append(countInRow);
+  const countInButton=document.createElement('button');countInButton.type='button';countInButton.id='trainingCountIn';countInButton.setAttribute('aria-pressed','false');countInButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span>Décompte</span>';
+  countInButton.addEventListener('click',()=>{if(training.engaged)return;const enabled=countInButton.getAttribute('aria-pressed')!=='true';countInButton.setAttribute('aria-pressed',String(enabled));});
+  countInRow.append(countInButton);
   // The mobile keyboard Done action confirms editing without starting playback.
   for(const input of fields.querySelectorAll('input[type="number"]')){
     input.enterKeyHint='done';
@@ -64,7 +64,7 @@
       input.blur();
     });
   }
-  const curveRow=document.createElement('div');curveRow.className='training-curve-row';const curveLabel=document.createElement('span');curveLabel.textContent='Courbe';const curves=document.createElement('div');curves.className='training-curve-options';curves.setAttribute('role','group');curves.setAttribute('aria-label','Courbe du tempo');curveRow.append(curveLabel,curves);fields.append(curveRow);
+  const curveRow=document.createElement('div');curveRow.className='training-curve-row';const curveLabel=document.createElement('span');curveLabel.textContent='Courbe';const curves=document.createElement('div');curves.className='training-curve-options';curves.setAttribute('role','group');curves.setAttribute('aria-label','Courbe du tempo');curveRow.append(curveLabel,curves);fields.append(curveRow,countInRow);
   const curveStyle=document.createElement('style');curveStyle.textContent=`
     .training-section .training-curve-options{position:relative;display:block;width:100%;flex:1;min-width:0}
     .training-curve-select{position:relative;width:100%}

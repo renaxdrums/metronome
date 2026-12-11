@@ -8,14 +8,14 @@ html#renaxApp.renax-header-ready body > header {
   column-gap: clamp(10px, 1.8vw, 26px);
   min-width: 0;
 }
-html#renaxApp.renax-header-ready body > header .header-center { display: none !important; }
+html#renaxApp.renax-header-ready body > header .header-center { display: none; }
 html#renaxApp.renax-header-ready body > header .header-left {
   min-width: 0;
   grid-column: 1;
   grid-row: 1;
 }
 html#renaxApp.renax-header-ready body > header .index2-header-actions {
-  display: contents !important;
+  display: contents;
 }
 html#renaxApp.renax-header-ready body > header #experienceSwitch {
   grid-column: 2;
@@ -109,9 +109,9 @@ html#renaxApp.renax-header-ready body > header :is(#headerTools .index2-header-b
     gap: 6px;
   }
   html#renaxApp.renax-header-ready body > header :is(#directAccountBtn, #index2SettingsBtn, #fullscreenBtn) {
-    width: 44px !important;
-    height: 44px !important;
-    min-height: 44px !important;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
   }
   html#renaxApp.renax-header-ready body > header #experienceToggle {
     height: 44px;
@@ -139,9 +139,9 @@ html#renaxApp.renax-header-ready body > header :is(#headerTools .index2-header-b
     padding-block: 2px 5px;
   }
   html#renaxApp.renax-header-ready body > header :is(#directAccountBtn, #index2SettingsBtn, #fullscreenBtn) {
-    width: 34px !important;
-    height: 34px !important;
-    min-height: 34px !important;
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
   }
   html#renaxApp.renax-header-ready body > header .tool-nav-link {
     min-height: 34px;

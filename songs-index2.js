@@ -445,7 +445,7 @@
   for(const section of sections){
     const endpoints=[section.measure.tempo];
     if(section.tempoRamp?.enabled)endpoints.push(section.tempoRamp.endTempo);
-    for(const bpm of endpoints){min=Math.max(min,2-bpm);max=Math.min(max,299-bpm);}
+    for(const bpm of endpoints){min=Math.max(min,2-bpm);max=Math.min(max,999-bpm);}
   }
   return Math.max(min,Math.min(max,requested));
 }

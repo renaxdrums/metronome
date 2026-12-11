@@ -77,7 +77,12 @@
     let optionSignature = null;
     function rebuild() {
       const signature = JSON.stringify(
-        [...select.options].map((option) => [option.value, option.textContent, option.disabled, option.hidden]),
+        [...select.options].map((option) => [
+          option.value,
+          option.textContent,
+          option.disabled,
+          option.hidden,
+        ]),
       );
       if (signature === optionSignature) {
         sync();

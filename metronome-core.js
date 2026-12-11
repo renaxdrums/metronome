@@ -537,7 +537,9 @@
       if (training.engaged) {
         const elapsed = trainingElapsedMs();
         const remaining = Math.max(0, training.duration - elapsed);
-        text = training.run?.mode === 'steps'
+        text = training.run?.countIn && training.active && audioCtx && audioCtx.currentTime < training.audioStartTime
+          ? String(Math.min(4,Math.max(1,Math.ceil((training.audioStartTime-audioCtx.currentTime)*training.startBpm/60))))
+          : training.run?.mode === 'steps'
           ? formatTime(Math.floor(elapsed / 1000))
           : formatTime(Math.ceil(remaining / 1000));
         trainTimerEl.classList.add('active', 'training');

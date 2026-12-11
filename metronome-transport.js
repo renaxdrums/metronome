@@ -825,6 +825,11 @@
             window.RENAX_SEQUENCE_TRANSPORT?.sync();
             const voiceLead=appMode==='metronome'&&(SOUND_BANKS[currentBank]?.isVoice||window.RENAX_AMORCE?.active)?Math.max(VOICE_MAX_ATTACK_SECONDS,window.RENAX_AMORCE?.maxAttackSeconds||0):0;
             nextNoteTime=audioCtx.currentTime+.05+voiceLead;
+            if(training.active&&training.run?.countIn){
+              const beatSeconds=60/training.startBpm;
+              for(let beat=0;beat<4;beat++)playCountIn(nextNoteTime+beat*beatSeconds,beat===0);
+              nextNoteTime+=4*beatSeconds;
+            }
             if(training.active)training.audioStartTime=nextNoteTime;
             window.RENAX_AMORCE?.begin(audioCtx,nextNoteTime);
             playhead.startTime=performance.now();schedulerSafely();renderSequencerList();

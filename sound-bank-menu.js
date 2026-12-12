@@ -60,7 +60,10 @@
     // The numbox trigger is added by a MutationObserver after the track rerender.
     queueMicrotask(()=>{
      const current=[...document.querySelectorAll('#multiTracks .multi-track')].find(item=>item.dataset.trackId===trackId);
-     current?.querySelector('.multi-bank-row .numbox-button')?.focus({preventScroll:true});
+     const control=current?.querySelector('.multi-bank-row .numbox-button');
+     if(!control)return;
+     control.click();
+     current.querySelector('.multi-bank-row .numbox-option.active')?.focus({preventScroll:true});
     });
    }
   };

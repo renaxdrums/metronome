@@ -77,7 +77,12 @@
     let optionSignature = null;
     function rebuild() {
       const signature = JSON.stringify(
-        [...select.options].map((option) => [option.value, option.textContent, option.disabled]),
+        [...select.options].map((option) => [
+          option.value,
+          option.textContent,
+          option.disabled,
+          option.hidden,
+        ]),
       );
       if (signature === optionSignature) {
         sync();
@@ -91,6 +96,7 @@
         : null;
       const fragment = document.createDocumentFragment();
       for (const option of select.options) {
+        if (option.hidden) continue;
         const item = document.createElement('button');
         item.type = 'button';
         item.className = 'numbox-option';
@@ -151,22 +157,35 @@
       event.preventDefault();
       event.stopPropagation();
       // A click also invokes the existing floating-menu placement listener.
-      if (!wrap.classList.contains('open')) trigger.click();
+      const wasOpen = wrap.classList.contains('open');
+      if (!wasOpen) trigger.click();
       const options = items();
-      const current = options.find((item) => item.dataset.value === select.value);
-      (event.key === 'Home'
-        ? options[0]
-        : event.key === 'End'
-          ? options.at(-1)
-          : current || options[0]
-      )?.focus();
+      if (!options.length) return;
+      const index = options.findIndex((item) => item.dataset.value === select.value);
+      const selectedIndex = index < 0 ? 0 : index;
+      const target =
+        event.key === 'Home'
+          ? options[0]
+          : event.key === 'End'
+            ? options.at(-1)
+            : wasOpen && event.key === 'ArrowDown'
+              ? options[(selectedIndex + 1) % options.length]
+              : wasOpen && event.key === 'ArrowUp'
+                ? options[(selectedIndex - 1 + options.length) % options.length]
+                : options[selectedIndex];
+      target?.focus();
+      target?.scrollIntoView({ block: 'nearest' });
     });
     let search = '';
     /** @type {number | undefined} */ let searchTimer;
     menu.addEventListener('keydown', (event) => {
       event.stopPropagation();
-      const options = items(),
-        index = options.indexOf(/** @type {HTMLButtonElement} */ (document.activeElement));
+      // The bank-card Alt+Arrow handler already used this key to reorder the card.
+      // Do not move focus a second time after that handler rebuilt the list.
+      if (event.defaultPrevented) return;
+      const options = items();
+      if (!options.length) return;
+      const index = options.indexOf(/** @type {HTMLButtonElement} */ (document.activeElement));
       if (event.key === 'Tab') {
         close(wrap);
         return;

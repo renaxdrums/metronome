@@ -46,7 +46,7 @@
     waveCanvas=document.createElement('canvas');waveCanvas.className='kern-intro-wave';sceneCanvas=document.createElement('canvas');sceneCanvas.className='kern-intro-scene';
     presentation.append(waveCanvas,sceneCanvas);overlay.append(presentation);context=sceneCanvas.getContext('2d');if(!context){finish();return;}
     try{waves=new renderer.RenaxWaves(waveCanvas);}catch{waveCanvas.hidden=true;}
-    scene=renderer.state();timeline=renderer.timeline(g,scene,0);timeline.eventCallback('onUpdate',paint);timeline.eventCallback('onComplete',finish);resize();
+    scene=renderer.state();timeline=renderer.timeline(g,scene,0);timeline.timeScale(renderer.DURATION/7);timeline.eventCallback('onUpdate',paint);timeline.eventCallback('onComplete',finish);resize();
     // Let initial canvas upload and layout finish before starting the motion clock.
     await new Promise(resolve=>{
       if('requestIdleCallback' in window)requestIdleCallback(resolve,{timeout:500});

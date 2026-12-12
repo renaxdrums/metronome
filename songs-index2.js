@@ -483,9 +483,12 @@
   function activateGroupReference(){
     const s=editableGroupTrack(),reference=groupSections(s)[0];
     if(!reference)return;
-    setSectionOpen(reference.id);
-    if(loaded?.preview)loadSong();
-    selectOpenBlock();
+    // Selecting blocks must never expand an accordion. It only chooses the
+    // reference measure shown in the metronome, preserving all collapsed cards.
+    if(!loaded||loaded.song.id!==s.id||loaded.preview)loadSong();
+    const index=s.sections.indexOf(reference);
+    activeMeasureIndex=countInBars(s)+s.sections.slice(0,index).reduce((n,section)=>n+section.count,0);
+    renderActiveMeasure();
   }
   function selectGroup(s,ids,anchor,activate=true){
     groupSong=s;groupAnchor=anchor;groupIds=new Set(ids);
@@ -640,8 +643,9 @@
     if(key==='escape'&&groupIds.size){
       if(songPane.querySelector('.song-more-menu:not([hidden]),.song-curve-select[open],.numbox-button[aria-expanded=true]'))return;
       clearGroupSelection();
-    }else if((event.ctrlKey||event.metaKey)&&!event.altKey&&key==='a'&&groupSong===s&&groupAnchor){
-      selectGroup(s,s.sections.map(section=>section.id),groupAnchor);
+    }else if((event.ctrlKey||event.metaKey)&&!event.altKey&&key==='a'&&songPane.contains(document.activeElement)){
+      // Ctrl+A selects every section even when no previous group was selected.
+      selectGroup(s,s.sections.map(section=>section.id),groupSong===s&&groupAnchor?groupAnchor:s.sections[0]?.id);
     }else if((event.ctrlKey||event.metaKey)&&!event.shiftKey&&!event.altKey&&key==='z'){
       finishGroupFader();window.RENAX_EDIT_HISTORY?.undoTrackTempo();
     }else return;

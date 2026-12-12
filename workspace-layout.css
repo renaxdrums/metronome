@@ -226,3 +226,14 @@ body .silent-section[hidden]{display:none}
   html#renaxApp body[data-workspace=tracks] #workspaceMobileViews button{min-height:26px}
   html#renaxApp body[data-workspace=tracks] footer{min-height:48px;margin-top:2px;padding-top:2px}
 }
+
+/* Séquenceur : unique bouton loop dans l'en-tête. */
+#sequencePane>.panel-title{display:flex;align-items:center;gap:8px}
+#sequencePlaybackMode{display:grid;place-items:center;margin-left:auto;flex:0 0 auto;width:36px;height:36px;box-sizing:border-box;padding:8px;background:transparent;border:1px solid var(--border);border-radius:7px;color:var(--text-muted);cursor:pointer;touch-action:manipulation;transition:background .15s,border-color .15s,color .15s}
+body:not([data-workspace="sequence"]) #sequencePlaybackMode{display:none!important}
+#sequencePlaybackMode svg{display:block;width:18px;height:18px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#sequencePlaybackMode[aria-pressed="true"]{background:color-mix(in srgb,var(--orange) 12%,var(--panel));border-color:var(--orange);color:var(--orange)}
+#sequencePlaybackMode:hover:not(:disabled){border-color:var(--orange);color:var(--orange)}
+#sequencePlaybackMode:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+#sequencePlaybackMode:disabled{cursor:default;opacity:.65}
+@media(max-width:1100px){#sequencePlaybackMode{width:44px;height:44px}}

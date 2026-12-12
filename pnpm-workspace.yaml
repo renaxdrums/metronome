@@ -8,3 +8,11 @@ overrides:
   'tar@>=7.0.0 <8.0.2': 8.0.2
   'ws@>=8.0.0 <8.23.0': 8.23.0
   'websocket-driver@<0.8.3': 0.8.3
+
+# Explicit, version-scoped dependency build decisions for Vercel.
+allowBuilds:
+  '@firebase/util@1.15.1': false
+  'esbuild@0.28.2': true
+  'onnxruntime-node@1.30.0': false
+  'protobufjs@7.6.6': false
+  're2@1.27.0': false

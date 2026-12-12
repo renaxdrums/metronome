@@ -28,7 +28,7 @@ const {start}=require('./audio-harness.cjs');
    const frozen=await p.evaluate(()=>audioCtx.currentTime-training.audioStartTime);
    assert(Math.abs(frozen-before)<.05,JSON.stringify({before,frozen}));
    await p.evaluate(()=>audioCtx.resume());
-   await p.waitForTimeout(300);
+   await p.waitForFunction(frozen=>audioCtx.currentTime-training.audioStartTime-frozen>.2,frozen,{timeout:5000});
    const resumed=await p.evaluate(()=>audioCtx.currentTime-training.audioStartTime);
    assert(resumed-frozen>.2,JSON.stringify({frozen,resumed}));
    await p.locator('#trainBtn').click();

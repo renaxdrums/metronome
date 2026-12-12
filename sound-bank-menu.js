@@ -40,21 +40,35 @@
    const options=[...menu.querySelectorAll('.numbox-option:not(:disabled)')]
      .filter(item=>item.dataset.value!=='addLocalSamples');
    if(!options.length)return;
-   const focusedIndex=options.indexOf(focused);
+   // The native selection is authoritative: popover autofocus and rebuilt cards
+   // may temporarily focus a different option without changing the selected sound.
    const selectedIndex=options.findIndex(item=>item.dataset.value===field.value);
-   const index=focusedIndex>=0?focusedIndex:selectedIndex;
+   const index=selectedIndex<0?(event.key==='ArrowDown'?-1:0):selectedIndex;
    const next=options[(index+(event.key==='ArrowDown'?1:-1)+options.length)%options.length];
    event.preventDefault();
    // This bank owns its arrow selection: don't let the generic numbox only move focus.
    event.stopImmediatePropagation();
    if(!wrap.classList.contains('open'))trigger.click();
-   next.focus({preventScroll:true});
-   next.scrollIntoView({block:'nearest'});
-   if(field.value===next.dataset.value)return;
+   // Open the top-layer popover before focusing a card; its observer normally
+   // runs in a later microtask and may otherwise override the keyboard focus.
+   function focusSelected(currentWrap){
+    if(!currentWrap.isConnected||!currentWrap.classList.contains('open'))return;
+    const currentMenu=currentWrap.querySelector('.numbox-menu');
+    const currentField=currentWrap.querySelector('select.numbox-native');
+    if(!currentMenu||!currentField)return;
+    if(typeof currentMenu.showPopover==='function'&&!currentMenu.matches(':popover-open')){
+     currentMenu.setAttribute('popover','manual');currentMenu.showPopover();
+    }
+    const card=[...currentMenu.querySelectorAll('.numbox-option:not(:disabled)')].find(item=>item.dataset.value===currentField.value);
+    card?.focus({preventScroll:true});card?.scrollIntoView({block:'nearest'});
+   }
+   const nextValue=next.dataset.value;
+   if(field.value===nextValue){focusSelected(wrap);return;}
    const previousValue=field.value;
-   field.value=next.dataset.value;
+   field.value=nextValue;
    const trackId=wrap.closest('.multi-track')?.dataset.trackId;
    field.dispatchEvent(new CustomEvent('change',{bubbles:true,detail:{previousValue}}));
+   if(wrap.isConnected)focusSelected(wrap);
    // Multipiste rebuilds its track on change; keep keyboard focus on the new sound control.
    if(trackId&&!wrap.isConnected){
     // The numbox trigger is added by a MutationObserver after the track rerender.
@@ -63,7 +77,8 @@
      const control=current?.querySelector('.multi-bank-row .numbox-button');
      if(!control)return;
      control.click();
-     current.querySelector('.multi-bank-row .numbox-option.active')?.focus({preventScroll:true});
+     const currentWrap=control.closest('.numbox-custom');
+     if(currentWrap)focusSelected(currentWrap);
     });
    }
   };

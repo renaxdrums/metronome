@@ -589,7 +589,12 @@ async function baselineRoute(page, url, ref = baseline) {
                   });
                 });
               }
-              if (!i && !referenceAgainstItself && !referenceAgainstNew && module === 'Séquenceur') {
+              if (
+                !i &&
+                !referenceAgainstItself &&
+                !referenceAgainstNew &&
+                module === 'Séquenceur'
+              ) {
                 await require('./sequence-phase-reference.cjs')(p);
                 // New approved control only: compare its precise geometry and
                 // styling while keeping strict reference checks for all other UI.

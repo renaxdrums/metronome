@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "ccc089016d269aa8",
+  "revision": "90df7e333249d4f6",
   "resources": [
     {
       "path": "accessibility.css",
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "cb1f1ae82cee690417be1b5bba283bc78b4d2c2fe21d77204734b5b31cbcf28f",
+      "sha256": "5b9e39be081e86cfbe4771488488e2deca4c22025c29cc5a3f7e646121aa2f6b",
       "text": true
     },
     {
@@ -539,7 +539,7 @@
     },
     {
       "path": "sound-bank-menu.js",
-      "sha256": "75af1610082696a449b0d39691bf1a326f02933bee696fd902e9a8aaa01eeacd",
+      "sha256": "70102a3d50f7f9a8f460456ff72a2d389100cdb11349f94c2bddb0a1dbc25070",
       "text": true
     },
     {

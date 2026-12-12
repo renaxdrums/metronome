@@ -57,8 +57,11 @@
    field.dispatchEvent(new CustomEvent('change',{bubbles:true,detail:{previousValue}}));
    // Multipiste rebuilds its track on change; keep keyboard focus on the new sound control.
    if(trackId&&!wrap.isConnected){
-    const card=[...document.querySelectorAll('#multiTracks .multi-track')].find(item=>item.dataset.trackId===trackId);
-    card?.querySelector('.multi-bank-row .numbox-button')?.focus({preventScroll:true});
+    // The numbox trigger is added by a MutationObserver after the track rerender.
+    queueMicrotask(()=>{
+     const current=[...document.querySelectorAll('#multiTracks .multi-track')].find(item=>item.dataset.trackId===trackId);
+     current?.querySelector('.multi-bank-row .numbox-button')?.focus({preventScroll:true});
+    });
    }
   };
   // Capture before the shared numbox keyboard handler, leaving its other menus intact.

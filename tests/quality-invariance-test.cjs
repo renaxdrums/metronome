@@ -8,7 +8,8 @@ const baseline = process.env.INVARIANCE_REF || '396287e3a921891b27e608f2e5f36309
   root = path.resolve(__dirname, '..'),
   cache = new Map();
 const referenceAgainstItself = process.env.INVARIANCE_SELF === '1';
-// Compare redesigned screens against a fixed release candidate while retaining historical PCM checks.
+// Compare redesigned screens against a fixed release candidate.
+// Keep the historical PCM checks independent of the visual reference.
 const visualBaseline = 'ca764500637fa21f37af0523c00bd6a4785753fe';
 const referenceAgainstNew = visualBaseline !== baseline;
 // Detaching Audio Lab must not alter the legacy particle overlay CSS.
@@ -200,7 +201,19 @@ async function baselineRoute(page, url, ref = baseline) {
     let body = cache.get(cacheKey);
     if (!body) return route.fulfill({ status: 404, body: 'Not found' });
     if (ref === visualBaseline) {
-      const contentType = /\.html$/.test(file) ? 'text/html' : /\.(js|mjs)$/.test(file) ? 'text/javascript' : /\.css$/.test(file) ? 'text/css' : /\.json$/.test(file) ? 'application/json' : /\.wav$/.test(file) ? 'audio/wav' : /\.svg$/.test(file) ? 'image/svg+xml' : 'application/octet-stream';
+      const contentType = /\.html$/.test(file)
+        ? 'text/html'
+        : /\.(js|mjs)$/.test(file)
+          ? 'text/javascript'
+          : /\.css$/.test(file)
+            ? 'text/css'
+            : /\.json$/.test(file)
+              ? 'application/json'
+              : /\.wav$/.test(file)
+                ? 'audio/wav'
+                : /\.svg$/.test(file)
+                  ? 'image/svg+xml'
+                  : 'application/octet-stream';
       return route.fulfill({ body, contentType });
     }
     if (['avant-garde-theme.css', 'renax-pulse-ivory.css', 'backup-index2.css'].includes(file)) {
@@ -532,7 +545,8 @@ async function baselineRoute(page, url, ref = baseline) {
                 await require('./workspace-controls-reference.cjs')(p, module);
               if (
                 !i &&
-                !referenceAgainstItself && !referenceAgainstNew &&
+                !referenceAgainstItself &&
+                !referenceAgainstNew &&
                 module === 'Séquenceur' &&
                 (await p.locator('#measureList .measure-repeat-row').count()) === 0
               ) {

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "a4de32e264ee413a",
+  "revision": "ccc089016d269aa8",
   "resources": [
     {
       "path": "accessibility.css",
@@ -139,7 +139,7 @@
     },
     {
       "path": "cloud-backup.js",
-      "sha256": "a25f65695fcf1cb29f949fe4d45a0594931784b84bb869a2f946081b5dbfc5c8",
+      "sha256": "36ef77f330738925c79251f1044a839d9abea0ee58d261d9c092355ce2c8257a",
       "text": true
     },
     {
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "add02dbc26f8deb8b1644f202b803f5f78ada2a5b02adf307867ca59518e9109",
+      "sha256": "cb1f1ae82cee690417be1b5bba283bc78b4d2c2fe21d77204734b5b31cbcf28f",
       "text": true
     },
     {
@@ -539,7 +539,7 @@
     },
     {
       "path": "sound-bank-menu.js",
-      "sha256": "1282c2a71e2ac107683614ca293054ec2d97ec98fbd01323b42414310488816e",
+      "sha256": "75af1610082696a449b0d39691bf1a326f02933bee696fd902e9a8aaa01eeacd",
       "text": true
     },
     {

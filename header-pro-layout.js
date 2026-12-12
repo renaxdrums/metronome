@@ -1,4 +1,4 @@
-/* RENAX Zone Proto - header composition only.
+/* RENAX Zone Proto — header composition only.
    Existing controls and event listeners are moved, never cloned. */
 (() => {
   'use strict';
@@ -19,7 +19,7 @@
   account.id = 'headerAccountActions';
   account.className = 'renax-header-account';
   account.setAttribute('role', 'group');
-  account.setAttribute('aria-label', 'Compte et param�tres');
+  account.setAttribute('aria-label', 'Compte et paramètres');
 
   tools.append(primary, account);
   actions.append(tools);

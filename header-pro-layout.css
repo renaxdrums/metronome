@@ -1,4 +1,4 @@
-/* RENAX Zone Proto - responsive header hierarchy.
+/* RENAX Zone Proto — responsive header hierarchy.
    Desktop: brand / mode / utilities. Small portrait: two intentional rows.
    All themes retain their validated colors and their existing interactions. */
 html#renaxApp.renax-header-ready body > header {

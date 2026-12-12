@@ -124,6 +124,16 @@
  .stage{padding:5px}.audio{padding:4px 8px;gap:4px}.playback .play{height:36px;min-height:36px}
 }
 @media(prefers-reduced-motion:reduce){.layout,.settings-content,.settings-chevron{transition:none!important}}
+
+/* Mobile : accordeur à droite du logo, au-dessus des commandes générales. */
+@media(max-width:850px){
+ header{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto}
+ header .brand{grid-column:1;grid-row:1}
+ .utilities{display:contents}
+ .utilities .header-tool{grid-column:2;grid-row:1;justify-self:end;padding-left:0;border-left:0}
+ .utilities .header-mode{grid-column:1;grid-row:2;justify-self:start}
+ .utilities .header-general{grid-column:2;grid-row:2;justify-self:end;padding-left:0;border-left:0}
+}
 </style></head><body><header><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 772 958" role="img" aria-labelledby="title desc">
  <title id="title">Renax Drums</title>
  <desc id="desc">Renard géométrique orange et deux baguettes droites croisées, à olives allongées. Fond transparent.</desc>

@@ -102,6 +102,14 @@ async function checkSoundMenuForeground(h,proof,errors) {
      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
      console.log('SOUND_MENU scenario',JSON.stringify({viewport,theme,workspace}));
      const trigger=page.locator('.sound-bank-cards .numbox-button');
+     // V6 moves the same bank outside main-grid on portrait phones. Check
+     // the real host, preserving the old auto-z-index invariant elsewhere.
+     const legacyHost=page.locator('.main-grid>.panel:has(.sound-bank-cards)');
+     const movedToFooter=await trigger.evaluate(e=>!!e.closest('footer .v6-audio'));
+     const host=movedToFooter?page.locator('footer:has(.sound-bank-cards)'):legacyHost;
+     assert.equal(await host.count(),1,'Sound bank has exactly one layout host');
+     const initialZ=await host.evaluate(panel=>getComputedStyle(panel).zIndex);
+     if(!movedToFooter)assert.equal(initialZ,'auto');
      await trigger.click();
      await page.waitForFunction(()=>document.querySelector('.sound-bank-cards.open .numbox-menu')?.style.top);
      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
@@ -128,7 +136,7 @@ async function checkSoundMenuForeground(h,proof,errors) {
      await last.click();
      assert.equal(await page.locator('#soundBank').inputValue(),value);
      assert.equal(await trigger.getAttribute('aria-expanded'),'false');
-     assert.equal(await page.locator('.main-grid>.panel:has(.sound-bank-cards)').evaluate(panel=>getComputedStyle(panel).zIndex),'auto');
+     assert.equal(await host.evaluate(panel=>getComputedStyle(panel).zIndex),initialZ,'Closing the menu restores its host stacking order');
      await trigger.click();
      const [picker]=await Promise.all([
       page.waitForEvent('filechooser'),
@@ -298,6 +306,10 @@ async function checkMetricMenuForeground(h,proof,errors) {
  const before=await h.browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
  await before.addInitScript(()=>{HTMLElement.prototype.showPopover=undefined;});
  try {
+  // The negative control must reproduce the old signature location as well as
+  // the old opening code. The V6 controls are deliberately in a different panel.
+  const legacyLayout=require('node:child_process').execFileSync('git',['show','16cd1e8edba66046c8859f6c1e2b1dfb281a8d20:workspace-layout.js'],{encoding:'utf8'});
+  await before.route('**/workspace-layout.js*',route=>route.fulfill({contentType:'text/javascript',body:legacyLayout}));
   for(const file of ['compact-controls.js','entry-opaque-navigation26.css']){
    const body=require('node:child_process').execFileSync('git',['show',baseline+':'+file],{encoding:'utf8'});
    await before.route('**/'+file+'*',route=>route.fulfill({contentType:file.endsWith('.css')?'text/css':'text/javascript',body}));
@@ -332,6 +344,19 @@ async function checkMetricMenuForeground(h,proof,errors) {
      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
      for(const id of ['activeNumerator','activeDenominator']){
       const select=page.locator('#'+id),trigger=select.locator('..').locator('.numbox-button');
+      const v6=await page.locator('body').evaluate(body=>body.classList.contains('v6-layout'));
+      if(v6&&!settingsOpen){
+       // Folded V6 hides signature widgets by design; check that fact, then
+       // exercise their real reopening path before the same menu assertions.
+       const settings=page.locator('#workspaceControls');
+       if(await settings.evaluate(e=>e.open))await settings.locator('summary').first().click();
+       assert.equal(await settings.evaluate(e=>e.open),false);
+       assert.equal(await trigger.isVisible(),false);
+       await settings.locator('summary').first().click();
+       await page.waitForFunction(()=>document.getElementById('workspaceControls').open);
+       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      }
+      assert(await trigger.isVisible(),'Signature control is reachable');
       const early=await metricOpeningProbe(page,id),context=JSON.stringify({viewport,theme,settingsOpen,id});
       assert.equal(early.position,'fixed','Metric placement precedes the first paint: '+context);
       if(viewport.width<=1100)assert(early.menu.bottom<=early.anchor.top+1,'Metric opens upward immediately: '+JSON.stringify({context,early}));

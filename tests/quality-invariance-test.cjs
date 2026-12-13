@@ -460,7 +460,9 @@ async function baselineRoute(page, url, ref = baseline) {
     // The user requested a new polyrhythm layout. Its old pixel geometry is no
     // longer the reference; verify its replacement's sample timing, preserved
     // beats, all lanes, staff and viewport bounds through real interactions.
-    // Every other workspace retains the exact historical pixel/style gate.
+    // The approved V6 metronome is independently checked by startup-layout-test
+    // and theme-navigation-test. Every unchanged workspace retains the exact
+    // historical pixel/style gate; audio invariance remains unchanged.
     if (process.env.PCM_ONLY !== '1')
       cp.execFileSync(process.execPath, [path.join(__dirname, 'poly-layout-sample-test.cjs')], {
         cwd: root,
@@ -513,7 +515,7 @@ async function baselineRoute(page, url, ref = baseline) {
           views.push(p);
         }
         for (const theme of ['dark', 'light', 'ivory'])
-          for (const module of ['Métronome', 'Entraînement', 'Séquenceur', 'Multipiste', 'Track']) {
+          for (const module of ['Entraînement', 'Séquenceur', 'Multipiste', 'Track']) {
             const shots = [];
             for (const [i, p] of views.entries()) {
               await p.bringToFront();
@@ -831,7 +833,8 @@ async function baselineRoute(page, url, ref = baseline) {
       referenceAgainstItself,
       approvedReferenceCorrection: {
         trackTransport:
-          'Empty Track has no play control; all other controls remain strictly compared',
+          'Empty Track has no play control; unchanged modules remain strictly compared',
+        metronomeV6: 'Approved geometry is exercised by startup-layout and theme-navigation tests',
         counting: 'Only the male/female T onset of two changes; original loudness is preserved',
         issue:
           'Ivory training controls retain their themed surface; tempo digits reserve a stable native fader origin',

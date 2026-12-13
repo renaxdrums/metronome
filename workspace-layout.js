@@ -113,9 +113,9 @@
  signatureGroup.addEventListener('change',syncV6Summary);
  new MutationObserver(syncV6Summary).observe(document.getElementById('activeMeasureLabel'),{subtree:true,childList:true,characterData:true});
 
- const controlOpenByWorkspace=new Map();let shownWorkspace=null,wasDesktop=desktop.matches;
- function rememberControls(){if(shownWorkspace!==null&&(!desktop.matches||shownWorkspace==='metronome'&&experience==='pro'))controlOpenByWorkspace.set(shownWorkspace,controls.open);}
- function restoreControls(workspace){shownWorkspace=workspace;controls.open=workspace==='metronome'&&experience==='pro'&&!shortLandscape.matches?(controlOpenByWorkspace.get(workspace)??true):desktop.matches||(controlOpenByWorkspace.get(workspace)??false);}
+ const controlOpenByWorkspace=new Map();let shownWorkspace=null,wasDesktop=desktop.matches,v6Open=true;
+ function rememberControls(){if(shownWorkspace===null)return;if(controls.classList.contains('v6-music'))v6Open=controls.open;else if(!desktop.matches)controlOpenByWorkspace.set(shownWorkspace,controls.open);}
+ function restoreControls(workspace){shownWorkspace=workspace;controls.open=workspace==='metronome'&&experience==='pro'&&!shortLandscape.matches?v6Open:desktop.matches||(controlOpenByWorkspace.get(workspace)??false);}
  for(const id of items){const b=nav.querySelector('[data-workspace="'+id+'"]');b.onclick=()=>go(id);buttons.set(id,b);}
  // One-action Essential / Pro switch: compact in the existing header.
  const experienceSwitch=document.createElement('div');experienceSwitch.id='experienceSwitch';
@@ -150,6 +150,7 @@
   if(!['essential','pro'].includes(next))return;
   // Switching does not stop or restart metronome playback.
   if(next==='essential'&&page!=='metronome')go('metronome',true);
+  if(next!==experience)rememberControls();
   experience=next;document.body.dataset.experience=experience;
   experienceSwitch.dataset.experience=experience;
   experienceToggle.setAttribute('aria-checked',String(experience==='pro'));
@@ -226,9 +227,9 @@
   if(!desktop.matches)switchTab(next==='training'?'training':['sequence','multi','tracks'].includes(next)?'seq':'visu');
  }finally{changing=false;sync();requestAnimationFrame(()=>{resizeCanvas();updateRingRadius();});}}
  const observer=new MutationObserver(sync);observer.observe(songTabs,{subtree:true,attributes:true,attributeFilter:['aria-selected']});observer.observe(multiTabs,{subtree:true,attributes:true,attributeFilter:['aria-selected']});observer.observe(nativeMode,{subtree:true,attributes:true,attributeFilter:['class']});
- new MutationObserver(place).observe(visu,{childList:true});window.addEventListener('resize',place);desktop.addEventListener('change',()=>{const settingsPanel=document.getElementById('index2SettingsPanel'),settingsBackdrop=document.getElementById('index2SettingsBackdrop');const settingsOpen=settingsPanel.classList.contains('open')||settingsPanel.classList.contains('mobile-active');if(!wasDesktop&&shownWorkspace!==null)controlOpenByWorkspace.set(shownWorkspace,controls.open);wasDesktop=desktop.matches;restoreControls(page);place();if(!desktop.matches)switchTab(settingsOpen?'settings':page==='training'?'training':['sequence','multi','tracks'].includes(page)?'seq':'visu');if(settingsOpen){settingsPanel.classList.toggle('open',desktop.matches);settingsBackdrop.classList.toggle('open',desktop.matches);if(desktop.matches)settingsPanel.classList.remove('mobile-active');}requestAnimationFrame(()=>{resizeCanvas();updateRingRadius();});});
+ new MutationObserver(place).observe(visu,{childList:true});window.addEventListener('resize',place);desktop.addEventListener('change',()=>{const settingsPanel=document.getElementById('index2SettingsPanel'),settingsBackdrop=document.getElementById('index2SettingsBackdrop');const settingsOpen=settingsPanel.classList.contains('open')||settingsPanel.classList.contains('mobile-active');if(!wasDesktop&&shownWorkspace!==null)rememberControls();wasDesktop=desktop.matches;restoreControls(page);place();if(!desktop.matches)switchTab(settingsOpen?'settings':page==='training'?'training':['sequence','multi','tracks'].includes(page)?'seq':'visu');if(settingsOpen){settingsPanel.classList.toggle('open',desktop.matches);settingsBackdrop.classList.toggle('open',desktop.matches);if(desktop.matches)settingsPanel.classList.remove('mobile-active');}requestAnimationFrame(()=>{resizeCanvas();updateRingRadius();});});
  controls.addEventListener('toggle',()=>{rememberControls();if(controls.classList.contains('v6-music')&&!controls.open){const preset=controls.querySelector('#workspacePresetBar');if(preset)preset.open=false;}syncTempoShortcut();requestAnimationFrame(()=>{resizeCanvas();updateRingRadius();});});
- shortLandscape.addEventListener('change',()=>{restoreControls(page);place();requestAnimationFrame(()=>{resizeCanvas();updateRingRadius();});});
+ shortLandscape.addEventListener('change',()=>{rememberControls();restoreControls(page);place();requestAnimationFrame(()=>{resizeCanvas();updateRingRadius();});});
  window.RENAX_WORKSPACE={go,get current(){return page;}};
  const restored=history.state?.renaxNavigation?.screen;
  const initial=restored?.workspace||(restored?.songs?.pane==='songs'?'tracks':'metronome');

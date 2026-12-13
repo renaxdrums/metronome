@@ -245,6 +245,7 @@ html#renaxApp body.v6-layout .v6-stage{display:flex;flex-direction:column;positi
 html#renaxApp body.v6-layout .v6-stage-head{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:2;pointer-events:none;color:var(--text-muted);font-size:11px;white-space:nowrap}
 html#renaxApp body.v6-layout .v6-stage-head .visu-measure-info{display:flex;align-items:center;justify-content:center;min-width:0}
 html#renaxApp body.v6-layout .v6-stage .sequencer-wrapper{flex:1 1 0;min-height:0;min-width:0;width:100%;height:auto;overflow:hidden}
+html#renaxApp body.v6-layout .panel-visu.score-view .v6-stage .sequencer-wrapper{overflow:auto}
 html#renaxApp body.v6-layout .v6-stage .score-view-switch{flex-direction:row}
 html#renaxApp body.v6-layout .v6-stage .score-tools-panel,html#renaxApp body.v6-layout .v6-stage .reset-undo-tools{margin:8px}
 html#renaxApp body.v6-layout .v6-stage:has(.rhythm-editor:not([hidden])) .v6-stage-head{visibility:hidden}
@@ -302,13 +303,14 @@ html#renaxApp body.v6-layout .v6-transport #trainTimer{font-size:26px;font-weigh
  html#renaxApp body.v6-layout .v6-music-grid #tapBtn{min-height:34px;padding:4px}
  html#renaxApp body.v6-layout .v6-music-grid #tempoRangeExtend{min-height:27px;padding:3px}
  html#renaxApp body.v6-layout .v6-signature{grid-column:2;grid-row:1;gap:4px}
- html#renaxApp body.v6-layout #workspacePresetBar{grid-column:2;grid-row:2;align-self:end}
+ html#renaxApp body.v6-layout #workspacePresetBar{grid-column:2;grid-row:2;align-self:end;position:static}
  html#renaxApp body.v6-layout #workspacePresetBar .workspace-preset-content{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:10px;box-shadow:0 8px 24px #0005;max-height:min(45dvh,310px);overflow:auto}
  html#renaxApp body.v6-layout #workspacePresetBar .workspace-preset-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
  html#renaxApp body.v6-layout footer{height:auto;min-height:0;margin-top:6px;padding:0}
  html#renaxApp body.v6-layout .v6-audio{grid-template-columns:minmax(0,1fr);gap:6px;padding:7px 9px}
  html#renaxApp body.v6-layout .v6-transport{border-top:1px solid var(--border);padding-top:6px;grid-template-columns:minmax(0,1fr) minmax(132px,1.4fr) minmax(0,1fr);gap:6px}
  html#renaxApp body.v6-layout .v6-transport #trainTimer{font-size:23px}
+ html#renaxApp body.v6-layout .v6-transport .workspace-timer-label svg{width:12px;height:12px;flex:0 0 12px}
  html#renaxApp body.v6-layout .v6-transport .workspace-timer-label{font-size:9px}
 }
 @media(max-width:850px) and (orientation:portrait){

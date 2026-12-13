@@ -59,7 +59,8 @@ const { start, save } = require('./audio-harness.cjs');
 
         // V6: verify actual control placement, disclosure and transport visibility.
         const v6 = await p.evaluate(() => {
-          const box = (selector) => document.querySelector(selector).getBoundingClientRect().toJSON();
+          const box = (selector) =>
+            document.querySelector(selector).getBoundingClientRect().toJSON();
           const settings = document.getElementById('workspaceControls');
           return {
             active: document.body.classList.contains('v6-layout'),
@@ -101,7 +102,13 @@ const { start, save } = require('./audio-harness.cjs');
         await summary.click();
         await p.waitForFunction(() => document.getElementById('workspaceControls').open);
         await p.screenshot({
-          path: (process.env.TEST_OUTPUT_DIR || 'tests/results') + '/v6-' + width + '-' + theme + '.png',
+          path:
+            (process.env.TEST_OUTPUT_DIR || 'tests/results') +
+            '/v6-' +
+            width +
+            '-' +
+            theme +
+            '.png',
           animations: 'disabled',
         });
         for (const name of [

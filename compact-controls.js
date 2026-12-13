@@ -20,7 +20,10 @@
         wrap.style.setProperty('--training-native-width',rect.width?rect.width+'px':'100%');
         button.style.setProperty('--training-native-height',Math.max(30,rect.height||32)+'px');
       }else{
-        wrap.style.width=rect.width?rect.width+'px':'100%';
+        // The V6 sidebar must not change the preset selector's intrinsic width
+        // when the same control returns to a legacy desktop workspace.
+        const v6Preset=select.closest('#workspacePresetBar')&&select.closest('.v6-music')&&innerWidth>1100;
+        wrap.style.width=v6Preset?'240px':rect.width?rect.width+'px':'100%';
         button.style.height=Math.max(30,rect.height||32)+'px';
       }
       wrap.style.flex='1 1 auto';

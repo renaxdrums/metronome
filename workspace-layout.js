@@ -82,7 +82,7 @@
  v6Body.append(v6Stage);v6Stage.append(v6StageHead,v6Parking);v6Audio.append(v6Sound,v6Transport);
  const appendOnce=(parent,node)=>{if(node&&node.parentNode!==parent)parent.append(node);};
  const restoreNode=(marker,node)=>{if(node.previousSibling!==marker)marker.after(node);};
- function isV6(){return page==='metronome'&&experience==='pro'&&!shortLandscape.matches;}
+ function isV6(){return page==='metronome'&&experience==='pro'&&items.length===6&&!shortLandscape.matches;}
  function syncV6Summary(){
   const value=(bpmDisplay.textContent.match(/\d+/)?.[0]||String(bpmSlider.value))+' BPM · '+document.getElementById('activeNumerator').value+'/'+document.getElementById('activeDenominator').value;
   if(v6Summary.textContent!==value)v6Summary.textContent=value;
@@ -110,12 +110,17 @@
   legacyToolbar.after(controls);
   v6Music.remove();v6Body.remove();v6Audio.remove();
  }
+ new MutationObserver(()=>{
+  if(beatEditor.hidden||!isV6()||!desktop.matches)return;
+  const stage=v6Stage.getBoundingClientRect(),editor=beatEditor.getBoundingClientRect();
+  positionBeatEditor(Math.max(8,stage.left-editor.width-10),Math.max(stage.top,8));
+ }).observe(beatEditor,{attributes:true,attributeFilter:['hidden']});
  signatureGroup.addEventListener('change',syncV6Summary);
  new MutationObserver(syncV6Summary).observe(document.getElementById('activeMeasureLabel'),{subtree:true,childList:true,characterData:true});
 
  const controlOpenByWorkspace=new Map();let shownWorkspace=null,wasDesktop=desktop.matches,v6Open=true;
  function rememberControls(){if(shownWorkspace===null)return;if(controls.classList.contains('v6-music'))v6Open=controls.open;else if(!desktop.matches)controlOpenByWorkspace.set(shownWorkspace,controls.open);}
- function restoreControls(workspace){shownWorkspace=workspace;controls.open=workspace==='metronome'&&experience==='pro'&&!shortLandscape.matches?v6Open:desktop.matches||(controlOpenByWorkspace.get(workspace)??false);}
+ function restoreControls(workspace){shownWorkspace=workspace;controls.open=workspace==='metronome'&&experience==='pro'&&items.length===6&&!shortLandscape.matches?v6Open:desktop.matches||(controlOpenByWorkspace.get(workspace)??false);}
  for(const id of items){const b=nav.querySelector('[data-workspace="'+id+'"]');b.onclick=()=>go(id);buttons.set(id,b);}
  // One-action Essential / Pro switch: compact in the existing header.
  const experienceSwitch=document.createElement('div');experienceSwitch.id='experienceSwitch';

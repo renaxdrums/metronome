@@ -324,3 +324,18 @@ html#renaxApp body.v6-layout .v6-transport #trainTimer{font-size:26px;font-weigh
  html#renaxApp body.v6-layout .v6-audio{padding-block:5px;gap:4px}
 }
 @media(prefers-reduced-motion:reduce){html#renaxApp body.v6-layout .panel-visu>.v6-body{transition:none}}
+
+/* V6 accessibility and compact geometry; no changes to legacy workspaces. */
+html#renaxApp body.v6-layout .v6-signature .numbox-button{font-size:11px;min-height:36px}
+html#renaxApp body.v6-layout .v6-transport #trainTimer{color:var(--text);opacity:1}
+html#renaxApp[data-theme=dark] body.v6-layout .v6-transport #trainTimer{color:var(--cyan)}
+html#renaxApp body.v6-layout .v6-settings-summary{color:var(--text)}
+html#renaxApp body.v6-layout .v6-signature-label,html#renaxApp body.v6-layout .v6-music-grid label,html#renaxApp body.v6-layout .v6-audio label,html#renaxApp body.v6-layout .v6-transport .workspace-timer-label{color:var(--text)}
+html#renaxApp body.v6-layout #workspacePresetBar button[data-preset-action=create],html#renaxApp body.v6-layout #workspacePresetBar button[data-preset-action=load]{color:var(--text)}
+html#renaxApp body.v6-layout #workspacePresetBar .workspace-preset-actions button{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+html#renaxApp body.v6-layout #workspacePresetBar .workspace-preset-content>.numbox-custom{min-width:100%;max-width:100%}
+@media(max-width:1100px){
+ html#renaxApp body.v6-layout #workspacePresetBar[open]{grid-column:1/-1;grid-row:3;position:relative}
+ html#renaxApp body.v6-layout #workspacePresetBar[open] .workspace-preset-content{position:absolute;inset:auto 0 auto 0;top:100%;width:100%;box-sizing:border-box;min-width:0}
+ html#renaxApp body.v6-layout #workspacePresetBar[open] .workspace-preset-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

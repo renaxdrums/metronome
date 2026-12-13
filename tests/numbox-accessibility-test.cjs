@@ -69,6 +69,11 @@ async function checkSoundMenuForeground(h,proof,errors) {
  await before.addInitScript(()=>{HTMLElement.prototype.showPopover=undefined;});
  try {
   await before.route('**/entry-opaque-navigation26.css*',route=>route.fulfill({contentType:'text/css',body:beforeCSS}));
+  // Reproduce the historical menu topology as well as the historical CSS.
+  // V6 deliberately moves the sound bank to the bottom, so the former
+  // navigation-overlap bug is no longer reproduced by a CSS-only rollback.
+  const legacyLayout=require('node:child_process').execFileSync('git',['show','16cd1e8edba66046c8859f6c1e2b1dfb281a8d20:workspace-layout.js'],{encoding:'utf8'});
+  await before.route('**/workspace-layout.js*',route=>route.fulfill({contentType:'text/javascript',body:legacyLayout}));
   await before.goto(h.url);
   await before.waitForFunction(()=>document.documentElement.dataset.workspaceReady&&document.querySelector('.sound-bank-cards'));
   await openControls(before);

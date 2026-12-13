@@ -16,7 +16,7 @@
 /* Apply before first paint. A system light preference never overrides the default. */
 (()=>{let theme='dark';try{const saved=localStorage.getItem('renax-appearance');if(['dark','light','ivory','avant'].includes(saved))theme=saved;}catch{}const root=document.documentElement;root.dataset.selectedTheme=theme;root.dataset.theme=theme;})();
 </script>
-  <link rel="stylesheet" href="entry-01.css?v=210963e43dd8">
+  <link rel="stylesheet" href="entry-01.css?v=82c3bd6f5665">
   <script>
   (()=>{const root=document.documentElement;root.dataset.workspaceLoading='';window.performance?.mark?.('renax-workspace-loading');let released=false;
     const release=reason=>{if(released)return;released=true;clearTimeout(timer);window.performance?.mark?.('renax-workspace-visible');root.dataset.workspaceReady=reason;delete root.dataset.workspaceLoading;document.querySelector('.main-grid')?.removeAttribute('aria-busy');};
@@ -72,7 +72,7 @@
 <link rel="stylesheet" href="entry-09.css?v=a66a57940143"><link id="circular-view-legend" rel="stylesheet" href="entry-circular-view-legend.css?v=b7784e722d76"><link rel="stylesheet" href="entry-11.css?v=a9bea4c245c7">
 <link rel="stylesheet" href="entry-12.css?v=5956b2c2f6c4">
 <link rel="stylesheet" href="multi-metronome.css?v=6bf342538e67">
-  <link rel="stylesheet" href="workspace-layout.css?v=72bfe5cfbdf9">
+  <link rel="stylesheet" href="workspace-layout.css?v=32b9ec169f97">
 <link rel="stylesheet" href="pro-interface.css?v=58585adca440">
 <link rel="stylesheet" href="console-theme.css?v=b51cf95e263b">
 <link rel="stylesheet" href="entry-13.css?v=20b69b1b6a58"><link id="appearance-theme" rel="stylesheet" href="appearance-theme.css?v=b519ea612c4b">
@@ -91,7 +91,7 @@
 <link rel="stylesheet" href="tuner-interface.css?v=6d818b206138">
 <link rel="stylesheet" href="poly-layout.css?v=4b53ae5e2629">
 <link rel="stylesheet" href="tuner-fit.css?v=595254bcedb6">
-<link rel="stylesheet" href="header-pro-layout.css?v=078f2560d387">
+<link rel="stylesheet" href="header-pro-layout.css?v=1bcb06e7bcb2">
 </head>
 <body>
 <div id="renaxArrival" aria-hidden="true" data-no-translate>
@@ -550,7 +550,7 @@
   <script src="settings-accessibility.js?v=85f5e2af8fb1"></script>
 <script src="training-modes.js?v=b3c6764d961f"></script>
   <script src="training-numbox.js?v=5464fb23be6c"></script>
-  <script src="compact-controls.js?v=e50748361cb6"></script>
+  <script src="compact-controls.js?v=7546f0285644"></script>
   <script src="navigation-history.js?v=157c31114aa0"></script>
   <script src="rhythm-score.js?v=e3f571b1fa5a"></script>
   <script src="edit-history.js?v=68b0e9c797a6"></script>
@@ -614,8 +614,8 @@ new MutationObserver(sync).observe(bpmDisplay,{childList:true});new MutationObse
 <script src="interface-locales.js?v=afc452e856ed"></script>
 <link rel="stylesheet" href="interface-language.css?v=3995c298df9e">
 <script src="interface-language.js?v=291439ae445e"></script>
-<script src="workspace-layout.js?v=0320ab9ae519"></script>
-<script src="header-pro-layout.js?v=95dc8d463bc4"></script>
+<script src="workspace-layout.js?v=0abcf2ac57b6"></script>
+<script src="header-pro-layout.js?v=1f77cfcf81e8"></script>
 <script type="module" src="musician-tools.mjs?v=c16764a7017b"></script>
 <script src="avant-garde-motion.js?v=502d1d826916"></script>
 <!-- Wave visuelle pendant la lecture désactivée à la demande ; intro conservée. -->

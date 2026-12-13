@@ -237,3 +237,106 @@ body:not([data-workspace="sequence"]) #sequencePlaybackMode{display:none!importa
 #sequencePlaybackMode:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 #sequencePlaybackMode:disabled{cursor:default;opacity:.65}
 @media(max-width:1100px){#sequencePlaybackMode{width:44px;height:44px}}
+
+/* Validated V6 — Pro metronome only. Keep native controls and all theme tokens. */
+html#renaxApp body.v6-layout .panel-visu>.v6-body{display:grid;grid-template-columns:clamp(240px,25vw,340px) minmax(0,1fr);flex:1 1 0;min-height:0;min-width:0;gap:12px;transition:grid-template-columns 220ms ease}
+html#renaxApp body.v6-layout .v6-body:has(>#workspaceControls:not([open])){grid-template-columns:52px minmax(0,1fr)}
+html#renaxApp body.v6-layout .v6-stage{display:flex;flex-direction:column;position:relative;min-width:0;min-height:0;border:1px solid var(--border);border-radius:8px;background:var(--panel);overflow:hidden}
+html#renaxApp body.v6-layout .v6-stage-head{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:2;pointer-events:none;color:var(--text-muted);font-size:11px;white-space:nowrap}
+html#renaxApp body.v6-layout .v6-stage-head .visu-measure-info{display:flex;align-items:center;justify-content:center;min-width:0}
+html#renaxApp body.v6-layout .v6-stage .sequencer-wrapper{flex:1 1 0;min-height:0;min-width:0;width:100%;height:auto;overflow:hidden}
+html#renaxApp body.v6-layout .panel-visu.score-view .v6-stage .sequencer-wrapper{overflow:auto}
+html#renaxApp body.v6-layout .v6-stage .score-view-switch{flex-direction:row}
+html#renaxApp body.v6-layout .v6-stage .score-tools-panel,html#renaxApp body.v6-layout .v6-stage .reset-undo-tools{margin:8px}
+html#renaxApp body.v6-layout .v6-stage:has(.rhythm-editor:not([hidden])) .v6-stage-head{visibility:hidden}
+html#renaxApp body.v6-layout #workspaceControls.v6-music{display:block;position:relative;min-width:0;min-height:0;overflow:auto;align-self:stretch;border:1px solid var(--border);border-radius:8px;background:var(--panel);margin:0;padding:12px;box-shadow:none}
+html#renaxApp body.v6-layout #workspaceControls.v6-music>.workspace-controls-grid{display:none}
+html#renaxApp body.v6-layout #workspaceControls.v6-music>summary{display:flex;align-items:center;min-height:34px;padding:8px 10px;gap:8px;font-size:13px;font-weight:650;line-height:1.2;color:var(--text)}
+html#renaxApp body.v6-layout #workspaceControls.v6-music>summary::before{color:var(--orange)}
+html#renaxApp body.v6-layout .v6-settings-summary{display:none;margin-left:auto;color:var(--text-muted);font-size:10px;font-weight:500;white-space:nowrap}
+html#renaxApp body.v6-layout #workspaceControls:not([open]) .v6-settings-label{writing-mode:vertical-rl;transform:none;white-space:nowrap}
+html#renaxApp body.v6-layout #workspaceControls:not([open])>summary{flex-direction:column;height:auto;padding:8px 0;min-height:160px;gap:12px}
+html#renaxApp body.v6-layout .v6-music-grid{display:flex;flex-direction:column;gap:14px;min-width:0;padding:12px 8px 4px;border-top:1px solid var(--border)}
+html#renaxApp body.v6-layout .v6-music-grid .workspace-tempo-group{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:0;padding:0;min-width:0}
+html#renaxApp body.v6-layout .v6-music-grid label,html#renaxApp body.v6-layout .v6-signature-label,html#renaxApp body.v6-layout .v6-audio label{color:var(--text-muted);font-size:11px;line-height:1.3}
+html#renaxApp body.v6-layout .v6-music-grid #bpmDisplay{font-size:clamp(32px,3vw,48px);line-height:1.15;text-align:left;white-space:nowrap}
+html#renaxApp body.v6-layout .v6-music-grid #bpmDisplay span{font-size:12px}
+html#renaxApp[data-theme=light] body.v6-layout .v6-music-grid #bpmDisplay>span{color:var(--text-muted)}
+html#renaxApp body.v6-layout .v6-music-grid .tempo-slider-row{display:flex;min-width:0;width:100%;margin:0;gap:4px}
+html#renaxApp body.v6-layout .v6-music-grid #tempoFader{flex:1;min-width:0;width:100%}
+html#renaxApp body.v6-layout .v6-music-grid #tapBtn{position:static;order:4;align-self:stretch;width:100%;min-width:0;min-height:38px;margin:0;padding:7px 8px;font-size:11px;justify-content:center}
+html#renaxApp body.v6-layout .v6-music-grid #tapBtn .key-hint{display:none}
+html#renaxApp body.v6-layout .v6-music-grid #tempoRangeExtend{position:static;order:5;align-self:stretch;text-align:center;min-height:28px}
+html#renaxApp body.v6-layout .v6-signature{display:flex;flex-direction:column;gap:6px;min-width:0}
+html#renaxApp body.v6-layout .v6-signature #metroSigGroup{width:100%;align-items:center;gap:6px}
+html#renaxApp body.v6-layout .v6-signature :is(.numbox-custom,.numbox-button){width:100%;min-width:0;max-width:100%}
+html#renaxApp body.v6-layout .v6-signature .numbox-custom{flex:1}
+html#renaxApp body.v6-layout #workspacePresetBar{margin:0;min-width:0;border:0;border-top:1px solid var(--border);border-radius:0;background:transparent;box-shadow:none}
+html#renaxApp body.v6-layout #workspacePresetBar>summary{font-size:13px;gap:8px;padding:8px 0}
+html#renaxApp body.v6-layout #workspacePresetBar .workspace-preset-content{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:8px 0}
+html#renaxApp body.v6-layout #workspacePresetBar :is(select,input){width:100%;max-width:none;min-width:0}
+html#renaxApp body.v6-layout #workspacePresetBar .workspace-preset-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+html#renaxApp body.v6-layout #workspacePresetBar button{min-width:0;padding:6px 3px}
+html#renaxApp body.v6-layout .v6-audio{display:grid;grid-template-columns:clamp(240px,25vw,340px) minmax(0,1fr);align-items:center;flex:0 0 auto;min-width:0;width:100%;gap:12px;border:1px solid var(--border);border-radius:8px;background:var(--panel);padding:10px 12px}
+html#renaxApp body.v6-layout .v6-audio-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;min-width:0;gap:10px}
+html#renaxApp body.v6-layout .v6-audio-controls .control-group{display:flex;flex-direction:column;gap:4px;margin:0;min-width:0}
+html#renaxApp body.v6-layout .v6-audio-controls :is(.numbox-custom,.numbox-button,select){min-width:0;width:100%;max-width:100%}
+html#renaxApp body.v6-layout .v6-audio-controls .volume-row{display:flex;align-items:center;min-width:0;gap:5px}
+html#renaxApp body.v6-layout .v6-audio-controls #volumeSlider{flex:1;min-width:0;width:100%}
+html#renaxApp body.v6-layout .v6-transport{display:grid;grid-template-columns:minmax(0,1fr) minmax(132px,160px) minmax(0,1fr);align-items:center;gap:10px;min-width:0}
+html#renaxApp body.v6-layout .v6-transport .visu-bottom{grid-column:2;display:flex;min-width:0;width:100%;padding:0;margin:0;gap:0;align-items:center;justify-content:center}
+html#renaxApp body.v6-layout .v6-transport .footer-center{display:flex;align-items:center;justify-content:center;position:static;transform:none;width:100%;min-width:0;margin:0}
+html#renaxApp body.v6-layout .v6-transport #playBtn{width:100%;min-height:44px}
+html#renaxApp body.v6-layout .v6-transport #workspaceTimer{grid-column:3;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-width:0}
+html#renaxApp body.v6-layout .v6-transport .workspace-timer-label{display:flex;color:var(--text-muted);align-items:center;gap:4px;font-size:10px;white-space:nowrap}
+html#renaxApp body.v6-layout .v6-transport #trainTimer{font-size:26px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--cyan)}
+@media(max-width:1100px){
+ html#renaxApp body.v6-layout .panel-visu>.v6-body{display:flex;flex-direction:column;gap:7px}
+ html#renaxApp body.v6-layout .v6-stage{flex:1 1 0;min-height:0}
+ html#renaxApp body.v6-layout .v6-stage-head{top:12px;font-size:10px}
+ html#renaxApp body.v6-layout #workspaceControls.v6-music{flex:0 0 auto;overflow:visible;padding:0;z-index:3}
+ html#renaxApp body.v6-layout #workspaceControls.v6-music>summary{flex-direction:row;height:auto;min-height:34px;padding:5px 9px;gap:6px}
+ html#renaxApp body.v6-layout #workspaceControls:not([open]) .v6-settings-label{writing-mode:horizontal-tb}
+ html#renaxApp body.v6-layout .v6-settings-summary{display:inline}
+ html#renaxApp body.v6-layout .v6-music-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:6px 10px;padding:5px 9px 7px;border-top:0}
+ html#renaxApp body.v6-layout .v6-music-grid .workspace-tempo-group{grid-column:1;grid-row:1/3;gap:5px}
+ html#renaxApp body.v6-layout .v6-music-grid #bpmDisplay{font-size:30px}
+ html#renaxApp body.v6-layout .v6-music-grid #tapBtn{min-height:34px;padding:4px}
+ html#renaxApp body.v6-layout .v6-music-grid #tempoRangeExtend{min-height:27px;padding:3px}
+ html#renaxApp body.v6-layout .v6-signature{grid-column:2;grid-row:1;gap:4px}
+ html#renaxApp body.v6-layout #workspacePresetBar{grid-column:2;grid-row:2;align-self:end;position:static}
+ html#renaxApp body.v6-layout #workspacePresetBar .workspace-preset-content{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:10px;box-shadow:0 8px 24px #0005;max-height:min(45dvh,310px);overflow:auto}
+ html#renaxApp body.v6-layout #workspacePresetBar .workspace-preset-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+ html#renaxApp body.v6-layout footer{height:auto;min-height:0;margin-top:6px;padding:0}
+ html#renaxApp body.v6-layout .v6-audio{grid-template-columns:minmax(0,1fr);gap:6px;padding:7px 9px}
+ html#renaxApp body.v6-layout .v6-transport{border-top:1px solid var(--border);padding-top:6px;grid-template-columns:minmax(0,1fr) minmax(132px,1.4fr) minmax(0,1fr);gap:6px}
+ html#renaxApp body.v6-layout .v6-transport #trainTimer{font-size:23px}
+ html#renaxApp body.v6-layout .v6-transport .workspace-timer-label svg{width:12px;height:12px;flex:0 0 12px}
+ html#renaxApp body.v6-layout .v6-transport .workspace-timer-label{font-size:9px}
+}
+@media(max-width:850px) and (orientation:portrait){
+ html#renaxApp body.v6-layout #workspaceNav{flex-wrap:wrap;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding-block:4px}
+ html#renaxApp body.v6-layout #workspaceNav button{flex:0 0 calc((100% - 10px)/3);min-width:0;max-width:100%;padding-inline:3px;white-space:nowrap;font-size:10px}
+ html#renaxApp body.v6-layout #workspaceNav svg{width:14px;flex-basis:14px}
+}
+@media(max-width:1100px) and (max-height:680px){
+ html#renaxApp body.v6-layout .v6-music-grid{gap:4px 8px;padding-block:3px}
+ html#renaxApp body.v6-layout .v6-music-grid #bpmDisplay{font-size:27px}
+ html#renaxApp body.v6-layout .v6-audio{padding-block:5px;gap:4px}
+}
+@media(prefers-reduced-motion:reduce){html#renaxApp body.v6-layout .panel-visu>.v6-body{transition:none}}
+
+/* V6 accessibility and compact geometry; no changes to legacy workspaces. */
+html#renaxApp body.v6-layout .v6-signature .numbox-button{font-size:11px;min-height:36px}
+html#renaxApp body.v6-layout .v6-transport #trainTimer{color:var(--text);opacity:1}
+html#renaxApp[data-theme=dark] body.v6-layout .v6-transport #trainTimer{color:var(--cyan)}
+html#renaxApp body.v6-layout .v6-settings-summary{color:var(--text)}
+html#renaxApp body.v6-layout .v6-signature-label,html#renaxApp body.v6-layout .v6-music-grid label,html#renaxApp body.v6-layout .v6-audio label,html#renaxApp body.v6-layout .v6-transport .workspace-timer-label{color:var(--text)}
+html#renaxApp body.v6-layout #workspacePresetBar button[data-preset-action=create],html#renaxApp body.v6-layout #workspacePresetBar button[data-preset-action=load]{color:var(--text)}
+html#renaxApp body.v6-layout #workspacePresetBar .workspace-preset-actions button{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+html#renaxApp body.v6-layout #workspacePresetBar .workspace-preset-content>.numbox-custom{min-width:100%;max-width:100%}
+@media(max-width:1100px){
+ html#renaxApp body.v6-layout #workspacePresetBar[open]{grid-column:1/-1;grid-row:3;position:relative}
+ html#renaxApp body.v6-layout #workspacePresetBar[open] .workspace-preset-content{position:absolute;inset:auto 0 auto 0;top:100%;width:100%;box-sizing:border-box;min-width:0}
+ html#renaxApp body.v6-layout #workspacePresetBar[open] .workspace-preset-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

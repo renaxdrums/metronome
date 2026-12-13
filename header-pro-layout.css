@@ -167,3 +167,9 @@ html#renaxApp.renax-header-ready body > header :is(#headerTools .index2-header-b
  html#renaxApp.renax-header-ready body.v6-layout > header .brand .brand-desktop{display:inline}
  html#renaxApp.renax-header-ready body.v6-layout > header .brand .brand-mobile{display:none}
 }
+
+/* Keep the validated two-row header, without extra vertical chrome on phones. */
+@media(max-width:700px) and (orientation:portrait){
+ html#renaxApp.renax-header-ready body.v6-layout > header{row-gap:2px;column-gap:6px;padding-block:0 4px;margin-bottom:0}
+ html#renaxApp.renax-header-ready body.v6-layout > header :is(#headerPrimaryActions,#headerAccountActions){gap:4px}
+}

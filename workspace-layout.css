@@ -340,3 +340,35 @@ html#renaxApp body.v6-layout #workspacePresetBar .workspace-preset-content>.numb
  html#renaxApp body.v6-layout #workspacePresetBar[open] .workspace-preset-content{position:absolute;inset:auto 0 auto 0;top:100%;width:100%;box-sizing:border-box;min-width:0}
  html#renaxApp body.v6-layout #workspacePresetBar[open] .workspace-preset-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Phone portrait: the rhythm display owns a minimum share of the viewport.
+   When the musical settings need more room, scroll the workspace, never
+   squeeze the dial or move the transport outside the screen. */
+@media(max-width:700px) and (orientation:portrait){
+ html#renaxApp body.v6-layout{--v6-stage-min:clamp(220px,36dvh,360px)}
+ html#renaxApp body.v6-layout #workspaceNav{gap:4px;padding-block:2px 4px;flex-shrink:0}
+ html#renaxApp body.v6-layout #workspaceNav button{flex-basis:calc((100% - 10px)/3);min-height:44px;padding-block:4px;gap:4px}
+ html#renaxApp body.v6-layout .main-grid{overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin}
+ html#renaxApp body.v6-layout .main-grid>.panel-visu{height:auto;min-height:100%;max-height:none;overflow:visible}
+ html#renaxApp body.v6-layout .panel-visu>.v6-body{flex:1 0 auto;gap:6px;min-height:0}
+ html#renaxApp body.v6-layout .v6-stage{flex:1 0 var(--v6-stage-min);min-height:var(--v6-stage-min)}
+ html#renaxApp body.v6-layout .v6-stage-head{position:static;transform:none;display:flex;align-items:center;justify-content:center;flex:0 0 24px;font-size:10px}
+ html#renaxApp body.v6-layout .v6-stage .sequencer-wrapper{min-height:0;flex:1 1 0}
+ html#renaxApp body.v6-layout #workspaceControls.v6-music>summary{min-height:44px;padding:4px 8px;font-size:12px;gap:5px}
+ html#renaxApp body.v6-layout .v6-music-grid{gap:4px 8px;padding:2px 8px 6px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+ html#renaxApp body.v6-layout .v6-music-grid .workspace-tempo-group{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px;align-items:center}
+ html#renaxApp body.v6-layout .v6-music-grid .workspace-tempo-group>:is(label,#bpmDisplay,.tempo-slider-row){grid-column:1/-1}
+ html#renaxApp body.v6-layout .v6-music-grid #bpmDisplay{font-size:clamp(26px,8vw,34px);line-height:1.05}
+ html#renaxApp body.v6-layout .v6-music-grid #tapBtn{grid-column:1;grid-row:4;width:100%;min-height:44px;font-size:9px;white-space:normal;line-height:1.15;padding:3px}
+ html#renaxApp body.v6-layout .v6-music-grid #tempoRangeExtend{grid-column:2;grid-row:4;width:100%;min-height:44px;font-size:9px;white-space:normal;line-height:1.15;padding:3px}
+ html#renaxApp body.v6-layout .v6-music-grid .tempo-step-button{flex:0 0 40px;width:40px;height:44px}
+ html#renaxApp body.v6-layout .v6-signature .numbox-button{min-height:44px}
+ html#renaxApp body.v6-layout #workspacePresetBar>summary{min-height:44px;display:flex;align-items:center;font-size:12px;padding:4px 0}
+ html#renaxApp body.v6-layout .v6-audio{padding:5px 8px;gap:4px}
+ html#renaxApp body.v6-layout .v6-audio-controls{gap:8px}
+ html#renaxApp body.v6-layout .v6-audio-controls .control-group{gap:2px}
+ html#renaxApp body.v6-layout .v6-transport{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);padding-top:4px;gap:8px}
+ html#renaxApp body.v6-layout .v6-transport .visu-bottom{grid-column:1}
+ html#renaxApp body.v6-layout .v6-transport #workspaceTimer{grid-column:2;align-items:center}
+ html#renaxApp body.v6-layout footer{margin-top:4px}
+}

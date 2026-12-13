@@ -157,6 +157,15 @@ const { start, save } = require('./audio-harness.cjs');
             main: box('.main-grid'),
             audio: box('.v6-audio'),
             play: box('#playBtn'),
+            transport: box('.v6-transport'),
+            timer: box('#workspaceTimer'),
+            timerLabel: box('.v6-transport .workspace-timer-label'),
+            timerValue: box('#trainTimer'),
+            bank: box('.v6-audio-controls .numbox-button'),
+            volume: box('.v6-audio-controls .volume-row'),
+            audioLabels: [
+              ...document.querySelectorAll('.v6-audio-controls .control-group > label'),
+            ].map((e) => e.getBoundingClientRect().toJSON()),
             overflow: document.documentElement.scrollWidth > innerWidth,
           };
         });
@@ -179,6 +188,16 @@ const { start, save } = require('./audio-harness.cjs');
         assert(g.circle.height >= 160 && g.circle.width >= 160, JSON.stringify(g));
         assert(g.measure.bottom <= g.circle.top + 1, JSON.stringify(g));
         assert(g.play.height >= 40 && g.play.bottom <= height + 1, JSON.stringify(g));
+        assert(Math.abs(g.play.left + g.play.width / 2 - width / 2) <= 1, JSON.stringify(g));
+        assert(g.timer.left >= g.play.right - 1, JSON.stringify(g));
+        assert(g.timerLabel.right <= g.audio.right + 1, JSON.stringify(g));
+        assert(g.timerValue.right <= g.audio.right + 1, JSON.stringify(g));
+        assert(g.timerValue.left >= g.play.right - 1, JSON.stringify(g));
+        assert(Math.abs(g.bank.width - g.volume.width) <= 1, JSON.stringify(g));
+        assert(Math.abs(g.bank.top - g.volume.top) <= 1, JSON.stringify(g));
+        assert.equal(g.audioLabels.length, 2);
+        assert(Math.abs(g.audioLabels[0].top - g.audioLabels[1].top) <= 1, JSON.stringify(g));
+        assert(g.audio.height <= 132, JSON.stringify(g));
         assert(g.audio.top >= g.main.bottom - 1, JSON.stringify(g));
         assert(
           g.circle.top >= g.main.top - 1 && g.circle.bottom <= g.main.bottom + 1,

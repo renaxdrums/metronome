@@ -56,6 +56,40 @@ const { start, save } = require('./audio-harness.cjs');
         assert.equal(result.busy, false);
         assert.equal(result.visible, 'visible');
         assert.equal(result.overflow, false);
+
+        // V6: verify actual control placement, disclosure and transport visibility.
+        const v6 = await p.evaluate(() => {
+          const box = (selector) => document.querySelector(selector).getBoundingClientRect().toJSON();
+          const settings = document.getElementById('workspaceControls');
+          return {
+            active: document.body.classList.contains('v6-layout'),
+            open: settings.open,
+            signature: settings.contains(document.getElementById('metroSigGroup')),
+            presets: settings.contains(document.getElementById('workspacePresetBar')),
+            audio: !!document.getElementById('soundBank').closest('.v6-audio'),
+            transport: !!document.getElementById('playBtn').closest('.v6-audio'),
+            timer: !!document.getElementById('trainTimer').closest('.v6-audio'),
+            settings: box('#workspaceControls'), stage: box('.v6-stage'), play: box('#playBtn'),
+            tabs: [...document.querySelectorAll('#workspaceNav button')].map(e=>e.getBoundingClientRect().toJSON()),
+            tuner: box('#toolSwitchLink'), icons: box('#headerAccountActions'),
+          };
+        });
+        assert(v6.active && v6.open && v6.signature && v6.presets && v6.audio && v6.transport && v6.timer);
+        assert(v6.play.bottom <= 901, 'Playback stays inside the viewport');
+        if (width === 390) {
+          assert(v6.tuner.bottom <= v6.icons.top + 1, 'Tuner above app icons on mobile');
+          assert(Math.abs(v6.tabs[0].top - v6.tabs[2].top) < 2 && v6.tabs[3].top > v6.tabs[0].top, 'Six tabs in two rows');
+          assert(v6.settings.bottom <= v6.stage.top + 1);
+        } else assert(v6.settings.right <= v6.stage.left + 1);
+        const summary = p.locator('#workspaceControls>summary');
+        await summary.click();
+        await p.waitForFunction(() => !document.getElementById('workspaceControls').open);
+        if (width === 1440) {
+          assert.equal(await p.locator('.v6-settings-label').evaluate(e=>getComputedStyle(e).writingMode), 'vertical-rl');
+          assert.equal(await p.locator('.v6-settings-label').evaluate(e=>getComputedStyle(e).transform), 'none');
+        }
+        await summary.click();
+        await p.waitForFunction(() => document.getElementById('workspaceControls').open);
         for (const name of [
           'Track',
           'Multipiste',

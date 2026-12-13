@@ -52,12 +52,12 @@
     const fullscreenButton = document.getElementById('fullscreenBtn');
     // The compact-controls fallback sets 32px inline; let the responsive header rules size it.
     for (const property of ['width', 'height', 'min-height']) fullscreenButton?.style.removeProperty(property);
-    sequence(account, [accountButton, fullscreenButton, settingsButton].filter(Boolean));
+    sequence(account, [fullscreenButton, settingsButton, accountButton].filter(Boolean));
     const experience = document.getElementById('experienceSwitch');
     if (compact.matches) {
-      // Visual reading order: account (row one), mode and tools (row two).
+      // Visual reading order: tuner (row one), mode and general tools (row two).
       // Matching DOM order keeps keyboard focus predictable.
-      if (experience) sequence(actions, [account, experience, primary, tools]);
+      if (experience) sequence(actions, [primary, experience, account, tools]);
     } else {
       sequence(tools, [primary, account]);
       if (experience) sequence(actions, [experience, tools]);

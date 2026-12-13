@@ -72,8 +72,8 @@ html#renaxApp.renax-header-ready body > header :is(#headerTools .index2-header-b
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      "brand account"
-      "mode primary";
+      "brand primary"
+      "mode account";
     column-gap: 10px;
     row-gap: 7px;
     height: auto;
@@ -156,4 +156,14 @@ html#renaxApp.renax-header-ready body > header :is(#headerTools .index2-header-b
   html#renaxApp.renax-header-ready body > header :is(.index2-header-btn, .tool-nav-link, #experienceToggle) {
     transition: none;
   }
+}
+
+/* V6 preserves the header identity; accordeur sits above the app icons on phones. */
+@media(min-width:1101px){
+ html#renaxApp.renax-header-ready body.v6-layout > header .header-center{display:block;grid-column:2;grid-row:1;position:static;transform:none;text-align:center}
+ html#renaxApp.renax-header-ready body.v6-layout > header .index2-header-actions{display:flex;grid-column:3;grid-row:1;justify-self:end;align-items:center;gap:10px}
+}
+@media(max-width:850px) and (orientation:portrait){
+ html#renaxApp.renax-header-ready body.v6-layout > header .brand .brand-desktop{display:inline}
+ html#renaxApp.renax-header-ready body.v6-layout > header .brand .brand-mobile{display:none}
 }

@@ -58,7 +58,7 @@ async function assertSettingsForeground(page,context){
      });
      if(width<=1100)assert.equal(layout.gap,'5px',theme+' mobile spacing');
      assert.equal(layout.overflow,false,theme+' '+workspace+' horizontal overflow');
-     assert.equal(layout.header.replace(/\s/g,'').toLowerCase(),width<=1100?'métronome':'renaxdrums');
+     assert.equal(layout.header.replace(/\s/g,'').toLowerCase(),width<=1100&&!(workspace==='metronome'&&width<=850&&height>=width)?'métronome':'renaxdrums');
      if(theme==='avant'&&width<=1100)assert.equal(layout.navBackground,'rgb(234, 233, 224)');
      if(theme==='avant')assert.equal(layout.waveOpacity,'0.85');
      results.push({width,height,theme,workspace,...layout});

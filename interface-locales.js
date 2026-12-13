@@ -498,7 +498,15 @@ Sample supplied by Renax|Muestra proporcionada por Renax|Sample von Renax bereit
 Acoustic sample · CC0 · {name}|Muestra acústica · CC0 · {name}|Akustisches Sample · CC0 · {name}|Campione acustico · CC0 · {name}
 Metronome sample · CC0 · {name}|Muestra de metrónomo · CC0 · {name}|Metronom-Sample · CC0 · {name}|Campione di metronomo · CC0 · {name}
 Note {n} · duration {d} unit(s)|Nota {n} · duración {d} unidades|Note {n} · Dauer {d} Einheiten|Nota {n} · durata {d} unità
-Rest {n} · duration {d} unit(s)|Silencio {n} · duración {d} unidades|Pause {n} · Dauer {d} Einheiten|Pausa {n} · durata {d} unità`;
+Rest {n} · duration {d} unit(s)|Silencio {n} · duración {d} unidades|Pause {n} · Dauer {d} Einheiten|Pausa {n} · durata {d} unità
+Presets|Preajustes|Presets|Preset
+Workspace presets|Preajustes del espacio|Presets des Bereichs|Preset dell’area
+New|Nuevo|Neu|Nuovo
+No preset|Ningún preajuste|Kein Preset|Nessun preset
+Choose a preset|Elegir un preajuste|Preset auswählen|Scegli un preset
+Load|Cargar|Laden|Carica
+Confirm|Confirmar|Bestätigen|Conferma
+Independent local library · save explicitly|Biblioteca local independiente · guardar de forma explícita|Unabhängige lokale Bibliothek · ausdrücklich speichern|Libreria locale indipendente · salvataggio esplicito`;
   const catalogs = { es: {}, de: {}, it: {} };
   for (const line of rows.split('\n')) {
     const [key, es, de, it] = line.split('|');

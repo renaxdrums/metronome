@@ -77,10 +77,39 @@
     // Strings allow arbitrarily large positive counts without numeric rounding.
     let sequenceRepeatIndex = 0n;
     let parallelBlock = null;
+    let sequenceEndTimer = null;
+    let sequencePlaybackEnding = false;
+    function sequenceOneShotActive() {
+      return appMode === 'metronome' && document.body.dataset.workspace === 'sequence' &&
+        !training.engaged && !window.RENAX_SONGS?.loaded &&
+        window.RENAX_SEQUENCE_TRANSPORT?.mode === 'once';
+    }
+    // The scheduler may be ahead of the audio clock. Stop at the actual bar boundary,
+    // never when the last beat merely enters the scheduling queue.
+    function scheduleSequenceStop() {
+      if (sequencePlaybackEnding) return true;
+      sequencePlaybackEnding = true;
+      const stopAt = nextNoteTime;
+      const generation = window.RENAX_PLAYBACK?.generation;
+      const finish = () => {
+        if (!isPlaying || generation !== window.RENAX_PLAYBACK?.generation) return;
+        const remaining = stopAt - audioCtx.currentTime;
+        if (remaining > .002) {
+          sequenceEndTimer = setTimeout(finish, Math.max(1, remaining * 1000));
+          return;
+        }
+        stopMetronome();
+      };
+      sequenceEndTimer = setTimeout(finish, Math.max(0, (stopAt - audioCtx.currentTime) * 1000));
+      // Late, phase-shifted clicks still need their usual scheduling pass.
+      if (pendingSequencePhaseEvents.length) timerID = setTimeout(schedulerSafely, lookahead);
+      return true;
+    }
     function advanceScheduledMeasure(skipRepeatCount = false) {
       const model = measures[playingMeasureIndex];
       currentStepInMeasure = 0;
-      if (appMode === 'metronome' && !loopedMeasure && !window.RENAX_SONGS?.loaded && !skipRepeatCount) {
+      const once = sequenceOneShotActive();
+      if (appMode === 'metronome' && (!loopedMeasure || once) && !window.RENAX_SONGS?.loaded && !skipRepeatCount) {
         const raw = model?.repeatCount;
         const repetitions = typeof raw === 'string' && /^[0-9]+$/.test(raw) && /[1-9]/.test(raw)
           ? BigInt(raw)
@@ -92,6 +121,10 @@
         }
       }
       sequenceRepeatIndex = 0n;
+      if (once && (loopedMeasure || playingMeasureIndex === measures.length - 1)) {
+        advanceSilentCycle();
+        return scheduleSequenceStop();
+      }
       playingMeasureIndex = loopedMeasure && measures.includes(loopedMeasure)
         ? measures.indexOf(loopedMeasure)
         : (playingMeasureIndex + 1) % measures.length;
@@ -110,7 +143,7 @@
           !Number.isSafeInteger(division) || division <= 0) {
         return { time:referenceTime, audible:true };
       }
-      if (!loopedMeasure) {
+      if (!loopedMeasure || sequenceOneShotActive()) {
         const raw = model?.repeatCount;
         const repetitions = typeof raw === 'string' && /^[0-9]+$/.test(raw) && /[1-9]/.test(raw)
           ? BigInt(raw) : Number.isSafeInteger(raw) && raw >= 1 ? BigInt(raw) : 1n;
@@ -143,6 +176,10 @@
       const voiceLead = SOUND_BANKS[currentBank]?.isVoice || window.RENAX_AMORCE?.active ? Math.max(VOICE_MAX_ATTACK_SECONDS,window.RENAX_AMORCE?.maxAttackSeconds || 0) : 0;
       const horizon = audioCtx.currentTime + scheduleAheadTime + voiceLead;
       flushSequencePhaseEvents(horizon);
+      if (sequencePlaybackEnding) {
+        if (pendingSequencePhaseEvents.length) timerID = setTimeout(schedulerSafely, lookahead);
+        return;
+      }
       while (nextNoteTime < horizon) {
         if (playingMeasureIndex >= measures.length) { playingMeasureIndex = 0; currentStepInMeasure = 0; sequenceRepeatIndex = 0n; }
         const mIdx = playingMeasureIndex;
@@ -154,7 +191,7 @@
           !training.engaged && !window.RENAX_SONGS?.loaded
           ? window.RENAX_SEQUENCE_PARALLEL.config(model) : null;
         if (parallel && (!parallelBlock || parallelBlock.model !== model)) {
-          const repeats = loopedMeasure ? 1n : window.RENAX_SEQUENCE_PARALLEL.repetitions(model);
+          const repeats = loopedMeasure && !sequenceOneShotActive() ? 1n : window.RENAX_SEQUENCE_PARALLEL.repetitions(model);
           const seconds = m.numerator * getStepDurationMs(getEffectiveTempo(m), m.denominator, 1) / 1000;
           parallelBlock = { model, endTime: nextNoteTime + seconds * Number(repeats) };
         } else if (!parallel) parallelBlock = null;
@@ -385,7 +422,7 @@
     soundBankSel.addEventListener('change',()=>queueMicrotask(syncPolySoundLabel));
     function polyBankForVoice(m,vi){
       const voice=m.polyVoices[vi];
-      if(voice?.bank&&SOUND_BANKS[voice.bank])return voice.bank;
+      if(voice?.bank&&SOUND_BANKS[voice.bank]&&!SOUND_BANKS[voice.bank].isVoice)return voice.bank;
       if(m.polyVoices.length<4)return currentBank;
       // Four clearly distinct recorded accent timbres when the general bank is used.
       return [currentBank,...['clic','cloche','claves','clic808','beep'].filter(key=>key!==currentBank)][vi]||'clic';
@@ -426,8 +463,8 @@
       const soundLabel=document.createElement('label');soundLabel.textContent='Son de la voie';
       const sound=document.createElement('select');sound.setAttribute('aria-label','Son de la voie '+(voiceIndex+1));
       const general=document.createElement('option');general.value='';general.textContent='Banque générale';sound.append(general);
-      for(const option of soundBankSel.options){if(!SOUND_BANKS[option.value])continue;const copy=document.createElement('option');copy.value=option.value;copy.textContent=option.textContent;sound.append(copy);}
-      sound.value=voice.bank||'';
+      for(const option of soundBankSel.options){if(!SOUND_BANKS[option.value]||SOUND_BANKS[option.value].isVoice)continue;const copy=document.createElement('option');copy.value=option.value;copy.textContent=option.textContent;sound.append(copy);}
+      sound.value=voice.bank&&!SOUND_BANKS[voice.bank]?.isVoice?voice.bank:'';
       sound.onchange=()=>{
         voice.bank=sound.value||null;
         syncPolySoundLabel();
@@ -663,11 +700,25 @@
       clearTimeout(timerID);schedulerSafely();
     },true);
 
+    let bankBeforePoly=null,polyGeneralBank=null;
     function setAppMode(mode) {
       if(mode!== 'metronome' && mode!=='polyrhythm') return;
       if(isPlaying) stopMetronome();
       if(appMode==='metronome') metronomeMeasures=measures; else polyrhythmMeasures=measures;
+      if(mode!==appMode){
+        if(mode==='polyrhythm'){
+          bankBeforePoly=currentBank;
+          currentBank=polyGeneralBank||currentBank;
+          if(SOUND_BANKS[currentBank]?.isVoice)currentBank=SOUND_BANKS.userMetroclic?'userMetroclic':'clic';
+        }else{
+          polyGeneralBank=currentBank;
+          if(bankBeforePoly)currentBank=bankBeforePoly;
+        }
+      }
       appMode=mode;
+      for(const option of soundBankSel.options){if(SOUND_BANKS[option.value]?.isVoice)option.hidden=mode==='polyrhythm';}
+      soundBankSel.value=currentBank;
+      closeAllNumboxes();numboxWidgets.get(soundBankSel)?.rebuild();updateVoiceGroupLabel();
       particles.length = 0;
       pulses.length = 0;
       clearProgressTrail();
@@ -731,6 +782,9 @@
       if (isPlaying || startEpoch!==window.RENAX_PLAYBACK?.generation) return;
       window.RENAX_PLAYBACK?.start();
       playingMeasureIndex = loopedMeasure && measures.includes(loopedMeasure) ? measures.indexOf(loopedMeasure) : 0;
+      clearTimeout(sequenceEndTimer);
+      sequenceEndTimer = null;
+      sequencePlaybackEnding = false;
       sequenceRepeatIndex = 0n;
       parallelBlock = null;
       pendingSequencePhaseEvents = [];
@@ -768,8 +822,14 @@
           if(readyToSchedule&&generation===window.RENAX_PLAYBACK?.generation){
            try{
             isPlaying=true;
+            window.RENAX_SEQUENCE_TRANSPORT?.sync();
             const voiceLead=appMode==='metronome'&&(SOUND_BANKS[currentBank]?.isVoice||window.RENAX_AMORCE?.active)?Math.max(VOICE_MAX_ATTACK_SECONDS,window.RENAX_AMORCE?.maxAttackSeconds||0):0;
             nextNoteTime=audioCtx.currentTime+.05+voiceLead;
+            if(training.active&&training.run?.countIn){
+              const beatSeconds=60/training.startBpm;
+              for(let beat=0;beat<4;beat++)playCountIn(nextNoteTime+beat*beatSeconds,beat===0);
+              nextNoteTime+=4*beatSeconds;
+            }
             if(training.active)training.audioStartTime=nextNoteTime;
             window.RENAX_AMORCE?.begin(audioCtx,nextNoteTime);
             playhead.startTime=performance.now();schedulerSafely();renderSequencerList();
@@ -780,6 +840,9 @@
     }
 
     function stopMetronome({ keepTrainingMode = false } = {}) {
+      clearTimeout(sequenceEndTimer);
+      sequenceEndTimer = null;
+      sequencePlaybackEnding = false;
       window.RENAX_PLAYBACK?.stop();
       if(window.RENAX_MULTI?.active)return window.RENAX_MULTI.stop();
       loopedMeasure = null;
@@ -788,6 +851,7 @@
       pendingSequencePhaseEvents = [];
       if (!isPlaying) return;
       isPlaying = false;
+      window.RENAX_SEQUENCE_TRANSPORT?.sync();
       updateTrainButton();
       clearTimeout(timerID);
       timerID = null;
@@ -1043,6 +1107,7 @@
 
     soundBankSel.addEventListener('change', async (e) => {
       const requestedBank = e.target.value;
+      if(appMode==='polyrhythm'&&SOUND_BANKS[requestedBank]?.isVoice){soundBankSel.value=currentBank;syncNumbox(soundBankSel);return;}
       const wasPlaying = isPlaying;
       // A live switch is an explicit vocal action too. Keep the current bank
       // until recordings are decoded, rather than substituting subdivision ticks.

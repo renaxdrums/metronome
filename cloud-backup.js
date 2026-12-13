@@ -368,4 +368,6 @@ function positionAccount(){
   Object.assign(accountDialog.style,{left:Math.max(8,Math.min(innerWidth-width-8,anchor.right-width))+'px',top:top+'px',transform:'none',maxHeight:Math.max(100,innerHeight-top-16)+'px'});
  }
 }
-window.addEventListener('resize',positionAccount);
+window.addEventListener('resize',()=>requestAnimationFrame(positionAccount));
+// Reposition after header reflow when its responsive arrangement changes the anchor.
+new ResizeObserver(()=>{if(accountDialog.open)requestAnimationFrame(positionAccount);}).observe(accountButton);

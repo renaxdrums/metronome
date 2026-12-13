@@ -1,7 +1,7 @@
 /* Approved Console presentation; original controls and engines remain in place. */
 :root{--card-active-bg:#1d2b32;--bg:#1c2026;--panel:#272d35;--border:#414a56;--text:#edf0f2;--text-muted:#bcc5ce;--orange:#ff8c42;--cyan:#4cd7e8;--grey:#343b45;--grey-hover:#414a56;--card-selected:#1d2b32;--card-selected-border:#3b707c;--numeric-font-size:11px;--numeric-radius:6px}
 @media(max-width:1100px){:root{--numeric-font-size:12px}}
-body{background:var(--bg);color:var(--text)}
+body{background:#0f1217;color:var(--text)}
 header{background:transparent;border-bottom:0;min-height:52px}
 .brand-logo{mix-blend-mode:normal!important;width:36px!important;height:44px!important}
 .brand h1{font-weight:700;letter-spacing:.6px}

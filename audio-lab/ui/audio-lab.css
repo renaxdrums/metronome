@@ -370,10 +370,10 @@ html#renaxApp:is([data-theme=light],[data-theme=avant]) #audioLabRoot #alPrepare
  #audioLabRoot .al-transport-options{grid-column:1/-1;padding:8px 0 0;border-left:0;border-top:1px solid var(--al-stroke)}
 }
 @media(max-width:1100px){
- #audioLabRoot .al-workspace{display:flex;flex-direction:column;overflow:visible}
+ #audioLabRoot .al-workspace{display:flex;flex:0 0 auto;flex-direction:column;overflow:visible}
  #audioLabRoot .al-canvas-column{display:flex;flex:0 0 auto;flex-direction:column;overflow:visible}
  #audioLabRoot .al-section-label{display:none}
- #audioLabRoot .al-tool-strip{position:sticky;top:0;z-index:4;overflow:hidden}
+ #audioLabRoot .al-tool-strip{position:relative;overflow:hidden}
  #audioLabRoot .al-tools{overflow-x:auto}
  #audioLabRoot .al-tool-actions{border-left:0;padding-left:0}
  #audioLabRoot .al-editor{min-height:280px;flex-basis:280px}

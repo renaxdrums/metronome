@@ -113,7 +113,7 @@ window.RENAX_TRANSLATIONS = Object.freeze({
 "Dupliquer le temps 1 sur tous les temps":"Copy beat 1 to all beats",
 "Pistes":"Tracks",
 "Copie locale automatique. Connectez-vous pour retrouver vos morceaux sur vos appareils.":"Automatic local backup. Sign in to access your songs on your devices.",
-"Animation d’arrivée":"Intro animation", "Animation d’arrivée Métronome":"Metronome introduction", "Presets multipistes":"Multitrack presets", "Nouveau preset":"New preset", "Crée ton premier preset multipiste.":"Create your first multitrack preset.", "Modifications non enregistrées":"Unsaved changes", "Écouter cette piste seule":"Play this track solo",
+"Animation d’arrivée":"Intro animation", "Animation d’arrivée Métronome":"Metronome introduction", "Presets multipistes":"Multitrack presets", "Nouveau preset":"New preset", "Presets":"Presets", "Presets du module":"Workspace presets", "Nouveau":"New", "Aucun preset":"No preset", "Choisir un preset":"Choose a preset", "Charger":"Load", "Confirmer":"Confirm", "Bibliothèque locale indépendante · sauvegarde explicite":"Independent local library · save explicitly", "Crée ton premier preset multipiste.":"Create your first multitrack preset.", "Modifications non enregistrées":"Unsaved changes", "Écouter cette piste seule":"Play this track solo",
     "Apparence":"Appearance", "Sombre":"Dark", "Clair":"Light", "Préférences":"Preferences",
     "Voix de comptage": "Counting voices",
     "Préparer les voix hors connexion": "Prepare voices for offline use",

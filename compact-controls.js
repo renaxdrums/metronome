@@ -84,7 +84,22 @@
     if(event.target.closest?.('.numbox-menu'))return;
     for(const wrap of metricWraps){const button=wrap.querySelector('.numbox-button');if(button)positionMenu(button);}
   },true);
-  window.addEventListener('resize',()=>closeAllNumboxes());
+  window.addEventListener('resize',()=>{
+    // The automatic first-gesture fullscreen request may finish after a sound
+    // menu has opened. Its resize must not interrupt that keyboard session.
+    const keep=document.documentElement.dataset.renaxAutoFullscreenPending==='true'?document.querySelector('.sound-bank-cards.open'):null;
+    closeAllNumboxes(keep);
+    if(!keep)return;
+    const trigger=keep.querySelector('.numbox-button'),menu=keep.querySelector('.numbox-menu');
+    if(!trigger?.getClientRects().length||!menu){closeAllNumboxes();return;}
+    const focused=document.activeElement;
+    if(typeof menu.showPopover==='function'&&!menu.matches(':popover-open')){menu.setAttribute('popover','manual');menu.showPopover();}
+    if(focused===document.body||focused===document.documentElement){
+      menu.querySelector('.numbox-option.active')?.focus({preventScroll:true});
+      if(!menu.contains(document.activeElement))trigger.focus({preventScroll:true});
+    }
+    positionMenu(trigger);
+  });
   const fullscreen=document.createElement('button');fullscreen.type='button';fullscreen.className='index2-header-btn';fullscreen.id='fullscreenBtn';fullscreen.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>';Object.assign(fullscreen.style,{width:'32px',height:'32px',minHeight:'32px',padding:'0',display:'flex',alignItems:'center',justifyContent:'center'});fullscreen.setAttribute('aria-label','Plein écran');fullscreen.title='Plein écran';document.querySelector('.index2-header-actions').prepend(fullscreen);
   const settings=document.getElementById('index2SettingsBtn');settings.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m10 3-.6 2.4-2 .9-2.2-.7-2 3.4 1.7 1.7v2.6L3.2 15l2 3.4 2.2-.7 2 .9L10 21h4l.6-2.4 2-.9 2.2.7 2-3.4-1.7-1.7v-2.6L20.8 9l-2-3.4-2.2.7-2-.9L14 3Z"/><circle cx="12" cy="12" r="3"/></svg>';
   const iconStyle=document.createElement('style');iconStyle.textContent='header :is(#fullscreenBtn,#index2SettingsBtn,#directAccountBtn){width:32px;height:32px;min-height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;color:var(--orange);}header :is(#fullscreenBtn,#index2SettingsBtn,#directAccountBtn) svg{width:18px;height:18px;}#directAccountDialog::backdrop{background:rgba(0,0,0,.55);}';document.head.append(iconStyle);

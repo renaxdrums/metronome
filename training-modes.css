@@ -18,6 +18,11 @@
 .training-section .training-fields select {width:90px;max-width:100%;}
 .training-section #trainIntervalUnit + .numbox-button {width:100%;}
 .training-section #trainingRunStatus {margin:0;font-size:11px;line-height:1.5;color:var(--cyan);}
+.training-section .training-count-in-row{display:flex;justify-content:flex-start;}
+.training-section #trainingCountIn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:6px 12px;border:1px solid var(--border);border-radius:6px;background:var(--grey);color:var(--text);font:600 11px/1.3 var(--font);cursor:pointer;}
+.training-section #trainingCountIn svg{width:20px;height:20px;flex:0 0 20px;stroke:var(--cyan);}
+.training-section #trainingCountIn[aria-pressed=true]{border-color:var(--cyan);background:rgba(0,229,255,.08);}
+@media(max-width:1100px){.training-section #trainingCountIn{min-height:44px;}}
 
 .training-section button:disabled,.training-section input:disabled {opacity:.6;cursor:default;}
 .training-section button:focus-visible {outline:2px solid var(--cyan);outline-offset:2px;}

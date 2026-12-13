@@ -550,7 +550,7 @@
   <script src="settings-accessibility.js?v=85f5e2af8fb1"></script>
 <script src="training-modes.js?v=b3c6764d961f"></script>
   <script src="training-numbox.js?v=5464fb23be6c"></script>
-  <script src="compact-controls.js?v=24ce2f42ed2a"></script>
+  <script src="compact-controls.js?v=e50748361cb6"></script>
   <script src="navigation-history.js?v=157c31114aa0"></script>
   <script src="rhythm-score.js?v=e3f571b1fa5a"></script>
   <script src="edit-history.js?v=68b0e9c797a6"></script>
@@ -634,10 +634,18 @@ new MutationObserver(sync).observe(bpmDisplay,{childList:true});new MutationObse
     attempted = true;
     // Le bouton dédié garde son propre basculement, sans deuxième demande.
     if (event.target.closest?.('#fullscreenBtn') || document.fullscreenElement) return;
+    // Keep the first-gesture transition identifiable until fullscreenchange
+    // and its subsequent layout/resize have been processed by the browser.
+    root.dataset.renaxAutoFullscreenPending = 'true';
+    const clearPending = () => { delete root.dataset.renaxAutoFullscreenPending; };
     try {
       Promise.resolve(root.requestFullscreen({ navigationUI: 'hide' }))
-        .catch(error => console.info('[RENAX fullscreen] Refus du navigateur :', error));
+        .then(() => requestAnimationFrame(() => requestAnimationFrame(clearPending)), error => {
+          clearPending();
+          console.info('[RENAX fullscreen] Refus du navigateur :', error);
+        });
     } catch (error) {
+      clearPending();
       console.info('[RENAX fullscreen] Fonction indisponible :', error);
     }
   }, { capture: true });

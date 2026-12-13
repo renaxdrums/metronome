@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "786ea37ef0e8724a",
+  "revision": "67f6a8a9af44d15d",
   "resources": [
     {
       "path": "accessibility.css",
@@ -144,7 +144,7 @@
     },
     {
       "path": "compact-controls.js",
-      "sha256": "24ce2f42ed2a5a900aba81180ff3a9cdbd3a4d7634b609ce15c1a277129c0883",
+      "sha256": "e50748361cb6e1e312e43e818b98c39b3e0d3577f5716b1e2f09f28b6d8caf72",
       "text": true
     },
     {
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "1308aa5aa9684a0cc9c549020f2c528534495c7b94ce63e3a9e799408fe511ea",
+      "sha256": "4f67b943eb9fb94a9f8a0ddb88bf1691c599fb0cd766f259c9ea71311487b7d1",
       "text": true
     },
     {

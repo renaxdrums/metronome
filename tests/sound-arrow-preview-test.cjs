@@ -8,6 +8,18 @@ const {start,openControls}=require('./audio-harness.cjs');
  const errors=[];
  page.on('pageerror',error=>errors.push(error.message));
  try{
+  // Exercise the real automatic first-gesture fullscreen request, but hold
+  // its promise open so the resize/keyboard race is deterministic in CI.
+  await page.addInitScript(()=>{
+   const nativeRequest=Element.prototype.requestFullscreen;
+   if(!nativeRequest)return;
+   let release;
+   const gate=new Promise(resolve=>{release=resolve;});
+   window.releaseSoundTestFullscreen=release;
+   Element.prototype.requestFullscreen=function(...args){
+    return nativeRequest.apply(this,args).then(result=>gate.then(()=>result));
+   };
+  });
   await page.goto(harness.url);
   await openControls(page);
   const initial=await page.evaluate(()=>{
@@ -29,9 +41,15 @@ const {start,openControls}=require('./audio-harness.cjs');
   await page.keyboard.press('ArrowDown');
   assert.equal(await page.locator('#soundBank').inputValue(),next,'First arrow must select NEXT sound');
   await page.waitForFunction(id=>window.soundArrowPreviews.includes(id),next);
+  await page.waitForFunction(()=>!document.fullscreenEnabled||!!document.fullscreenElement);
+  await page.evaluate(()=>{if(document.fullscreenElement)window.dispatchEvent(new Event('resize'));});
+  assert.equal(await button.getAttribute('aria-expanded'),'true','First-gesture fullscreen resize must not close the sound bank');
+  assert.equal(await page.locator('#soundBank').inputValue(),next,'Fullscreen must preserve the selected sound');
   await page.keyboard.press('ArrowDown');
   assert.equal(await page.locator('#soundBank').inputValue(),next2);
   await page.waitForFunction(id=>window.soundArrowPreviews.includes(id),next2);
+  await page.evaluate(()=>window.releaseSoundTestFullscreen?.());
+  await page.waitForFunction(()=>!document.documentElement.dataset.renaxAutoFullscreenPending);
   await page.keyboard.press('ArrowUp');
   assert.equal(await page.locator('#soundBank').inputValue(),next);
   assert.equal(await page.evaluate(()=>currentBank),next);
@@ -83,6 +101,9 @@ const {start,openControls}=require('./audio-harness.cjs');
   await page.keyboard.press('Escape');
   assert.equal(await button.getAttribute('aria-expanded'),'false');
   assert.equal(await button.evaluate(element=>element===document.activeElement),true);
+  await button.click();
+  await page.evaluate(()=>window.dispatchEvent(new Event('resize')));
+  assert.equal(await button.getAttribute('aria-expanded'),'false','Ordinary resize must still close the bank');
   assert.deepEqual(errors,[]);
   console.log('PASS: desktop bank arrow selection and audible preview, open/closed, Alt+Arrow protected');
  }finally{

@@ -27,10 +27,14 @@ const {start}=require('./audio-harness.cjs');
    await p.waitForTimeout(300);
    const frozen=await p.evaluate(()=>audioCtx.currentTime-training.audioStartTime);
    assert(Math.abs(frozen-before)<.05,JSON.stringify({before,frozen}));
+   const anchor=await p.evaluate(()=>training.audioStartTime);
    await p.evaluate(()=>audioCtx.resume());
-   await p.waitForTimeout(300);
+   // Audio device startup can lag the wall clock on a busy CI runner.
+   // Observe the actual audio-clock advance, with a bounded deadline.
+   await p.waitForFunction(({frozen,anchor})=>audioCtx.state==='running'&&training.audioStartTime===anchor&&audioCtx.currentTime-anchor-frozen>.2,{frozen,anchor},{timeout:1500});
    const resumed=await p.evaluate(()=>audioCtx.currentTime-training.audioStartTime);
    assert(resumed-frozen>.2,JSON.stringify({frozen,resumed}));
+   assert.equal(await p.evaluate(()=>training.audioStartTime),anchor,'Resume must preserve the original training clock anchor');
    await p.locator('#trainBtn').click();
    console.log('PASS training clock waits for audio and freezes/resumes with AudioContext');
   }finally{await p.close();}

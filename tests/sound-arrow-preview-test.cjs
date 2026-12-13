@@ -66,6 +66,23 @@ const {start,openControls}=require('./audio-harness.cjs');
   assert.equal(await page.locator('#soundBank').inputValue(),expectedWithStaleFocus,'Arrow must advance from selected sound even when focus is stale');
   assert.equal(await page.evaluate(()=>window.soundArrowChanges.length),changeCount+1);
   assert.equal(await page.evaluate(()=>document.activeElement?.dataset.value),expectedWithStaleFocus,'Focus follows selected card');
+  // Simulate transient loss of DOM focus while the popover stays open.
+  const expectedWithLostFocus=await page.evaluate(()=>{
+   const select=document.querySelector('#soundBank');
+   const menu=select.closest('.numbox-custom').querySelector('.numbox-menu');
+   const options=[...menu.querySelectorAll('.numbox-option:not(:disabled)')].filter(item=>item.dataset.value!=='addLocalSamples');
+   const index=options.findIndex(item=>item.dataset.value===select.value);
+   document.activeElement.blur();
+   return options[(index+1)%options.length].dataset.value;
+  });
+  assert.equal(await page.evaluate(()=>document.activeElement===document.body),true);
+  assert.equal(await button.getAttribute('aria-expanded'),'true');
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await page.locator('#soundBank').inputValue(),expectedWithLostFocus,'Open sound menu recovers keyboard navigation after focus loss');
+  assert.equal(await page.evaluate(()=>document.activeElement?.dataset.value),expectedWithLostFocus);
+  await page.keyboard.press('Escape');
+  assert.equal(await button.getAttribute('aria-expanded'),'false');
+  assert.equal(await button.evaluate(element=>element===document.activeElement),true);
   assert.deepEqual(errors,[]);
   console.log('PASS: desktop bank arrow selection and audible preview, open/closed, Alt+Arrow protected');
  }finally{

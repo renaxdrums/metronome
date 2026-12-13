@@ -27,16 +27,28 @@
  function icon(key){if(key==='addLocalSamples')return '<path d="M12 5v14M5 12h14"/>';if(/tambourine/i.test(key))return '<circle cx="12" cy="12" r="8"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>';if(/hihat/i.test(key))return '<path d="M3 8q9-4 18 0M3 11q9-4 18 0M12 4v17M7 21h10"/>';if(/kick|snare/i.test(key))return '<ellipse cx="12" cy="7" rx="9" ry="4"/><path d="M3 7v10c0 5 18 5 18 0V7M7 11v7M17 11v7"/>';if(/voice/i.test(key))return '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/>';if(/water/i.test(key))return '<path d="M12 2C9 7 5 10 5 14a7 7 0 0 0 14 0c0-4-4-7-7-12Z"/>';if(/stick|claves/i.test(key))return '<path d="m4 3 15 17M20 3 5 20M3 4l2-2M19 2l2 2"/>';if(/cowbell|cloche/i.test(key))return '<path d="M8 4h8l4 16H4L8 4ZM5 16h14"/>';if(/triangle/i.test(key))return '<path d="m11 3-9 17h20L13 4M18 13l-5 4"/>';return '<path d="M3 12h3l3-8 6 16 3-8h3"/>';}
  // Arrow navigation in a sound bank changes the selected sound immediately, without closing the list.
  // Alt+Arrow keeps its existing reorder behavior; ordinary numboxes are untouched.
+ // One delegated recovery listener, not one document listener per Multi track.
+ // A DOM rebuild can leave focus on body while the sound menu remains open.
+ // Never take keys away from another focused control or a closed menu.
+ const arrowHandlers=new WeakMap();
+ document.addEventListener('keydown',event=>{
+  if(document.activeElement!==document.body&&document.activeElement!==document.documentElement)return;
+  const openMenus=[...document.querySelectorAll('.sound-bank-cards.open')].filter(item=>item.getClientRects().length);
+  if(openMenus.length!==1)return;
+  const menu=openMenus[0].querySelector('.numbox-menu');
+  arrowHandlers.get(menu)?.(event,true);
+ },true);
  function enableArrowSelection(menu){
   if(menu.dataset.arrowSoundSelection)return;
   const wrap=menu.closest('.numbox-custom'),field=wrap?.querySelector('select.numbox-native');
   const trigger=wrap?.querySelector('.numbox-button');
   if(!field||!trigger)return;
   menu.dataset.arrowSoundSelection='1';
-  const handleArrow=event=>{
+  const handleArrow=(event,recover=false)=>{
    if(!['ArrowDown','ArrowUp'].includes(event.key)||event.altKey||event.ctrlKey||event.metaKey||event.isComposing)return;
    const focused=document.activeElement;
-   if(focused!==trigger&&!menu.contains(focused))return;
+   if(!recover&&focused!==trigger&&!menu.contains(focused))return;
+   if(recover&&!wrap.classList.contains('open'))return;
    const options=[...menu.querySelectorAll('.numbox-option:not(:disabled)')]
      .filter(item=>item.dataset.value!=='addLocalSamples');
    if(!options.length)return;
@@ -83,6 +95,7 @@
    }
   };
   // Capture before the shared numbox keyboard handler, leaving its other menus intact.
+  arrowHandlers.set(menu,handleArrow);
   menu.addEventListener('keydown',handleArrow,true);
   trigger.addEventListener('keydown',handleArrow,true);
  }

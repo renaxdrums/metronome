@@ -151,6 +151,9 @@ const { start, save } = require('./audio-harness.cjs');
             document.querySelector(selector).getBoundingClientRect().toJSON();
           return {
             open: document.getElementById('workspaceControls').open,
+            tabs: [...document.querySelectorAll('#workspaceNav button')].map((e) =>
+              e.getBoundingClientRect().toJSON(),
+            ),
             stage: box('.v6-stage'),
             circle: box('#sequencerContainer'),
             measure: box('.v6-stage-head'),
@@ -184,6 +187,17 @@ const { start, save } = require('./audio-harness.cjs');
         await p.locator('#sequencerContainer').scrollIntoViewIfNeeded();
         const g = await geometry();
         assert(!g.overflow, JSON.stringify({ width, height, theme, g }));
+        assert.equal(g.tabs.length, 6);
+        for (const [i, tab] of g.tabs.entries()) {
+          assert(Math.abs(tab.width - g.tabs[0].width) <= 1, JSON.stringify(g.tabs));
+          assert(Math.abs(tab.height - g.tabs[0].height) <= 1, JSON.stringify(g.tabs));
+          assert(Math.abs(tab.left - g.tabs[i % 3].left) <= 1, JSON.stringify(g.tabs));
+          assert(Math.abs(tab.top - g.tabs[i < 3 ? 0 : 3].top) <= 1, JSON.stringify(g.tabs));
+        }
+        assert(Math.abs(g.tabs[3].top - g.tabs[0].bottom - 5) <= 1, JSON.stringify(g.tabs));
+        for (const i of [1, 2, 4, 5]) {
+          assert(Math.abs(g.tabs[i].left - g.tabs[i - 1].right - 5) <= 1, JSON.stringify(g.tabs));
+        }
         assert(g.stage.height >= 219, JSON.stringify({ width, height, theme, g }));
         assert(g.circle.height >= 160 && g.circle.width >= 160, JSON.stringify(g));
         assert(g.measure.bottom <= g.circle.top + 1, JSON.stringify(g));

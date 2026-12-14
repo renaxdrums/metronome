@@ -77,7 +77,7 @@
  const v6Body=make('v6-body'),v6Stage=make('v6-stage'),v6StageHead=make('v6-stage-head'),v6Music=make('v6-music-grid'),v6Signature=make('v6-signature'),v6Audio=make('v6-audio'),v6Sound=make('v6-audio-controls'),v6Transport=make('v6-transport'),v6Parking=make('v6-parking');
  v6Parking.hidden=true;
  const portraitConsole=matchMedia('(max-width:700px) and (orientation:portrait)'),consoleQuick=make('console-quick'),tapHome=mountPoint(document.getElementById('tapBtn')),rangeHome=mountPoint(document.getElementById('tempoRangeExtend'));
- const consoleActive=()=>portraitConsole.matches&&document.documentElement.dataset.theme==='dark';
+ const consoleActive=()=>(portraitConsole.matches||desktop.matches)&&document.documentElement.dataset.theme==='dark';
  const restoreConsole=()=>{restoreNode(tapHome,document.getElementById('tapBtn'));restoreNode(rangeHome,document.getElementById('tempoRangeExtend'));consoleQuick.remove();if(v6Sound.parentNode!==v6Audio)v6Audio.prepend(v6Sound);};
  const signatureLabel=document.createElement('span');signatureLabel.className='v6-signature-label';signatureLabel.textContent='Signature';v6Signature.append(signatureLabel);
  const settingsSummary=controls.querySelector('summary'),v6Title=document.createElement('span'),v6Summary=document.createElement('span');
@@ -106,7 +106,7 @@
   appendOnce(v6Signature,signatureGroup);
   appendOnce(v6StageHead,measureInfo);appendOnce(v6Parking,legacyToolbar);appendOnce(v6Stage,dialWrapper);
   appendOnce(v6Sound,musicGroups[1]);appendOnce(v6Sound,musicGroups[2]);
-  if(consoleActive()){if(nav.nextElementSibling!==v6Sound)nav.after(v6Sound);}else if(v6Sound.parentNode!==v6Audio)v6Audio.prepend(v6Sound);
+  if(consoleActive()){if(desktop.matches)appendOnce(v6Body,v6Sound);else if(nav.nextElementSibling!==v6Sound)nav.after(v6Sound);}else if(v6Sound.parentNode!==v6Audio)v6Audio.prepend(v6Sound);
   appendOnce(v6Transport,group);appendOnce(v6Transport,timerGroup);
   if(desktop.matches)appendOnce(visu,v6Audio);
   else if(v6Audio.parentNode!==footer)footer.insertBefore(v6Audio,footer.querySelector('.footer-right'));
@@ -123,7 +123,7 @@
  new MutationObserver(()=>{
   if(beatEditor.hidden||!isV6()||!desktop.matches)return;
   const stage=v6Stage.getBoundingClientRect(),editor=beatEditor.getBoundingClientRect();
-  positionBeatEditor(Math.max(8,stage.left-editor.width-10),Math.max(stage.top,8));
+  positionBeatEditor(consoleActive()?stage.left+12:Math.max(8,stage.left-editor.width-10),Math.max(stage.top+(consoleActive()?44:0),8));
  }).observe(beatEditor,{attributes:true,attributeFilter:['hidden']});
  signatureGroup.addEventListener('change',syncV6Summary);
  new MutationObserver(syncV6Summary).observe(document.getElementById('activeMeasureLabel'),{subtree:true,childList:true,characterData:true});

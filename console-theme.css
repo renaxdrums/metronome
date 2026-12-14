@@ -152,13 +152,13 @@ header{border-bottom:1px solid #ffffff0c}
 #workspaceNav button[aria-selected=true],#workspaceNav button[aria-selected=true]:hover{background:#28424b;border-color:#4b7884;border-bottom-color:var(--cyan)}
 #workspaceNav button svg{stroke:var(--orange)!important;color:var(--orange)}
 #workspaceNav button[aria-selected=true] svg{stroke:var(--cyan)!important;color:var(--cyan)}
-.panel-visu .visu-toolbar,#workspaceControls{background:#2b313a!important;border-color:#48525e!important}
+.panel-visu .visu-toolbar,#workspaceControls{background:var(--console-settings-bg,#2b313a)!important;border-color:var(--console-settings-border,#48525e)!important}
 .panel-visu .sequencer-wrapper{background:radial-gradient(ellipse at center,#303b43 0,#232a32 72%);border-radius:9px}
 .panel-visu.score-view .sequencer-wrapper{background:transparent}
 input:not([type=range]):not([type=checkbox]),select,.numbox-button{background:#363e49;border-color:#505b69}
 .measure-card,.song-section,.song-card,.playlist-choice,.song-block{background:#2b323c;border-color:#48525e!important}
 .numbox-dropdown,.sequence-more-actions,.multi-actions{background:#303844;border-color:#596675}
-#tapBtn{display:flex;align-items:center;justify-content:center!important;text-align:center;background:#363e49!important;border-color:#505b69!important}
+#tapBtn{display:flex;align-items:center;justify-content:center!important;text-align:center;background:var(--console-tap-bg,#363e49)!important;border-color:var(--console-tap-border,#505b69)!important}
 #tapBtn>span:first-child{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
 #tapBtn svg{stroke:var(--orange)!important;color:var(--orange);flex-shrink:0;margin:0}
 .workspace-timer-label svg{width:12px;height:12px;flex:0 0 12px;margin:0}
@@ -344,7 +344,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline
 
 /* One continuous circular visualization surface down through its transport. */
 @media(min-width:1101px){
- .main-grid>.panel-visu{background:radial-gradient(ellipse at 50% 60%,#303b43 0,#232a32 75%)!important;border-radius:10px;}
+ .main-grid>.panel-visu{background:var(--console-workspace-bg,radial-gradient(ellipse at 50% 60%,#303b43 0,#232a32 75%))!important;border-radius:10px;}
  .panel-visu .sequencer-wrapper{background:transparent!important;border-radius:0;}
  .panel-visu>.visu-bottom{background:transparent!important;border-top:0!important;}
 }

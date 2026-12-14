@@ -83,6 +83,8 @@ const { start, save } = require('./audio-harness.cjs');
             transport: !!document.getElementById('playBtn').closest('.v6-audio'),
             timer: !!document.getElementById('trainTimer').closest('.v6-audio'),
             settings: box('#workspaceControls'),
+            quick: document.querySelector('.console-quick') ? box('.console-quick') : null,
+            sound: box('.v6-audio-controls'),
             stage: box('.v6-stage'),
             play: box('#playBtn'),
             tabs: [...document.querySelectorAll('#workspaceNav button')].map((e) =>
@@ -94,9 +96,9 @@ const { start, save } = require('./audio-harness.cjs');
         });
         for (const key of ['active', 'signature', 'presets', 'audio', 'transport', 'timer'])
           assert.equal(v6[key], true, 'V6 ' + key);
-        assert.equal(v6.directTempo, width === 390 && theme === 'dark');
+        assert.equal(v6.directTempo, theme === 'dark');
         assert.equal(v6.open, !v6.directTempo);
-        assert.equal(!!v6.audioBelowNav, v6.directTempo);
+        assert.equal(!!v6.audioBelowNav, width === 390 && v6.directTempo);
         assert(v6.play.height > 0 && v6.play.bottom <= 901, 'Playback stays inside the viewport');
         if (width === 390) {
           if (v6.directTempo) {
@@ -122,13 +124,33 @@ const { start, save } = require('./audio-harness.cjs');
             );
           }
           assert(v6.settings.bottom <= v6.stage.top + 1);
+        } else if (v6.directTempo) {
+          assert(
+            v6.stage.bottom <= v6.settings.top + 1,
+            'Advanced settings below the PC visualizer',
+          );
+          assert(Math.abs(v6.quick.top - v6.sound.top) <= 1, 'PC control deck shares one row');
+          assert(
+            v6.quick.right <= v6.sound.left + 1 && v6.quick.width >= 500,
+            'Tempo deck has usable width',
+          );
+          assert(v6.sound.bottom <= v6.stage.top + 1, 'Control deck above the PC visualizer');
+          assert(Math.abs(v6.play.x + v6.play.width / 2 - width / 2) <= 1, 'Centered PC playback');
+          assert(v6.settings.height <= 40, 'Compact PC advanced disclosure');
+          assert(
+            v6.tabs.every((tab) => Math.abs(tab.width - v6.tabs[0].width) <= 1),
+            'Equal PC navigation widths',
+          );
         } else assert(v6.settings.right <= v6.stage.left + 1);
         const summary = p.locator('#workspaceControls>summary');
         if (v6.open) await summary.click();
         await p.waitForFunction(() => !document.getElementById('workspaceControls').open);
         if (width === 1440) {
           const label = p.locator('.v6-settings-label');
-          assert.equal(await label.evaluate((e) => getComputedStyle(e).writingMode), 'vertical-rl');
+          assert.equal(
+            await label.evaluate((e) => getComputedStyle(e).writingMode),
+            theme === 'dark' ? 'horizontal-tb' : 'vertical-rl',
+          );
           assert.equal(await label.evaluate((e) => getComputedStyle(e).transform), 'none');
         }
         await summary.click();
@@ -191,6 +213,8 @@ const { start, save } = require('./audio-harness.cjs');
             open: document.getElementById('workspaceControls').open,
             nav: box('#workspaceNav'),
             soundStrip: box('.v6-audio-controls'),
+            quick: document.querySelector('.console-quick') ? box('.console-quick') : null,
+            settingsSummary: box('#workspaceControls>summary'),
             soundBelowNav: document
               .getElementById('workspaceNav')
               .nextElementSibling?.classList.contains('v6-audio-controls'),
@@ -224,6 +248,13 @@ const { start, save } = require('./audio-harness.cjs');
           };
         });
       const initial = await geometry();
+      if (theme === 'dark') {
+        assert(initial.quick.height <= 106, 'Compact mobile tempo deck');
+        assert(
+          initial.settingsSummary.height >= 30 && initial.settingsSummary.height <= 34,
+          'Compact mobile advanced disclosure',
+        );
+      }
       assert.equal(
         initial.open,
         height > 700 && theme !== 'dark',

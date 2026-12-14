@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "95c895d311c6c95a",
+  "revision": "9518f7b2b30b932c",
   "resources": [
     {
       "path": "accessibility.css",
@@ -154,7 +154,7 @@
     },
     {
       "path": "console-theme.css",
-      "sha256": "2d03a6a796628f018b17de4256f2db030bf30cbd9557e32f17c456d07c73075a",
+      "sha256": "34fb7b0801adbfcfc23bfe43981e8e29baaad38e65f8a9c53fec83d0981e08d4",
       "text": true
     },
     {
@@ -259,7 +259,7 @@
     },
     {
       "path": "entry-sequence-edit-transport.css",
-      "sha256": "0006ed9c829de9cf6f84944654715a92647dcef290895192753dea5e0e354099",
+      "sha256": "4d3ee048cb99f38fd8d30a4aa079da969dc53036b54772449694a75491b1828f",
       "text": true
     },
     {
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "047cf5a680319051bd55f86336bd172ced3e264a7ec4026a154b0be3b0cf1515",
+      "sha256": "a07dd0e254d421e0cf3bbb4909291c4849db02ef74b582214447a0cc403837dc",
       "text": true
     },
     {
@@ -364,12 +364,12 @@
     },
     {
       "path": "mobile-console.css",
-      "sha256": "d63d162b8478619d80247529e9895eee89ae9dba2f7230bd54df9260ba8574a8",
+      "sha256": "7d9e55340488445a83904d8dc578383905bbf2646a857445a1469b14ececcce6",
       "text": true
     },
     {
       "path": "mobile-console.mjs",
-      "sha256": "c19e88d761bc34bf18f91a2504db17da69b7c23abec37d9b57d71802b44b601c",
+      "sha256": "ff54bbad98ec494993e01c10274d72fe4628faf088d225afaa80a8e8c0ffd6e5",
       "text": true
     },
     {
@@ -649,7 +649,7 @@
     },
     {
       "path": "workspace-layout.js",
-      "sha256": "c79091d47665851e2678cf976218b89206066717a19d60b14d03336aedf27d99",
+      "sha256": "88f3e2661e855d67c173a8726b1554308b8760c58f3afbd23398f5ef79de6bf5",
       "text": true
     }
   ]

@@ -1,13 +1,14 @@
-/* Mobile-only Hairline signal. Musical state comes from the existing transport. */
+/* Responsive Hairline signal. Musical state comes from the existing transport. */
 import { turntable } from './vendor/hairline-turntable.js';
 const portrait = matchMedia('(max-width:700px) and (orientation:portrait)');
+const desktop = matchMedia('(min-width:1101px)');
 const reduced = matchMedia('(prefers-reduced-motion:reduce)');
 const play = document.getElementById('playBtn');
 let figure = null;
 let holder = null;
 function sync() {
   const parent = document.querySelector('.v6-transport');
-  const enabled = parent && portrait.matches && document.body.classList.contains('v6-layout') && document.documentElement.dataset.theme === 'dark';
+  const enabled = parent && (portrait.matches || desktop.matches) && document.body.classList.contains('v6-layout') && document.documentElement.dataset.theme === 'dark';
   if (!enabled) {
     if (figure) figure.destroy();
     holder?.remove();
@@ -29,5 +30,6 @@ new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilte
 new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 new MutationObserver(sync).observe(play,{attributes:true,attributeFilter:['aria-pressed']});
 portrait.addEventListener('change',sync);
+desktop.addEventListener('change',sync);
 reduced.addEventListener('change',sync);
 sync();

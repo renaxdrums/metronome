@@ -347,8 +347,9 @@ async function checkMetricMenuForeground(h,proof,errors) {
      for(const id of ['activeNumerator','activeDenominator']){
       const select=page.locator('#'+id),trigger=select.locator('..').locator('.numbox-button');
       const v6=await page.locator('body').evaluate(body=>body.classList.contains('v6-layout'));
-      if(v6&&!settingsOpen){
-       // Folded V6 hides signature widgets by design; check that fact, then
+      const directSignature=await trigger.evaluate(e=>!!e.closest('.console-quick'));
+      if(v6&&!settingsOpen&&!directSignature){
+       // Folded legacy V6 hides signature widgets by design; check that fact, then
        // exercise their real reopening path before the same menu assertions.
        const settings=page.locator('#workspaceControls');
        if(await settings.evaluate(e=>e.open))await settings.locator('summary').first().click();
@@ -358,6 +359,7 @@ async function checkMetricMenuForeground(h,proof,errors) {
        await page.waitForFunction(()=>document.getElementById('workspaceControls').open);
        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       }
+      if(directSignature&&!settingsOpen)assert.equal(await page.locator('#workspaceControls').evaluate(e=>e.open),false,'Direct mobile signature remains reachable with advanced settings folded');
       assert(await trigger.isVisible(),'Signature control is reachable');
       const early=await metricOpeningProbe(page,id),context=JSON.stringify({viewport,theme,settingsOpen,id});
       assert.equal(early.position,'fixed','Metric placement precedes the first paint: '+context);

@@ -456,3 +456,16 @@ html#renaxApp body[data-workspace="training"] .training-section :is(button,input
     transition: none;
   }
 }
+
+/* Mobile curve choices unfold above the trigger in the scrollable editor.
+   This preserves the established upward navigation without a clipped overlay. */
+@media(max-width:1100px) {
+  html#renaxApp body[data-studio=unified][data-workspace=training] #trainingFields .training-curve-select[open] {
+    display:flex;
+    flex-direction:column-reverse;
+    gap:4px;
+  }
+  html#renaxApp body[data-studio=unified][data-workspace=training] #trainingFields .training-curve-select[open] .training-curve-menu {
+    margin:0;
+  }
+}

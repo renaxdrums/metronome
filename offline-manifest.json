@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "067ba1b64597e5f7",
+  "revision": "88993b005d1d48f0",
   "resources": [
     {
       "path": "accessibility.css",
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "97e9a4fd5b735064380ad68c9043a100a1d78281c3bfba4fc4579d3f019d4e98",
+      "sha256": "1206839afe7aaa072cf611a12858792364c512464232e0c82c17b733ee72d6ac",
       "text": true
     },
     {
@@ -579,7 +579,7 @@
     },
     {
       "path": "studio-training.css",
-      "sha256": "fbf1aace767396cec44a08410e7e93069f7bb86617a5678b04e05d64e363d9e1",
+      "sha256": "a489aa2769f5ca9d54af62dc8f72c25f7dc0925490faf25bb70cfd21767c3d58",
       "text": true
     },
     {
@@ -594,7 +594,7 @@
     },
     {
       "path": "training-modes.js",
-      "sha256": "b3c6764d961fa272b2166183982d6f5671dd4617c2bd73f07e57c414d41fb0a9",
+      "sha256": "597e867c50de069247b42a135641685a6977d9bdc950d0c824d0baa6121bcab3",
       "text": true
     },
     {

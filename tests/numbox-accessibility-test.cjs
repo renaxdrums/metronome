@@ -349,7 +349,7 @@ async function checkMetricMenuForeground(h,proof,errors) {
       assert(await trigger.isVisible(),'Signature control is reachable');
       const early=await metricOpeningProbe(page,id),context=JSON.stringify({viewport,theme,settingsOpen,id});
       assert.equal(early.position,'fixed','Metric placement precedes the first paint: '+context);
-      if(viewport.width<=1100)assert(early.menu.bottom<=early.anchor.top+1||early.menu.top>=early.anchor.bottom-1,'Metric opens adjacent to its anchor immediately: '+JSON.stringify({context,early}));
+      if(viewport.width<=1100)assert(early.menu.bottom<=early.anchor.top+1,'Metric opens upward immediately: '+JSON.stringify({context,early}));
       const selector='.numbox-custom.open:has(>#'+id+') .numbox-menu';
       const probe=await soundMenuProbe(page,selector);
       assert.deepEqual(probe.blocked,[],JSON.stringify({context,...probe}));assert(probe.opaque,context);
@@ -365,7 +365,7 @@ async function checkMetricMenuForeground(h,proof,errors) {
       assert.equal(await trigger.getAttribute('aria-expanded'),'false');assert(await trigger.evaluate(element=>element===document.activeElement));
       await trigger.click();await page.locator(selector).locator('[data-value="4"]').click();
       assert.equal(await page.locator('.studio-deck:has(#'+id+')').evaluate(panel=>getComputedStyle(panel).zIndex),'auto');
-      results.push({viewport,theme,settingsOpen,id,immediatePlacement:true,adjacent:true,foreground:true,selection:true,keyboard:true});
+      results.push({viewport,theme,settingsOpen,id,immediatePlacement:true,upward:viewport.width<=1100,foreground:true,selection:true,keyboard:true});
      }
     }
    }finally{await page.close();}

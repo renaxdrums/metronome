@@ -413,8 +413,8 @@ html#renaxApp[data-theme="avant"] .renax-avant-halo {
 /* Four themes: header changes apply to app UI only, never #renaxArrival. */
 html#renaxApp body>header .header-left .brand>p{display:none !important}
 html#renaxApp body>header .header-left .brand h1{
-  font-size:10.5px !important;
-  letter-spacing:.12em !important;
+  font-size:var(--studio-brand-size,10.5px) !important;
+  letter-spacing:var(--studio-brand-tracking,.12em) !important;
   line-height:1.25 !important;
 }
 /* Preserve .brand-logo dimensions, artwork, and intro styling intact. */

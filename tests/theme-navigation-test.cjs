@@ -82,6 +82,26 @@ async function assertSettingsForeground(page,context){
     await p.keyboard.press('Enter');
     assert.equal(await p.locator('#index2SettingsBtn').getAttribute('aria-expanded'),'false');
     assert.equal(await p.evaluate(()=>RENAX_WORKSPACE.current),'metronome');
+    // Essential must actually hide Pro navigation in every inherited theme rule.
+    // The title, switch and four utilities must not compete for the same pixels.
+    await p.locator('#experienceToggle').click();
+    assert.equal(await p.locator('#experienceToggle').getAttribute('aria-checked'),'false');
+    assert.equal(await p.locator('#workspaceNav').isVisible(),false,theme+' Essential hides Pro navigation');
+    const headerIssues=await p.evaluate(()=>{
+     const rect=e=>e.getBoundingClientRect();
+     const overlap=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;
+     const mode=rect(document.getElementById('experienceToggle')),title=rect(document.getElementById('studioWorkspaceTitle'));
+     const issues=[];
+     if(overlap(mode,title))issues.push('mode/title');
+     for(const el of document.querySelectorAll('#headerTools :is(.index2-header-btn,.tool-nav-link)')){
+      const r=rect(el);if(r.width&&r.height&&(overlap(mode,r)||overlap(title,r)||r.left<0||r.right>innerWidth+1))issues.push(el.id);
+     }
+     return issues;
+    });
+    assert.deepEqual(headerIssues,[],JSON.stringify({theme,width,height}));
+    await p.locator('#experienceToggle').click();
+    assert.equal(await p.locator('#experienceToggle').getAttribute('aria-checked'),'true');
+    assert(await p.locator('#workspaceNav').isVisible());
    }
    assert.deepEqual(errors,[]);await p.close();
   }

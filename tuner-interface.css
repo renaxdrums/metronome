@@ -668,12 +668,12 @@ html#renaxApp[data-tool='tuner'] .renax-avant-halo {
   display: none;
 }
 html#renaxApp[data-tool='tuner'] #tunerRoot {
-  --tune-action-bg: #173f49;
-  --tune-action-border: #327b89;
-  --tune-action-ink: #c4f1f5;
-  --tune-action-icon: var(--cyan);
+  --tune-action-bg: var(--studio-accent);
+  --tune-action-border: var(--studio-accent);
+  --tune-action-ink: var(--console-ink);
+  --tune-action-icon: var(--console-ink);
   --tune-icon: var(--orange);
-  --tune-action-radius: 6px;
+  --tune-action-radius: var(--studio-control-radius);
   --tune-strip-bg: #2b313a;
   --tune-strip-border: #48525e;
   --tune-panel-bg: radial-gradient(ellipse at 50% 60%, #303b43, #232a32 75%);

@@ -20,7 +20,7 @@ html#renaxApp[data-theme=ivory] { --studio-surface:var(--panel); --studio-raised
 html#renaxApp[data-theme=avant] { --studio-accent:var(--ag-lime); --studio-warm:var(--ag-lime); }
 /* One shell, six musical workspaces. The native controls are composed once. */
 html#renaxApp body[data-studio=unified] {
-  --studio-header-inline:8px; --studio-header-bottom:0px; --studio-body-display:flex; --studio-header-transform:none; --studio-header-padding:0 0 4px; --studio-header-margin:0; --studio-header-min:52px; --studio-footer-min:0px; --studio-footer-margin:0px; --studio-footer-padding:0; --studio-views-gap:4px; --studio-views-padding:0; --studio-dial-align:center; --studio-panel-gap:4px; --studio-metro-panel-padding:8px; --studio-score-tools-height:40px; --studio-score-tools-padding:0px;
+  --studio-header-inline:8px; --studio-nav-display:none; --studio-brand-size:12px; --studio-brand-tracking:.1em; --studio-header-bottom:0px; --studio-body-display:flex; --studio-header-transform:none; --studio-header-padding:0 0 4px; --studio-header-margin:0; --studio-header-min:52px; --studio-footer-min:0px; --studio-footer-margin:0px; --studio-footer-padding:0; --studio-views-gap:4px; --studio-views-padding:0; --studio-dial-align:center; --studio-panel-gap:4px; --studio-metro-panel-padding:8px; --studio-score-tools-height:40px; --studio-score-tools-padding:0px;
   --studio-panel-pad:8px; --studio-grid-gap:8px; --studio-label-size:12px;
   --studio-columns:minmax(0,1.65fr) minmax(0,1fr);
   --studio-visu-column:1; --studio-side-column:2;
@@ -48,7 +48,7 @@ html#renaxApp.renax-header-ready body[data-studio=unified] > header .header-left
 html#renaxApp.renax-header-ready body[data-studio=unified] > header .brand { display:block; min-width:0; }
 html#renaxApp.renax-header-ready body[data-studio=unified] > header .brand-desktop { display:inline; }
 html#renaxApp.renax-header-ready body[data-studio=unified] > header :is(.brand-mobile,.brand p) { display:none; }
-html#renaxApp.renax-header-ready body[data-studio=unified] > header .brand h1 { font-size:12px; letter-spacing:.1em; text-wrap:balance; }
+html#renaxApp.renax-header-ready body[data-studio=unified] > header .brand h1 { font-size:var(--studio-brand-size); letter-spacing:var(--studio-brand-tracking); text-wrap:balance; }
 html#renaxApp.renax-header-ready body[data-studio=unified] > header .brand-logo { width:32px; height:40px; }
 html#renaxApp.renax-header-ready body[data-studio=unified] > header .header-center {
   display:flex; grid-area:title; position:static; transform:none; justify-content:center;
@@ -58,6 +58,7 @@ html#renaxApp.renax-header-ready body[data-studio=unified] > header #studioWorks
   display:block; position:static; margin:0; padding:0; color:var(--studio-ink); font-size:18px;
   font-weight:680; letter-spacing:0; text-transform:none; white-space:nowrap; text-align:center; text-wrap:balance;
 }
+html#renaxApp[data-theme=avant].renax-header-ready body[data-studio=unified] > header #studioWorkspaceTitle { color:var(--ag-white); }
 html#renaxApp.renax-header-ready body[data-studio=unified] > header .index2-header-actions {
   grid-area:tools; display:flex; min-width:0; gap:8px; align-items:center; justify-self:end;
 }
@@ -254,7 +255,7 @@ html#renaxApp body[data-studio=unified] :is(#workspaceNav button,.btn,.numbox-bu
   html#renaxApp body[data-studio=unified] .studio-workbar .studio-stage-head { flex:1; }
 }
 @media(max-width:1100px) and (orientation:portrait) {
-  html#renaxApp body[data-studio=unified] { padding:8px; gap:4px; --studio-panel-pad:4px; --studio-metro-panel-padding:4px; --studio-panel-gap:0px; --studio-nav-icon:22px; --studio-nav-padding:0; --studio-header-min:0px; --studio-header-padding:0 0 2px; }
+  html#renaxApp body[data-studio=unified] { padding:8px; gap:4px; --studio-brand-size:9px; --studio-brand-tracking:.045em; --studio-panel-pad:4px; --studio-metro-panel-padding:4px; --studio-panel-gap:0px; --studio-nav-icon:22px; --studio-nav-padding:0; --studio-header-min:0px; --studio-header-padding:0 0 2px; }
   html#renaxApp.renax-header-ready body[data-studio=unified] > header {
     grid-template-columns:108px minmax(0,1fr); grid-template-rows:30px 44px; grid-template-areas:'brand title' 'mode utility';
     column-gap:4px; row-gap:4px; min-height:0; padding:0 0 4px; height:auto;
@@ -263,7 +264,7 @@ html#renaxApp body[data-studio=unified] :is(#workspaceNav button,.btn,.numbox-bu
   html#renaxApp.renax-header-ready body[data-studio=unified] > header .brand { display:block; }
   html#renaxApp.renax-header-ready body[data-studio=unified] > header .brand-logo { width:25px; height:33px; }
   html#renaxApp.renax-header-ready body[data-studio=unified] > header .header-left { gap:4px; }
-  html#renaxApp.renax-header-ready body[data-studio=unified] > header .brand h1 { font-size:9px; letter-spacing:.045em; white-space:nowrap; }
+  html#renaxApp.renax-header-ready body[data-studio=unified] > header .brand h1 { font-size:var(--studio-brand-size); letter-spacing:var(--studio-brand-tracking); white-space:nowrap; }
   html#renaxApp.renax-header-ready body[data-studio=unified] > header .header-center { justify-content:flex-end; padding-right:4px; }
   html#renaxApp.renax-header-ready body[data-studio=unified] > header #studioWorkspaceTitle { font-size:16px; }
   html#renaxApp.renax-header-ready body[data-studio=unified] > header .index2-header-actions { display:contents; }
@@ -308,6 +309,9 @@ html#renaxApp body[data-studio=unified] :is(#workspaceNav button,.btn,.numbox-bu
   html#renaxApp body[data-studio=unified] .studio-transport .workspace-timer-label { font-size:9px; max-width:100%; white-space:normal; }
   html#renaxApp body[data-studio=unified] .studio-transport #trainTimer { font-size:22px; }
   html#renaxApp body[data-studio=unified] .console-signal-figure { width:44px; max-height:36px; }
+}
+@media(max-width:340px) and (orientation:portrait) {
+  html#renaxApp body[data-studio=unified] { --studio-header-inline:2px; }
 }
 @media(max-width:1100px) and (orientation:landscape) and (max-height:600px) {
   html#renaxApp body[data-studio=unified] { padding:4px 8px; gap:4px; --studio-nav-height:32px; --studio-nav-icon:18px; --studio-play-height:34px; }
@@ -357,7 +361,8 @@ html#renaxApp body[data-studio=unified] :is(#workspaceNav button,.btn,.numbox-bu
   html#renaxApp body[data-studio=unified] .studio-transport .workspace-timer-label { font-size:8px; white-space:normal; }
   html#renaxApp body[data-studio=unified] .studio-transport #trainTimer { font-size:18px; }
   html#renaxApp body[data-studio=unified] .studio-transport #trainBtn { font-size:10px; }
-  html#renaxApp body[data-studio=unified][data-mobile-pane=settings] { display:flex; --studio-body-display:flex; }
+  html#renaxApp body[data-studio=unified][data-mobile-pane=settings],
+  html#renaxApp[data-tool=tuner] body[data-studio=unified] { display:flex; --studio-body-display:flex; }
 
 }
 @media(prefers-reduced-motion:reduce) {

@@ -11,7 +11,7 @@ html#renaxApp[data-theme=ivory]{
 }
 html#renaxApp[data-theme=ivory] body{background:var(--practice-ambient,radial-gradient(ellipse 60% 50% at 75% 0%,#efecdf 0%,transparent 90%)) #e4e0d1!important;color:#173e37}
 html#renaxApp[data-theme=ivory] header{border-bottom:1px solid #d5dacb!important}
-html#renaxApp[data-theme=ivory] header .brand h1{letter-spacing:.11em!important;font-weight:800!important}
+html#renaxApp[data-theme=ivory] header .brand h1{letter-spacing:var(--studio-brand-tracking,.11em)!important;font-weight:800!important}
 html#renaxApp[data-theme=ivory] header .brand p span:last-child,html#renaxApp[data-theme=ivory] header .title-orange{color:#6d8741!important}
 html#renaxApp[data-theme=ivory] .brand-logo{filter:none!important;background:#173e37!important;border-radius:12px!important}
 html#renaxApp[data-theme=ivory] header .index2-header-btn{color:#254a3f!important;background:#eae6d8!important;border:1px solid #cbd3c5!important;border-radius:11px!important;min-width:39px}

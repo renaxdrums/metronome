@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "88993b005d1d48f0",
+  "revision": "bd2b5152d2843ed7",
   "resources": [
     {
       "path": "accessibility.css",
@@ -129,7 +129,7 @@
     },
     {
       "path": "avant-garde-theme.css",
-      "sha256": "1802691f1f890126c2aa406bc7af82e5d1665c5b6689355c59ebf8b72e6c2a0e",
+      "sha256": "9bf338598e191a93fc220fc855f19355b72f11371a849d3976be5ddd03d5ac5e",
       "text": true
     },
     {
@@ -154,7 +154,7 @@
     },
     {
       "path": "console-theme.css",
-      "sha256": "b7c7a70a25e35654da6c60376ec04183cb2a4a22dec13dfa9f7ec5f42c8615c8",
+      "sha256": "f514b4bf3a6940224e51fa3d9b4529a3c4a7809e5739c783c7b68145a275e1a0",
       "text": true
     },
     {
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "1206839afe7aaa072cf611a12858792364c512464232e0c82c17b733ee72d6ac",
+      "sha256": "1b24d18a8c19067c6ecff50bcb36b87b37e79026436d2a988eb2d0f473151cdd",
       "text": true
     },
     {
@@ -319,7 +319,7 @@
     },
     {
       "path": "ivory-theme.css",
-      "sha256": "2fc861b37fc442001a8964313354017e541215cc8085cc076ff8bcaad56bbeba",
+      "sha256": "bf5d0bc6d51e650f25d624641eba8a4b0e381db3aa8ef6f4c1485c06658ee5a7",
       "text": true
     },
     {
@@ -374,7 +374,7 @@
     },
     {
       "path": "mobile-landscape.css",
-      "sha256": "bf45858803a8ac92ac67dfff65a2d4bced5b09e6f425ab25e5c33f434680b093",
+      "sha256": "c868ebfcb04f85d3a1af823fd32ba39b0a668e42c3f1f632eea46343423a5521",
       "text": true
     },
     {
@@ -479,7 +479,7 @@
     },
     {
       "path": "renax-pulse-ivory.css",
-      "sha256": "1b0d07b0e0a847479ed2839bd85b27ee61022d5b771062b883f11fbd20123f4a",
+      "sha256": "03a2ce7ff88e38d63033e426cde758b28ed67c8e5af479da185bc34d473b097a",
       "text": true
     },
     {
@@ -569,7 +569,7 @@
     },
     {
       "path": "studio-system.css",
-      "sha256": "3a02540d125295cc5dfb4690b26b51d58deab28c35f44d9fe99b718dc26f043d",
+      "sha256": "6e1539eff2294154bf5290299982447c2c5e5caf69eaaa6ccdbd89b531a40075",
       "text": true
     },
     {
@@ -614,7 +614,7 @@
     },
     {
       "path": "tuner-interface.css",
-      "sha256": "6d818b206138f251e38087c9963e4aee5fb0595168a0dd3cc796792ebffa2a23",
+      "sha256": "8390555c7d44e021ed5efc8fd693d184fc4df82924d4b8cd1adf8e956f3586e9",
       "text": true
     },
     {

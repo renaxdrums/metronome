@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "fa56953957b53685",
+  "revision": "bb019233cf9b6832",
   "resources": [
     {
       "path": "accessibility.css",
@@ -154,7 +154,7 @@
     },
     {
       "path": "console-theme.css",
-      "sha256": "b51cf95e263b6027a29e678ca2772faaad5bcff0b9721aa21ffaf2e521d12e64",
+      "sha256": "2d03a6a796628f018b17de4256f2db030bf30cbd9557e32f17c456d07c73075a",
       "text": true
     },
     {
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "05af87159118f006432e8859fa2a693e7e9099f6f8d3e202497bcdb085b2abb5",
+      "sha256": "c4d7eaf5ab261930f82e935ffb8a0101b3b914a58dce8621583a26bb59244d35",
       "text": true
     },
     {
@@ -360,6 +360,16 @@
     {
       "path": "midi-export.js",
       "sha256": "2821c3234a7b724590f1faef1c1f79df39665efbb583de35a6db654a42814cd2",
+      "text": true
+    },
+    {
+      "path": "mobile-console.css",
+      "sha256": "37f98e0c6fd3e0d52dc836fad7b1895aa66dfc22a39b7246d8ec3b70c9a5ec5c",
+      "text": true
+    },
+    {
+      "path": "mobile-console.mjs",
+      "sha256": "c19e88d761bc34bf18f91a2504db17da69b7c23abec37d9b57d71802b44b601c",
       "text": true
     },
     {
@@ -598,6 +608,11 @@
       "text": true
     },
     {
+      "path": "vendor/hairline-turntable.js",
+      "sha256": "a502b376bd0d2db09e23cf2fd872e8039d6bed53250ecca76a948909ae708a16",
+      "text": true
+    },
+    {
       "path": "vendor/i18next-25.6.0.js",
       "sha256": "6077ce0b0640c89b0f163d9e86ed7467ea372b5bedf248b8dfec4c81dce3f5d5",
       "text": true
@@ -634,7 +649,7 @@
     },
     {
       "path": "workspace-layout.js",
-      "sha256": "5749fc26b90d29021b28577ec3e8bff817a8293473faa24a0912613a0e4f8664",
+      "sha256": "765f11969634448748a8ed2719dda1f8f9aaf6aa338f7035661e6d197af5559b",
       "text": true
     }
   ]

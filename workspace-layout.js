@@ -76,6 +76,9 @@
  const make=(className)=>{const element=document.createElement('div');element.className=className;return element;};
  const v6Body=make('v6-body'),v6Stage=make('v6-stage'),v6StageHead=make('v6-stage-head'),v6Music=make('v6-music-grid'),v6Signature=make('v6-signature'),v6Audio=make('v6-audio'),v6Sound=make('v6-audio-controls'),v6Transport=make('v6-transport'),v6Parking=make('v6-parking');
  v6Parking.hidden=true;
+ const portraitConsole=matchMedia('(max-width:700px) and (orientation:portrait)'),consoleQuick=make('console-quick'),tapHome=mountPoint(document.getElementById('tapBtn')),rangeHome=mountPoint(document.getElementById('tempoRangeExtend'));
+ const consoleActive=()=>portraitConsole.matches&&document.documentElement.dataset.theme==='dark';
+ const restoreConsole=()=>{restoreNode(tapHome,document.getElementById('tapBtn'));restoreNode(rangeHome,document.getElementById('tempoRangeExtend'));consoleQuick.remove();};
  const signatureLabel=document.createElement('span');signatureLabel.className='v6-signature-label';signatureLabel.textContent='Signature';v6Signature.append(signatureLabel);
  const settingsSummary=controls.querySelector('summary'),v6Title=document.createElement('span'),v6Summary=document.createElement('span');
  v6Title.className='v6-settings-label';v6Summary.className='v6-settings-summary';v6Summary.setAttribute('aria-hidden','true');v6Summary.setAttribute('data-no-translate','');
@@ -95,7 +98,12 @@
   appendOnce(visu,v6Body);
   if(controls.parentNode!==v6Body)v6Body.prepend(controls);
   appendOnce(controls,v6Music);
-  appendOnce(v6Music,musicGroups[0]);appendOnce(v6Music,v6Signature);appendOnce(v6Signature,signatureGroup);
+  if(consoleActive()){
+   if(consoleQuick.parentNode!==v6Body)v6Body.prepend(consoleQuick);
+   appendOnce(consoleQuick,musicGroups[0]);appendOnce(consoleQuick,v6Signature);
+   appendOnce(consoleQuick,document.getElementById('tapBtn'));appendOnce(v6Music,document.getElementById('tempoRangeExtend'));
+  }else{restoreConsole();appendOnce(v6Music,musicGroups[0]);appendOnce(v6Music,v6Signature);}
+  appendOnce(v6Signature,signatureGroup);
   appendOnce(v6StageHead,measureInfo);appendOnce(v6Parking,legacyToolbar);appendOnce(v6Stage,dialWrapper);
   appendOnce(v6Sound,musicGroups[1]);appendOnce(v6Sound,musicGroups[2]);appendOnce(v6Transport,group);appendOnce(v6Transport,timerGroup);
   if(desktop.matches)appendOnce(visu,v6Audio);
@@ -104,7 +112,7 @@
  }
  function leaveV6(){
   if(!controls.classList.contains('v6-music'))return;
-  document.body.classList.remove('v6-layout');controls.classList.remove('v6-music');
+  restoreConsole();document.body.classList.remove('v6-layout');controls.classList.remove('v6-music');
   settingsSummary.replaceChildren(...v6Title.childNodes);
   restoreNode(toolbarHome,legacyToolbar);restoreNode(dialHome,dialWrapper);restoreNode(infoHome,measureInfo);restoreNode(signatureHome,signatureGroup);restoreNode(timerHome,timerGroup);
   legacyToolbar.after(controls);
@@ -118,7 +126,7 @@
  signatureGroup.addEventListener('change',syncV6Summary);
  new MutationObserver(syncV6Summary).observe(document.getElementById('activeMeasureLabel'),{subtree:true,childList:true,characterData:true});
 
- const controlOpenByWorkspace=new Map();let shownWorkspace=null,wasDesktop=desktop.matches,v6Open=!matchMedia('(max-width:700px) and (max-height:700px) and (orientation:portrait)').matches;
+ const controlOpenByWorkspace=new Map();let shownWorkspace=null,wasDesktop=desktop.matches,v6Open=!consoleActive()&&!matchMedia('(max-width:700px) and (max-height:700px) and (orientation:portrait)').matches;
  function rememberControls(){if(shownWorkspace===null)return;if(controls.classList.contains('v6-music'))v6Open=controls.open;else if(!desktop.matches)controlOpenByWorkspace.set(shownWorkspace,controls.open);}
  function restoreControls(workspace){shownWorkspace=workspace;controls.open=workspace==='metronome'&&experience==='pro'&&items.length===6&&!shortLandscape.matches?v6Open:desktop.matches||(controlOpenByWorkspace.get(workspace)??false);}
  for(const id of items){const b=nav.querySelector('[data-workspace="'+id+'"]');b.onclick=()=>go(id);buttons.set(id,b);}
@@ -234,6 +242,7 @@
  const observer=new MutationObserver(sync);observer.observe(songTabs,{subtree:true,attributes:true,attributeFilter:['aria-selected']});observer.observe(multiTabs,{subtree:true,attributes:true,attributeFilter:['aria-selected']});observer.observe(nativeMode,{subtree:true,attributes:true,attributeFilter:['class']});
  new MutationObserver(place).observe(visu,{childList:true});window.addEventListener('resize',place);desktop.addEventListener('change',()=>{const settingsPanel=document.getElementById('index2SettingsPanel'),settingsBackdrop=document.getElementById('index2SettingsBackdrop');const settingsOpen=settingsPanel.classList.contains('open')||settingsPanel.classList.contains('mobile-active');if(!wasDesktop&&shownWorkspace!==null)rememberControls();wasDesktop=desktop.matches;restoreControls(page);place();if(!desktop.matches)switchTab(settingsOpen?'settings':page==='training'?'training':['sequence','multi','tracks'].includes(page)?'seq':'visu');if(settingsOpen){settingsPanel.classList.toggle('open',desktop.matches);settingsBackdrop.classList.toggle('open',desktop.matches);if(desktop.matches)settingsPanel.classList.remove('mobile-active');}requestAnimationFrame(()=>{resizeCanvas();updateRingRadius();});});
  controls.addEventListener('toggle',()=>{rememberControls();if(controls.classList.contains('v6-music')&&!controls.open){const preset=controls.querySelector('#workspacePresetBar');if(preset)preset.open=false;}syncTempoShortcut();requestAnimationFrame(()=>{resizeCanvas();updateRingRadius();});});
+ new MutationObserver(()=>{place();requestAnimationFrame(()=>{resizeCanvas();updateRingRadius();});}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
  shortLandscape.addEventListener('change',()=>{rememberControls();restoreControls(page);place();requestAnimationFrame(()=>{resizeCanvas();updateRingRadius();});});
  window.RENAX_WORKSPACE={go,get current(){return page;}};
  const restored=history.state?.renaxNavigation?.screen;

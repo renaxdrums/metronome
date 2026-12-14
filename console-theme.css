@@ -27,11 +27,11 @@ input:not([type=range]):not([type=checkbox]),select,.numbox-button{background:#2
 .tap-tempo-btn{background:#27292f!important;border:1px solid #3a3c43!important;color:var(--text)!important;border-radius:6px;font-weight:500}
 .tap-tempo-btn svg{stroke:var(--text-muted)}
 #trainTimer{color:var(--cyan);font-weight:600;font-variant-numeric:tabular-nums}
-#playBtn,#trainBtn{background:#173f49!important;border:1px solid #327b89!important;color:#c4f1f5!important;border-radius:6px!important;box-shadow:none!important}
-#playBtn:hover,#trainBtn:hover{background:#205360!important;border-color:var(--cyan)!important}
+#playBtn,#trainBtn{background:var(--console-play-bg,#173f49)!important;border:1px solid var(--console-play-border,#327b89)!important;color:var(--console-play-fg,#c4f1f5)!important;border-radius:var(--console-play-radius,6px)!important;box-shadow:none!important}
+#playBtn:hover,#trainBtn:hover{background:var(--console-play-hover,#205360)!important;border-color:var(--cyan)!important}
 #playBtn:focus-visible,#trainBtn:focus-visible{outline:2px solid var(--cyan)!important;outline-offset:3px;box-shadow:none!important}
 #playBtn::after{font-weight:600;letter-spacing:.1px}
-#playBtn.btn-cyan,#trainBtn.active{background:#1b505e!important;border-color:var(--cyan)!important}
+#playBtn.btn-cyan,#trainBtn.active{background:var(--console-play-active,#1b505e)!important;border-color:var(--cyan)!important}
 .measure-card,.song-section,.song-card,.playlist-choice,.song-block{background:#1b1e23;border-radius:7px;box-shadow:none}
 .measure-card.active,.measure-card.multi-track.active,.song-section.active,.song-block.active{background:var(--card-active-bg);border-color:#3b707c!important}
 .measure-card.playing{border-color:var(--cyan)!important}
@@ -75,7 +75,7 @@ input:not([type=range]):not([type=checkbox]),select,.numbox-button{background:#2
  #workspaceNav{gap:4px;padding:6px 0 10px}
  #workspaceNav button{background:transparent;border:0;border-bottom:2px solid transparent;border-radius:5px 5px 0 0;min-height:44px;padding:7px 3px;font-weight:500}
  #workspaceNav button[aria-selected=true]{background:#ffffff04;border-bottom-color:var(--cyan)}
- .main-grid>.panel-visu{padding:9px!important}
+ .main-grid>.panel-visu{padding:var(--console-panel-inset,9px)!important}
  #workspaceControls{background:#1a1b1f;border:1px solid #34363b;padding:10px;border-radius:8px}
  #workspaceControls:not([open]){padding:8px 10px}
  #workspaceControls>summary{font-weight:500;padding:0 0 8px}

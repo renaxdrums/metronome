@@ -74,7 +74,7 @@
 <link rel="stylesheet" href="multi-metronome.css?v=6bf342538e67">
   <link rel="stylesheet" href="workspace-layout.css?v=866b4fae4c92">
 <link rel="stylesheet" href="pro-interface.css?v=58585adca440">
-<link rel="stylesheet" href="console-theme.css?v=b51cf95e263b">
+<link rel="stylesheet" href="console-theme.css?v=2d03a6a79662">
 <link rel="stylesheet" href="entry-13.css?v=20b69b1b6a58"><link id="appearance-theme" rel="stylesheet" href="appearance-theme.css?v=b519ea612c4b">
 <link id="light-readability20" rel="stylesheet" href="entry-light-readability20.css?v=f6b6aafc402d">
 <link id="settings-palette24" rel="stylesheet" href="entry-settings-palette24.css?v=86c3933cfed1">
@@ -92,6 +92,7 @@
 <link rel="stylesheet" href="poly-layout.css?v=4b53ae5e2629">
 <link rel="stylesheet" href="tuner-fit.css?v=595254bcedb6">
 <link rel="stylesheet" href="header-pro-layout.css?v=443dbba510e4">
+<link rel="stylesheet" href="mobile-console.css?v=37f98e0c6fd3">
 </head>
 <body>
 <div id="renaxArrival" aria-hidden="true" data-no-translate>
@@ -614,7 +615,7 @@ new MutationObserver(sync).observe(bpmDisplay,{childList:true});new MutationObse
 <script src="interface-locales.js?v=afc452e856ed"></script>
 <link rel="stylesheet" href="interface-language.css?v=3995c298df9e">
 <script src="interface-language.js?v=291439ae445e"></script>
-<script src="workspace-layout.js?v=5749fc26b90d"></script>
+<script src="workspace-layout.js?v=765f11969634"></script>
 <script src="header-pro-layout.js?v=1f77cfcf81e8"></script>
 <script type="module" src="musician-tools.mjs?v=c16764a7017b"></script>
 <script src="avant-garde-motion.js?v=502d1d826916"></script>
@@ -668,6 +669,7 @@ window.addEventListener('storage',e=>{if(e.key==='renax-appearance')apply(e.newV
 apply(root.dataset.selectedTheme||root.dataset.theme);
 })();
 </script>
+<script type="module" src="mobile-console.mjs?v=c19e88d761bc"></script>
 </body>
 </html>
 

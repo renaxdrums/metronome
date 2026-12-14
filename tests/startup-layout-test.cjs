@@ -65,7 +65,10 @@ const { start, save } = require('./audio-harness.cjs');
           return {
             active: document.body.classList.contains('v6-layout'),
             open: settings.open,
-            signature: settings.contains(document.getElementById('metroSigGroup')),
+            signature: (document.querySelector('.console-quick') || settings).contains(
+              document.getElementById('metroSigGroup'),
+            ),
+            directTempo: !!document.querySelector('.console-quick #bpmDisplay'),
             presets: settings.contains(document.getElementById('workspacePresetBar')),
             audio: !!document.getElementById('soundBank').closest('.v6-audio'),
             transport: !!document.getElementById('playBtn').closest('.v6-audio'),
@@ -80,8 +83,10 @@ const { start, save } = require('./audio-harness.cjs');
             icons: box('#headerAccountActions'),
           };
         });
-        for (const key of ['active', 'open', 'signature', 'presets', 'audio', 'transport', 'timer'])
+        for (const key of ['active', 'signature', 'presets', 'audio', 'transport', 'timer'])
           assert.equal(v6[key], true, 'V6 ' + key);
+        assert.equal(v6.directTempo, width === 390 && theme === 'dark');
+        assert.equal(v6.open, !v6.directTempo);
         assert(v6.play.height > 0 && v6.play.bottom <= 901, 'Playback stays inside the viewport');
         if (width === 390) {
           assert(v6.tuner.bottom <= v6.icons.top + 1, 'Tuner above app icons on mobile');
@@ -92,7 +97,7 @@ const { start, save } = require('./audio-harness.cjs');
           assert(v6.settings.bottom <= v6.stage.top + 1);
         } else assert(v6.settings.right <= v6.stage.left + 1);
         const summary = p.locator('#workspaceControls>summary');
-        await summary.click();
+        if (v6.open) await summary.click();
         await p.waitForFunction(() => !document.getElementById('workspaceControls').open);
         if (width === 1440) {
           const label = p.locator('.v6-settings-label');
@@ -173,7 +178,11 @@ const { start, save } = require('./audio-harness.cjs');
           };
         });
       const initial = await geometry();
-      assert.equal(initial.open, height > 700, JSON.stringify({ width, height, theme, initial }));
+      assert.equal(
+        initial.open,
+        height > 700 && theme !== 'dark',
+        JSON.stringify({ width, height, theme, initial }),
+      );
       for (const open of [initial.open, !initial.open]) {
         if ((await geometry()).open !== open) await summary.click();
         await p.waitForFunction(

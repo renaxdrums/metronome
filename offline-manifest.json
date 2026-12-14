@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "bd2b5152d2843ed7",
+  "revision": "3c46123673172051",
   "resources": [
     {
       "path": "accessibility.css",
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "1b24d18a8c19067c6ecff50bcb36b87b37e79026436d2a988eb2d0f473151cdd",
+      "sha256": "0927451991eade77df44a54513c45b91d0819cc21d676d42376986e16f47d067",
       "text": true
     },
     {
@@ -479,7 +479,7 @@
     },
     {
       "path": "renax-pulse-ivory.css",
-      "sha256": "03a2ce7ff88e38d63033e426cde758b28ed67c8e5af479da185bc34d473b097a",
+      "sha256": "6a231f0ecb4f57699e9f8265e27dc833226016fd0429660d4db8cffe63f526c2",
       "text": true
     },
     {
@@ -569,7 +569,7 @@
     },
     {
       "path": "studio-system.css",
-      "sha256": "6e1539eff2294154bf5290299982447c2c5e5caf69eaaa6ccdbd89b531a40075",
+      "sha256": "a0457554960455f48d5c0c5be0fbe6b5b767e3f22840f3c38971dabedeb08ec3",
       "text": true
     },
     {
@@ -679,7 +679,7 @@
     },
     {
       "path": "workspace-layout.js",
-      "sha256": "c7c8ed6d0434daa0a98d4292c75434f7f82183cf9b5e79e6273071adc868276c",
+      "sha256": "0aa342887ad8a0e44ce45647a682780d0c84e03803449f1908d399539e7291a2",
       "text": true
     }
   ]

@@ -74,7 +74,9 @@
  const signatureLabel=document.createElement('span');signatureLabel.className='studio-metric-label';signatureLabel.textContent='Signature';
  measureInfo.classList.add('studio-metric');
  measureInfo.prepend(signatureLabel);
- stageHead.append(document.getElementById('activeMeasureLabel'));
+ // A measure readout belongs to the instrument, not to the app navigation.
+ // Reuse the original view and edit tools; the notation editor stays in the dial wrapper.
+ stageHead.append(document.getElementById('scoreViewSwitch'),document.getElementById('activeMeasureLabel'),dialWrapper.querySelector('.reset-undo-tools'));
  visu.insertBefore(stageHead,dialWrapper);
  studioDeck.prepend(musicGroups[0]);studioDeck.append(musicGroups[1],musicGroups[2]);
  const range=document.getElementById('tempoRangeExtend');legacyGrid.append(range);
@@ -198,8 +200,7 @@
    appendOnce(playBtn.parentNode,chooseTrack);
    if(studioTransport.parentNode!==footer)footer.insertBefore(studioTransport,footer.querySelector('.footer-right'));
   }
-  if(desktop.matches){if(stageHead.parentNode!==visu)visu.insertBefore(stageHead,dialWrapper);}
-  else if(stageHead.parentNode!==studioWorkbar)studioWorkbar.prepend(stageHead);
+  if(stageHead.parentNode!==visu)visu.insertBefore(stageHead,dialWrapper);
   if(studioOptions.nextElementSibling!==footer)footer.before(studioOptions);
   syncTempoShortcut();syncStudioTitle();syncTrackAction();
   // Empty measures belong only to Sequencer, never to Training.

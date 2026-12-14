@@ -23,6 +23,11 @@ async function geometry(p) {
       stage: box('.panel-visu'),
       circle: box('#sequencerContainer'),
       measure: box('.studio-stage-head'),
+      caption: box('#activeMeasureLabel'),
+      viewSwitch: box('#scoreViewSwitch'),
+      editTools: box('.reset-undo-tools'),
+      workbar: box('.studio-workbar'),
+      measureInStage: document.querySelector('.panel-visu').contains(document.getElementById('activeMeasureLabel')),
       settings: box('#workspaceControls>summary'),
       tempo: box('.workspace-tempo-group'),
       metric: box('.studio-metric'),
@@ -87,7 +92,12 @@ async function verifyWorkspaces(p, width, height, theme, capture) {
         g.circle.bottom <= g.stage.bottom + 1,
       where,
     );
-    assert(g.measure.bottom <= g.circle.top + 1, where);
+    assert(g.measureInStage && g.measure && g.caption && g.viewSwitch && g.editTools, where);
+    assert(g.measure.top >= g.stage.top && g.measure.bottom <= g.circle.top + 1, where);
+    assert(near(g.caption.left + g.caption.width / 2, g.stage.left + g.stage.width / 2), where);
+    assert(near(g.circle.left + g.circle.width / 2, g.stage.left + g.stage.width / 2), where);
+    assert(g.viewSwitch.right <= g.caption.left && g.caption.right <= g.editTools.left, where);
+    assert(near(g.viewSwitch.top, g.editTools.top) && near(g.viewSwitch.height, g.editTools.height), where);
     assert(
       g.play.height >= 40 &&
         g.play.bottom <= height + 1 &&
@@ -131,12 +141,19 @@ async function verifyWorkspaces(p, width, height, theme, capture) {
           where,
         );
       assert(g.bank.bottom <= g.tempo.top + 1 && g.volume.bottom <= g.tempo.top + 1, where);
-      assert(g.stage.top >= g.measure.bottom - 1 && g.stage.bottom <= g.settings.top + 1, where);
+      assert(g.stage.bottom <= g.settings.top + 1, where);
+      if (name === 'Métronome') assert.equal(g.workbar, null, where);
+      else assert(g.workbar && g.workbar.bottom <= g.stage.top + 1, where);
     }
     if (ref) {
-      for (const k of ['nav', 'deck', 'main', 'play', 'transport'])
+      for (const k of ['nav', 'deck', 'play', 'transport'])
         for (const axis of ['x', 'y', 'width', 'height'])
           assert(near(g[k][axis], ref[k][axis]), 'Shared position ' + k + ' ' + where);
+      for (const axis of ['x', 'width', 'bottom'])
+        assert(near(g.main[axis], ref.main[axis]), 'Shared instrument bounds ' + where);
+      if (mobile) {
+        assert(near(g.main.top - ref.main.top, g.workbar.height + 4, 2), 'Only the editor selector uses extra height ' + where);
+      } else assert(near(g.main.top, ref.main.top), where);
     } else ref = g;
     if (capture)
       await p.screenshot({

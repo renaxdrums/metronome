@@ -74,7 +74,7 @@ html#renaxApp[data-theme=ivory] body:not(.poly-mode) .panel-visu:not(.score-view
  pointer-events:none;z-index:0;
 }
 html#renaxApp[data-theme=ivory] body:not(.poly-mode) .sequencer-container .beat-divider{opacity:.19!important;background:#8fa69a!important}
-html#renaxApp[data-theme=ivory] .beat-number{color:#173e37!important;text-shadow:none!important;font-weight:750!important;font-size:clamp(37px,7.5vmin,88px)!important;letter-spacing:-.06em}
+html#renaxApp[data-theme=ivory] .beat-number{color:#173e37!important;text-shadow:none!important;font-weight:750!important;font-size:var(--studio-beat-size,clamp(37px,7.5vmin,88px))!important;letter-spacing:-.06em}
 html#renaxApp[data-theme=ivory] .beat-number.pulse{color:#276976!important}
 html#renaxApp[data-theme=ivory] .step{border-radius:50%!important;box-shadow:0 0 0 3px #faf9f3!important}
 html#renaxApp[data-theme=ivory] .step[data-state="0"]{background:#adbdb1!important;border:1px solid #81968b!important}
@@ -382,12 +382,12 @@ html#renaxApp[data-theme=ivory] .panel-visu :is(
 /* Mobile: the 44px view selector needs its own vertical space. Otherwise
    beat 1 slides *underneath* the selector when the viewport height drops. */
 @media(max-width:1100px){
- html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) .sequencer-wrapper{
+ html#renaxApp[data-theme=ivory] body:not([data-studio=unified]):not([data-workspace=metronome]) .panel-visu:not(.score-view) .sequencer-wrapper{
   display:flex!important;flex-direction:column!important;
   align-items:center!important;justify-content:flex-start!important;
   min-height:0!important;max-width:100%!important;
  }
- html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) #sequencerContainer{
+ html#renaxApp[data-theme=ivory] body:not([data-studio=unified]):not([data-workspace=metronome]) .panel-visu:not(.score-view) #sequencerContainer{
   flex:0 1 auto!important;
   width:min(100%,max(72px,calc(100cqh - 68px)))!important;
   max-width:100%!important;max-height:calc(100cqh - 55px)!important;
@@ -466,11 +466,11 @@ html#renaxApp[data-theme=ivory] .panel-visu :is(
   overflow-y:auto!important;overflow-x:hidden!important;
   scrollbar-width:thin!important;
  }
- html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) .sequencer-wrapper{
+ html#renaxApp[data-theme=ivory] body:not([data-studio=unified]):not([data-workspace=metronome]) .panel-visu:not(.score-view) .sequencer-wrapper{
   flex:0 0 246px!important;height:246px!important;min-height:246px!important;
   overflow:hidden!important;
  }
- html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) #sequencerContainer{
+ html#renaxApp[data-theme=ivory] body:not([data-studio=unified]):not([data-workspace=metronome]) .panel-visu:not(.score-view) #sequencerContainer{
   width:min(100%,calc(100cqw - 24px),190px)!important;
   max-height:190px!important;margin:auto!important;
  }
@@ -495,7 +495,7 @@ html#renaxApp[data-theme=ivory] .panel-visu :is(
 
 /* The view selector consumes its own row. Fit the complete dial in the
    remaining two-dimensional space, including beat-marker clearance. */
-html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) .sequencer-wrapper{
+html#renaxApp[data-theme=ivory] body:not([data-studio=unified]):not([data-workspace=metronome]) .panel-visu:not(.score-view) .sequencer-wrapper{
  display:flex!important;flex-direction:column!important;
  align-items:center!important;justify-content:var(--studio-dial-align,flex-start)!important;
  container-type:size;width:100%!important;min-width:0!important;min-height:0!important;
@@ -507,7 +507,7 @@ html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]):not([data-s
  min-height:var(--studio-score-tools-height,44px)!important;height:var(--studio-score-tools-height,44px)!important;max-height:var(--studio-score-tools-height,44px)!important;
  flex:0 0 var(--studio-score-tools-height,44px)!important;margin:0!important;padding-right:var(--studio-score-tools-padding,48px)!important;
 }
-html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) #sequencerContainer{
+html#renaxApp[data-theme=ivory] body:not([data-studio=unified]):not([data-workspace=metronome]) .panel-visu:not(.score-view) #sequencerContainer{
  order:1!important;position:relative!important;inset:auto!important;
  flex:0 0 auto!important;box-sizing:border-box!important;
  width:max(0px,min(calc(100cqw - 24px),calc(100cqh - var(--ivory-dial-clearance,72px)),var(--seq-size)))!important;
@@ -541,7 +541,7 @@ html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu
  html#renaxApp[data-theme=ivory] .panel-visu:not(.score-view){
   overflow-y:auto!important;
  }
- html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) .sequencer-wrapper{
+ html#renaxApp[data-theme=ivory] body:not([data-studio=unified]):not([data-workspace=metronome]) .panel-visu:not(.score-view) .sequencer-wrapper{
   flex:1 0 var(--ivory-poly-min-height,248px)!important;min-height:var(--ivory-poly-min-height,248px)!important;
  }
 }

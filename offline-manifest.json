@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "238cb887dc3671f3",
+  "revision": "fa56953957b53685",
   "resources": [
     {
       "path": "accessibility.css",
@@ -279,7 +279,7 @@
     },
     {
       "path": "header-pro-layout.css",
-      "sha256": "1bcb06e7bcb2aa5e41d675c0a6d44452fb5814d0cae97c253182b1d6ae95e991",
+      "sha256": "443dbba510e4121b5df704dfdbeac7f65b6c7bb2fd8022008d2eb6f9ff119abc",
       "text": true
     },
     {
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "8db1e95ea98d6b66a24544810e6fdfdac1fa1bbfa47ad256cfea6305502b180d",
+      "sha256": "05af87159118f006432e8859fa2a693e7e9099f6f8d3e202497bcdb085b2abb5",
       "text": true
     },
     {
@@ -629,12 +629,12 @@
     },
     {
       "path": "workspace-layout.css",
-      "sha256": "32b9ec169f97833b2eda736e3425f1169a03aca001b8160455ec088f00c366c4",
+      "sha256": "866b4fae4c92e4eb3e72209ca3844a6737ae3509de65baf742aa1f2e024256ec",
       "text": true
     },
     {
       "path": "workspace-layout.js",
-      "sha256": "0abcf2ac57b6cb6127f2b6b9aa5d4fa6675ad868aa07b8eb5a1ddfdf61f42f2a",
+      "sha256": "5749fc26b90d29021b28577ec3e8bff817a8293473faa24a0912613a0e4f8664",
       "text": true
     }
   ]

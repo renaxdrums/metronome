@@ -118,7 +118,7 @@
  signatureGroup.addEventListener('change',syncV6Summary);
  new MutationObserver(syncV6Summary).observe(document.getElementById('activeMeasureLabel'),{subtree:true,childList:true,characterData:true});
 
- const controlOpenByWorkspace=new Map();let shownWorkspace=null,wasDesktop=desktop.matches,v6Open=true;
+ const controlOpenByWorkspace=new Map();let shownWorkspace=null,wasDesktop=desktop.matches,v6Open=!matchMedia('(max-width:700px) and (max-height:700px) and (orientation:portrait)').matches;
  function rememberControls(){if(shownWorkspace===null)return;if(controls.classList.contains('v6-music'))v6Open=controls.open;else if(!desktop.matches)controlOpenByWorkspace.set(shownWorkspace,controls.open);}
  function restoreControls(workspace){shownWorkspace=workspace;controls.open=workspace==='metronome'&&experience==='pro'&&items.length===6&&!shortLandscape.matches?v6Open:desktop.matches||(controlOpenByWorkspace.get(workspace)??false);}
  for(const id of items){const b=nav.querySelector('[data-workspace="'+id+'"]');b.onclick=()=>go(id);buttons.set(id,b);}

@@ -124,6 +124,108 @@ const { start, save } = require('./audio-harness.cjs');
         runs.push({ width, theme, ...result, errors });
         await p.close();
       }
+    // A phone can have a much shorter usable viewport than its physical display.
+    // Exercise both disclosure states on real DOM geometry, including all themes.
+    for (const [width, height, theme] of [
+      [320, 740, 'dark'],
+      [360, 640, 'dark'],
+      [360, 640, 'light'],
+      [360, 640, 'ivory'],
+      [360, 640, 'avant'],
+      [390, 844, 'dark'],
+      [430, 932, 'dark'],
+    ]) {
+      const p = await h.browser.newPage({ viewport: { width, height }, hasTouch: true });
+      await p.addInitScript((theme) => localStorage.setItem('renax-appearance', theme), theme);
+      await p.goto(h.url);
+      await p.waitForFunction(
+        () =>
+          window.RENAX_WORKSPACE &&
+          !document.documentElement.hasAttribute('data-workspace-loading'),
+      );
+      const summary = p.locator('#workspaceControls>summary');
+      const stage = p.locator('.v6-stage');
+      const geometry = () =>
+        p.evaluate(() => {
+          const box = (selector) =>
+            document.querySelector(selector).getBoundingClientRect().toJSON();
+          return {
+            open: document.getElementById('workspaceControls').open,
+            tabs: [...document.querySelectorAll('#workspaceNav button')].map((e) =>
+              e.getBoundingClientRect().toJSON(),
+            ),
+            stage: box('.v6-stage'),
+            circle: box('#sequencerContainer'),
+            measure: box('.v6-stage-head'),
+            main: box('.main-grid'),
+            audio: box('.v6-audio'),
+            play: box('#playBtn'),
+            transport: box('.v6-transport'),
+            timer: box('#workspaceTimer'),
+            timerLabel: box('.v6-transport .workspace-timer-label'),
+            timerValue: box('#trainTimer'),
+            bank: box('.v6-audio-controls .numbox-button'),
+            volume: box('.v6-audio-controls .volume-row'),
+            audioLabels: [
+              ...document.querySelectorAll('.v6-audio-controls .control-group > label'),
+            ].map((e) => e.getBoundingClientRect().toJSON()),
+            overflow: document.documentElement.scrollWidth > innerWidth,
+          };
+        });
+      const initial = await geometry();
+      assert.equal(initial.open, height > 700, JSON.stringify({ width, height, theme, initial }));
+      for (const open of [initial.open, !initial.open]) {
+        if ((await geometry()).open !== open) await summary.click();
+        await p.waitForFunction(
+          (open) => document.getElementById('workspaceControls').open === open,
+          open,
+        );
+        await stage.scrollIntoViewIfNeeded();
+        await p.waitForFunction(
+          () => document.getElementById('sequencerContainer').offsetWidth >= 160,
+        );
+        await p.locator('#sequencerContainer').scrollIntoViewIfNeeded();
+        const g = await geometry();
+        assert(!g.overflow, JSON.stringify({ width, height, theme, g }));
+        assert.equal(g.tabs.length, 6);
+        for (const [i, tab] of g.tabs.entries()) {
+          assert(Math.abs(tab.width - g.tabs[0].width) <= 1, JSON.stringify(g.tabs));
+          assert(Math.abs(tab.height - g.tabs[0].height) <= 1, JSON.stringify(g.tabs));
+          assert(Math.abs(tab.left - g.tabs[i % 3].left) <= 1, JSON.stringify(g.tabs));
+          assert(Math.abs(tab.top - g.tabs[i < 3 ? 0 : 3].top) <= 1, JSON.stringify(g.tabs));
+        }
+        assert(Math.abs(g.tabs[3].top - g.tabs[0].bottom - 5) <= 1, JSON.stringify(g.tabs));
+        for (const i of [1, 2, 4, 5]) {
+          assert(Math.abs(g.tabs[i].left - g.tabs[i - 1].right - 5) <= 1, JSON.stringify(g.tabs));
+        }
+        assert(g.stage.height >= 219, JSON.stringify({ width, height, theme, g }));
+        assert(g.circle.height >= 160 && g.circle.width >= 160, JSON.stringify(g));
+        assert(g.measure.bottom <= g.circle.top + 1, JSON.stringify(g));
+        assert(g.play.height >= 40 && g.play.bottom <= height + 1, JSON.stringify(g));
+        assert(Math.abs(g.play.left + g.play.width / 2 - width / 2) <= 1, JSON.stringify(g));
+        assert(g.timer.left >= g.play.right - 1, JSON.stringify(g));
+        assert(g.timerLabel.right <= g.audio.right + 1, JSON.stringify(g));
+        assert(g.timerValue.right <= g.audio.right + 1, JSON.stringify(g));
+        assert(g.timerValue.left >= g.play.right - 1, JSON.stringify(g));
+        assert(Math.abs(g.bank.width - g.volume.width) <= 1, JSON.stringify(g));
+        assert(Math.abs(g.bank.top - g.volume.top) <= 1, JSON.stringify(g));
+        assert.equal(g.audioLabels.length, 2);
+        assert(Math.abs(g.audioLabels[0].top - g.audioLabels[1].top) <= 1, JSON.stringify(g));
+        assert(g.audio.height <= 132, JSON.stringify(g));
+        assert(g.audio.top >= g.main.bottom - 1, JSON.stringify(g));
+        assert(
+          g.circle.top >= g.main.top - 1 && g.circle.bottom <= g.main.bottom + 1,
+          JSON.stringify(g),
+        );
+        await p.screenshot({
+          path:
+            (process.env.TEST_OUTPUT_DIR || 'tests/results') +
+            `/v6-phone-${width}-${height}-${theme}-${open ? 'open' : 'closed'}.png`,
+          animations: 'disabled',
+        });
+      }
+      await p.close();
+    }
     // A presentation script failure cannot leave the working core permanently hidden.
     const p = await h.browser.newPage();
     await p.route('**/workspace-layout.js*', (r) => r.abort());

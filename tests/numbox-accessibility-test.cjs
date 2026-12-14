@@ -102,14 +102,16 @@ async function checkSoundMenuForeground(h,proof,errors) {
      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
      console.log('SOUND_MENU scenario',JSON.stringify({viewport,theme,workspace}));
      const trigger=page.locator('.sound-bank-cards .numbox-button');
-     // V6 moves the same bank outside main-grid on portrait phones. Check
-     // the real host, preserving the old auto-z-index invariant elsewhere.
+     // V6 moves the same bank outside main-grid on portrait phones. Dark
+     // console places it immediately under navigation; other themes retain the footer.
      const legacyHost=page.locator('.main-grid>.panel:has(.sound-bank-cards)');
      const movedToFooter=await trigger.evaluate(e=>!!e.closest('footer .v6-audio'));
-     const host=movedToFooter?page.locator('footer:has(.sound-bank-cards)'):legacyHost;
+     const movedBelowNav=await trigger.evaluate(e=>document.getElementById('workspaceNav').nextElementSibling?.contains(e));
+     if(viewport.width===390&&theme==='dark'&&workspace==='metronome')assert(movedBelowNav,'Sound bank is directly below navigation');
+     const host=movedBelowNav?page.locator('body > .v6-audio-controls:has(.sound-bank-cards)'):movedToFooter?page.locator('footer:has(.sound-bank-cards)'):legacyHost;
      assert.equal(await host.count(),1,'Sound bank has exactly one layout host');
      const initialZ=await host.evaluate(panel=>getComputedStyle(panel).zIndex);
-     if(!movedToFooter)assert.equal(initialZ,'auto');
+     if(!movedToFooter&&!movedBelowNav)assert.equal(initialZ,'auto');
      await trigger.click();
      await page.waitForFunction(()=>document.querySelector('.sound-bank-cards.open .numbox-menu')?.style.top);
      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));

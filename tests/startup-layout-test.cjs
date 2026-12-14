@@ -70,7 +70,16 @@ const { start, save } = require('./audio-harness.cjs');
             ),
             directTempo: !!document.querySelector('.console-quick #bpmDisplay'),
             presets: settings.contains(document.getElementById('workspacePresetBar')),
-            audio: !!document.getElementById('soundBank').closest('.v6-audio'),
+            audio: !!document.getElementById('soundBank').closest('.v6-audio-controls'),
+            audioBelowNav: document
+              .getElementById('workspaceNav')
+              .nextElementSibling?.contains(document.getElementById('soundBank')),
+            utilityButtons: [
+              '#toolSwitchLink',
+              '#fullscreenBtn',
+              '#index2SettingsBtn',
+              '#directAccountBtn',
+            ].map(box),
             transport: !!document.getElementById('playBtn').closest('.v6-audio'),
             timer: !!document.getElementById('trainTimer').closest('.v6-audio'),
             settings: box('#workspaceControls'),
@@ -87,13 +96,31 @@ const { start, save } = require('./audio-harness.cjs');
           assert.equal(v6[key], true, 'V6 ' + key);
         assert.equal(v6.directTempo, width === 390 && theme === 'dark');
         assert.equal(v6.open, !v6.directTempo);
+        assert.equal(!!v6.audioBelowNav, v6.directTempo);
         assert(v6.play.height > 0 && v6.play.bottom <= 901, 'Playback stays inside the viewport');
         if (width === 390) {
-          assert(v6.tuner.bottom <= v6.icons.top + 1, 'Tuner above app icons on mobile');
-          assert(
-            Math.abs(v6.tabs[0].top - v6.tabs[2].top) < 2 && v6.tabs[3].top > v6.tabs[0].top,
-            'Six tabs in two rows',
-          );
+          if (v6.directTempo) {
+            for (const icon of v6.utilityButtons) {
+              assert(
+                Math.abs(icon.top - v6.utilityButtons[0].top) <= 1,
+                'Utility icons share one row',
+              );
+              assert(
+                Math.abs(icon.width - 44) <= 1 && Math.abs(icon.height - 44) <= 1,
+                'Equal utility targets',
+              );
+            }
+            assert(
+              v6.tabs.every((tab) => Math.abs(tab.top - v6.tabs[0].top) <= 1),
+              'Six tabs in one row',
+            );
+          } else {
+            assert(v6.tuner.bottom <= v6.icons.top + 1, 'Tuner above app icons on mobile');
+            assert(
+              Math.abs(v6.tabs[0].top - v6.tabs[2].top) < 2 && v6.tabs[3].top > v6.tabs[0].top,
+              'Six tabs in two rows',
+            );
+          }
           assert(v6.settings.bottom <= v6.stage.top + 1);
         } else assert(v6.settings.right <= v6.stage.left + 1);
         const summary = p.locator('#workspaceControls>summary');
@@ -134,13 +161,19 @@ const { start, save } = require('./audio-harness.cjs');
     for (const [width, height, theme] of [
       [320, 740, 'dark'],
       [360, 640, 'dark'],
+      [393, 652, 'dark'],
+      [412, 684, 'dark'],
       [360, 640, 'light'],
       [360, 640, 'ivory'],
       [360, 640, 'avant'],
       [390, 844, 'dark'],
       [430, 932, 'dark'],
     ]) {
-      const p = await h.browser.newPage({ viewport: { width, height }, hasTouch: true });
+      const p = await h.browser.newPage({
+        viewport: { width, height },
+        hasTouch: true,
+        isMobile: true,
+      });
       await p.addInitScript((theme) => localStorage.setItem('renax-appearance', theme), theme);
       await p.goto(h.url);
       await p.waitForFunction(
@@ -156,6 +189,19 @@ const { start, save } = require('./audio-harness.cjs');
             document.querySelector(selector).getBoundingClientRect().toJSON();
           return {
             open: document.getElementById('workspaceControls').open,
+            nav: box('#workspaceNav'),
+            soundStrip: box('.v6-audio-controls'),
+            soundBelowNav: document
+              .getElementById('workspaceNav')
+              .nextElementSibling?.classList.contains('v6-audio-controls'),
+            figure: document.querySelector('.console-signal-figure')
+              ? box('.console-signal-figure')
+              : null,
+            transportRows: getComputedStyle(document.querySelector('.v6-transport'))
+              .gridTemplateRows,
+            iconSizes: [...document.querySelectorAll('#workspaceNav button svg')].map((e) =>
+              e.getBoundingClientRect().toJSON(),
+            ),
             tabs: [...document.querySelectorAll('#workspaceNav button')].map((e) =>
               e.getBoundingClientRect().toJSON(),
             ),
@@ -200,12 +246,55 @@ const { start, save } = require('./audio-harness.cjs');
         for (const [i, tab] of g.tabs.entries()) {
           assert(Math.abs(tab.width - g.tabs[0].width) <= 1, JSON.stringify(g.tabs));
           assert(Math.abs(tab.height - g.tabs[0].height) <= 1, JSON.stringify(g.tabs));
-          assert(Math.abs(tab.left - g.tabs[i % 3].left) <= 1, JSON.stringify(g.tabs));
-          assert(Math.abs(tab.top - g.tabs[i < 3 ? 0 : 3].top) <= 1, JSON.stringify(g.tabs));
+          if (theme === 'dark') {
+            assert(Math.abs(tab.top - g.tabs[0].top) <= 1, JSON.stringify(g.tabs));
+            assert(tab.width >= 44 && tab.height >= 44, 'Equal usable icon targets');
+            assert(
+              Math.abs(g.iconSizes[i].width - 22) <= 1 && Math.abs(g.iconSizes[i].height - 22) <= 1,
+              'Equal icon dimensions',
+            );
+          } else {
+            assert(Math.abs(tab.left - g.tabs[i % 3].left) <= 1, JSON.stringify(g.tabs));
+            assert(Math.abs(tab.top - g.tabs[i < 3 ? 0 : 3].top) <= 1, JSON.stringify(g.tabs));
+          }
         }
-        assert(Math.abs(g.tabs[3].top - g.tabs[0].bottom - 5) <= 1, JSON.stringify(g.tabs));
-        for (const i of [1, 2, 4, 5]) {
-          assert(Math.abs(g.tabs[i].left - g.tabs[i - 1].right - 5) <= 1, JSON.stringify(g.tabs));
+        if (theme === 'dark') {
+          for (const i of [1, 2, 3, 4, 5])
+            assert(Math.abs(g.tabs[i].left - g.tabs[i - 1].right - 4) <= 1, JSON.stringify(g.tabs));
+          assert(
+            g.soundBelowNav &&
+              g.soundStrip.top >= g.nav.bottom - 1 &&
+              g.soundStrip.bottom <= g.main.top + 1,
+            JSON.stringify(g),
+          );
+          assert(g.soundStrip.height <= 56, 'One horizontal sound strip');
+          assert(g.transportRows.trim().split(/\s+/).length === 1, 'Transport uses one row');
+          assert(
+            Math.abs(g.play.top + g.play.height / 2 - g.timer.top - g.timer.height / 2) <= 2,
+            JSON.stringify(g),
+          );
+          assert(
+            g.figure &&
+              Math.abs(g.play.top + g.play.height / 2 - g.figure.top - g.figure.height / 2) <= 2,
+            JSON.stringify(g),
+          );
+          assert(g.audio.height <= 62, 'Compact transport');
+          // Reproduce reordered native controls after fullscreen/resize. Must not add a row.
+          await p.evaluate(() => {
+            const t = document.querySelector('.v6-transport');
+            t.append(t.querySelector('.visu-bottom'));
+          });
+          const moved = await geometry();
+          for (const key of ['play', 'timer', 'figure', 'audio', 'stage', 'circle'])
+            assert.deepEqual(
+              moved[key],
+              g[key],
+              'Stable transport when native children are reordered',
+            );
+        } else {
+          assert(Math.abs(g.tabs[3].top - g.tabs[0].bottom - 5) <= 1, JSON.stringify(g.tabs));
+          for (const i of [1, 2, 4, 5])
+            assert(Math.abs(g.tabs[i].left - g.tabs[i - 1].right - 5) <= 1, JSON.stringify(g.tabs));
         }
         assert(g.stage.height >= 219, JSON.stringify({ width, height, theme, g }));
         assert(g.circle.height >= 160 && g.circle.width >= 160, JSON.stringify(g));

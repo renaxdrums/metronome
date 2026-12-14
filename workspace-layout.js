@@ -78,7 +78,7 @@
  v6Parking.hidden=true;
  const portraitConsole=matchMedia('(max-width:700px) and (orientation:portrait)'),consoleQuick=make('console-quick'),tapHome=mountPoint(document.getElementById('tapBtn')),rangeHome=mountPoint(document.getElementById('tempoRangeExtend'));
  const consoleActive=()=>portraitConsole.matches&&document.documentElement.dataset.theme==='dark';
- const restoreConsole=()=>{restoreNode(tapHome,document.getElementById('tapBtn'));restoreNode(rangeHome,document.getElementById('tempoRangeExtend'));consoleQuick.remove();};
+ const restoreConsole=()=>{restoreNode(tapHome,document.getElementById('tapBtn'));restoreNode(rangeHome,document.getElementById('tempoRangeExtend'));consoleQuick.remove();if(v6Sound.parentNode!==v6Audio)v6Audio.prepend(v6Sound);};
  const signatureLabel=document.createElement('span');signatureLabel.className='v6-signature-label';signatureLabel.textContent='Signature';v6Signature.append(signatureLabel);
  const settingsSummary=controls.querySelector('summary'),v6Title=document.createElement('span'),v6Summary=document.createElement('span');
  v6Title.className='v6-settings-label';v6Summary.className='v6-settings-summary';v6Summary.setAttribute('aria-hidden','true');v6Summary.setAttribute('data-no-translate','');
@@ -105,7 +105,9 @@
   }else{restoreConsole();appendOnce(v6Music,musicGroups[0]);appendOnce(v6Music,v6Signature);}
   appendOnce(v6Signature,signatureGroup);
   appendOnce(v6StageHead,measureInfo);appendOnce(v6Parking,legacyToolbar);appendOnce(v6Stage,dialWrapper);
-  appendOnce(v6Sound,musicGroups[1]);appendOnce(v6Sound,musicGroups[2]);appendOnce(v6Transport,group);appendOnce(v6Transport,timerGroup);
+  appendOnce(v6Sound,musicGroups[1]);appendOnce(v6Sound,musicGroups[2]);
+  if(consoleActive()){if(nav.nextElementSibling!==v6Sound)nav.after(v6Sound);}else if(v6Sound.parentNode!==v6Audio)v6Audio.prepend(v6Sound);
+  appendOnce(v6Transport,group);appendOnce(v6Transport,timerGroup);
   if(desktop.matches)appendOnce(visu,v6Audio);
   else if(v6Audio.parentNode!==footer)footer.insertBefore(v6Audio,footer.querySelector('.footer-right'));
   syncTempoShortcut();
@@ -257,6 +259,7 @@
  window.RENAX_EXPERIENCE=Object.freeze({get mode(){return experience;},set:setExperience});
  // Reveal after controls have moved and the canvas has its final dimensions.
  const reveal=()=>requestAnimationFrame(()=>{
+  if(consoleActive()&&isV6()&&!document.documentElement.classList.contains('renax-header-ready')&&document.documentElement.hasAttribute('data-workspace-loading')){reveal();return;}
   sync();place();resizeCanvas();updateRingRadius();
   window.RENAX_RELEASE_LAYOUT?.();
  });

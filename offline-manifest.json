@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "7ada3613cb2fd218",
+  "revision": "95c895d311c6c95a",
   "resources": [
     {
       "path": "accessibility.css",
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "1ffd65eccd863f2c5ac2f57c106ba4a6936cb637387da1d80e03f57b60e53069",
+      "sha256": "047cf5a680319051bd55f86336bd172ced3e264a7ec4026a154b0be3b0cf1515",
       "text": true
     },
     {
@@ -364,7 +364,7 @@
     },
     {
       "path": "mobile-console.css",
-      "sha256": "e02f0934abe52a0f64c5b161f55960980d69acf989807f7ffd69569c97dc5d50",
+      "sha256": "d63d162b8478619d80247529e9895eee89ae9dba2f7230bd54df9260ba8574a8",
       "text": true
     },
     {
@@ -649,7 +649,7 @@
     },
     {
       "path": "workspace-layout.js",
-      "sha256": "765f11969634448748a8ed2719dda1f8f9aaf6aa338f7035661e6d197af5559b",
+      "sha256": "c79091d47665851e2678cf976218b89206066717a19d60b14d03336aedf27d99",
       "text": true
     }
   ]

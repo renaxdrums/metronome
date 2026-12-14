@@ -1,0 +1,350 @@
+/* Hallmark · redesign: full · scope: app · brand: Renax Drums / Pulse · signature: editable measure queue beside rhythmic stage */
+/* Critique: put the measure queue and add/loop actions before optional tools; make the queue scrollable and keep instrument state directly visible. */
+/* Existing measure palette, padding, radius and typeface deliberately shared with Track (song-card-style invariant). */
+body[data-workspace="sequence"] {
+  --studio-columns: minmax(0, 1.42fr) minmax(340px, 1fr);
+}
+/* The panel itself owns vertical scroll: native card gestures scroll and reorder
+   this exact panel, not a second nested scroll container. */
+body[data-workspace="sequence"] .panel-seq {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  align-items: stretch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--studio-line, var(--border)) transparent;
+  gap: 8px;
+}
+body[data-workspace="sequence"] #sequencePane {
+  flex: 0 0 auto;
+  min-width: 0;
+  min-height: min-content;
+  display: grid;
+  grid-template-columns: minmax(0, 1.03fr) minmax(0, 1fr);
+  grid-template-areas: "title add" "presets presets" "silence silence" "list list";
+  align-items: start;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+body[data-workspace="sequence"] #sequencePane:not(:has(>#workspacePresetBar)) {
+  grid-template-areas: "title add" "silence silence" "list list";
+}
+html#renaxApp body[data-workspace="sequence"] #sequencePane > .panel-title {
+  grid-area: title;
+  min-width: 0;
+  min-height: 44px;
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+  border-bottom: 0;
+  gap: 4px;
+  font: 650 12px/1.2 var(--font);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--studio-ink, var(--text));
+}
+html#renaxApp body[data-workspace="sequence"] #sequencePane > .panel-title > svg {
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+}
+body[data-workspace="sequence"] #sequencePlaybackMode {
+  margin-inline-start: auto;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 8px;
+  border-radius: 8px;
+}
+body[data-workspace="sequence"] #sequenceAddMeasure {
+  grid-area: add;
+  min-height: 44px;
+  min-width: 0;
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: 8px;
+  gap: 4px;
+  font: 650 12px/1.2 var(--font);
+  text-transform: none;
+  letter-spacing: 0;
+}
+body[data-workspace="sequence"] #sequenceAddMeasure svg {
+  flex: 0 0 15px;
+  width: 15px;
+  height: 15px;
+}
+body[data-workspace="sequence"] #sequenceAddMeasure span {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-align: center;
+}
+/* Either host is valid during viewport transitions; no node duplication. */
+body[data-workspace="sequence"] #workspacePresetBar {
+  grid-area: presets;
+  align-self: stretch;
+  margin: 0;
+  box-shadow: none;
+  border-radius: 8px;
+}
+body[data-workspace="sequence"] #workspacePresetBar > summary {
+  min-height: 36px;
+  height: auto;
+  color: var(--studio-ink, var(--text));
+  font: 550 12px/1.25 var(--font);
+  gap: 4px;
+}
+body[data-workspace="sequence"] #workspacePresetBar .workspace-preset-content {
+  gap: 8px;
+  padding: 8px;
+}
+body[data-workspace="sequence"] #workspacePresetBar .workspace-preset-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+body[data-workspace="sequence"] #workspacePresetBar .workspace-preset-actions button {
+  min-height: 40px;
+  min-width: 0;
+  padding: 4px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+body[data-workspace="sequence"] #workspacePresetBar .workspace-preset-content > :is(input, .numbox-custom) {
+  flex: 1 1 120px;
+  min-width: 0;
+  max-width: none;
+}
+/* Advanced click/silence cycle: a single accessible toggle reveals its values.
+   Disabled values are not actionable; all native nodes stay in the DOM. */
+body[data-workspace="sequence"] #sequencePane > .silent-section {
+  grid-area: silence;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 4px 0 8px;
+  border-top: 0;
+  border-bottom: 1px solid var(--studio-line, var(--border));
+}
+body[data-workspace="sequence"] .silent-head {
+  min-height: 36px;
+  gap: 8px;
+}
+body[data-workspace="sequence"] .silent-head-label {
+  color: var(--studio-muted, var(--text-muted));
+  font: 600 12px/1.25 var(--font);
+  text-transform: none;
+  letter-spacing: 0;
+}
+body[data-workspace="sequence"] #silentToggle {
+  min-width: 52px;
+  min-height: 36px;
+  border-radius: 8px;
+  font-size: 11px;
+  letter-spacing: 0;
+}
+body[data-workspace="sequence"] #silentSettings:not(.disabled) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 8px;
+}
+body[data-workspace="sequence"] #silentSettings.disabled { display: none; }
+body[data-workspace="sequence"] #silentSettings .seq-count-row {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(50px,.85fr);
+  align-items: center;
+  gap: 4px;
+}
+body[data-workspace="sequence"] #silentSettings .seq-count-row > label {
+  min-width: 0;
+  font: 500 11px/1.3 var(--font);
+  text-transform: none;
+  letter-spacing: 0;
+}
+body[data-workspace="sequence"] #silentSettings .seq-count-row .numbox-custom { min-width: 0; max-width: 100%; }
+body[data-workspace="sequence"] #silentSettings .numbox-button { min-width: 0; min-height: 36px; }
+/* One-dimensional measure order is preserved for keyboard and drag gestures.
+   Cards retain approved common surfaces; only their internal hierarchy is changed. */
+body[data-workspace="sequence"] #measureList {
+  grid-area: list;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+}
+body[data-workspace="sequence"] #measureList .measure-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+  row-gap: 4px;
+  align-items: center;
+  min-width: 0;
+}
+body[data-workspace="sequence"] #measureList .measure-head {
+  grid-column: 1;
+  grid-row: 1;
+  padding: 0;
+  min-width: 0;
+  min-height: 36px;
+  align-items: center;
+  gap: 4px;
+}
+body[data-workspace="sequence"] #measureList .measure-num {
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+body[data-workspace="sequence"] #measureList .measure-sig { font-variant-numeric: tabular-nums; }
+body[data-workspace="sequence"] #measureList .sequence-card-tools {
+  grid-row: 1;
+  grid-column: 2;
+  position: static;
+  justify-self: end;
+  align-self: start;
+  align-items: center;
+  gap: 4px;
+}
+body[data-workspace="sequence"] #measureList .sequence-card-tools > button,
+body[data-workspace="sequence"] #measureList .sequence-more > summary {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  background: var(--studio-raised, var(--grey));
+  color: var(--studio-warm, var(--orange));
+  border-color: var(--studio-line, var(--border));
+  border-radius: 8px;
+}
+body[data-workspace="sequence"] #measureList .sequence-more > summary { display: grid; place-items: center; }
+body[data-workspace="sequence"] #measureList .sequence-more[open] .sequence-more-actions {
+  right: 0;
+  bottom: auto;
+  top: calc(100% + 4px);
+  min-width: 140px;
+  padding: 8px;
+}
+body[data-workspace="sequence"] #measureList .sequence-more-actions button { min-height: 36px; white-space: nowrap; }
+body[data-workspace="sequence"] #measureList .measure-card:has(.sequence-more[open]) {
+  min-height: 190px;
+  z-index: 2;
+}
+body[data-workspace="sequence"] #measureList .sequence-signature-row {
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 4px;
+}
+body[data-workspace="sequence"] #measureList .measure-tempo-row:not(.measure-repeat-row) {
+  grid-column: 1 / -1;
+  width: 100%;
+  gap: 4px;
+  flex-wrap: wrap;
+  min-width: 0;
+  align-items: center;
+}
+body[data-workspace="sequence"] #measureList :is(.measure-tempo-label, .measure-tempo-unit) {
+  font-size: 10px;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+body[data-workspace="sequence"] #measureList .measure-repeat-row {
+  grid-column: 1;
+  width: 100%;
+  min-width: 0;
+  gap: 4px;
+}
+body[data-workspace="sequence"] #measureList .measure-repeat-input {
+  width: min(120px, 100%);
+  min-width: 48px;
+  min-height: 36px;
+  flex: 0 1 120px;
+  font-variant-numeric: tabular-nums;
+}
+body[data-workspace="sequence"] #measureList .sequence-parallel-summary { grid-column: 1/-1; }
+body[data-workspace="sequence"] #measureList .measure-preview {
+  grid-column: 2;
+  justify-content: flex-end;
+  max-width: 100%;
+  min-width: 0;
+  gap: 4px;
+}
+body[data-workspace="sequence"] #measureList .preview-beat { flex-wrap: wrap; }
+body[data-workspace="sequence"] #measureList .measure-card.sequence-collapsed { min-height: 0; }
+body[data-workspace="sequence"] #measureList .measure-card.sequence-collapsed:has(.sequence-more[open]) { min-height: 190px; }
+/* Renders the circular view like the instrument, not generic page filler. */
+body[data-workspace="sequence"] .panel-visu:not(.score-view) .sequencer-container { isolation: isolate; }
+body[data-workspace="sequence"] .panel-visu:not(.score-view) .sequencer-container::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 10%;
+  border-radius: 50%;
+  border: 1px solid var(--studio-line, var(--border));
+  pointer-events: none;
+}
+/* Controls and disclosures: brief physical feedback, no timing-dependent action. */
+body[data-workspace="sequence"] :is(button,input,summary,.measure-card):focus-visible {
+  outline: 2px solid var(--studio-accent, var(--cyan));
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion:no-preference) {
+  body[data-workspace="sequence"] :is(#sequenceAddMeasure,#sequencePlaybackMode,#silentToggle,.sequence-preview-play,.sequence-phase-button,.sequence-parallel-button,.workspace-preset-actions button) { transition: transform 120ms ease, background-color 140ms ease, border-color 140ms ease; }
+  body[data-workspace="sequence"] :is(#sequenceAddMeasure,#sequencePlaybackMode,#silentToggle,.sequence-preview-play,.sequence-phase-button,.sequence-parallel-button,.workspace-preset-actions button):active:not(:disabled) { transform: scale(.96); }
+  body[data-workspace="sequence"] #silentSettings:not(.disabled),
+  body[data-workspace="sequence"] #workspacePresetBar[open] .workspace-preset-content,
+  body[data-workspace="sequence"] .sequence-more[open] .sequence-more-actions { animation: studio-sequence-reveal 145ms ease-out both; }
+  @keyframes studio-sequence-reveal { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
+}
+@media (prefers-reduced-motion:reduce) {
+  body[data-workspace="sequence"] :is(#sequenceAddMeasure,#sequencePlaybackMode,#silentToggle,.sequence-preview-play,.sequence-phase-button,.sequence-parallel-button,.workspace-preset-actions button,.measure-card,#silentSettings,.workspace-preset-content,.sequence-more-actions) { animation:none; transition:none; }
+}
+@media (min-width:1101px) {
+  body[data-workspace="sequence"] #sequencePane { gap: 12px; }
+  html#renaxApp body[data-workspace="sequence"] #sequencePane > .panel-title { font-size: 13px; gap: 8px; }
+  body[data-workspace="sequence"] #measureList .measure-head { min-height: 36px; }
+  body[data-workspace="sequence"] #measureList .measure-card { column-gap: 12px; }
+  body[data-workspace="sequence"] #measureList .sequence-signature-row { grid-column: 1; }
+  body[data-workspace="sequence"] #measureList .measure-tempo-row:not(.measure-repeat-row) { grid-column: 1/-1; }
+}
+@media (min-width:1400px) {
+  body[data-workspace="sequence"] #measureList .measure-card { grid-template-columns: minmax(126px,1fr) minmax(240px,1.9fr); }
+  body[data-workspace="sequence"] #measureList .measure-tempo-row:not(.measure-repeat-row) { grid-column: 2; grid-row: 2; justify-content: flex-end; }
+  body[data-workspace="sequence"] #measureList .measure-repeat-row { grid-column: 1; }
+  body[data-workspace="sequence"] #measureList .sequence-card-tools { grid-column: 2; }
+}
+@media (max-width:1100px) {
+  html#renaxApp body[data-workspace="sequence"] #sequencePane > .panel-title { gap: 4px; }
+  body[data-workspace="sequence"] #measureList .sequence-card-tools > button,
+  body[data-workspace="sequence"] #measureList .sequence-more > summary { min-width: 40px; width:40px; min-height:40px; height:40px; }
+  body[data-workspace="sequence"] #measureList .measure-head { min-height:40px; }
+  body[data-workspace="sequence"] #measureList .sequence-more-actions button { min-height:40px; }
+  body[data-workspace="sequence"] #measureList .measure-card:has(.sequence-more[open]) { min-height:200px; }
+}
+@media (max-width:365px) {
+  body[data-workspace="sequence"] #sequencePane { grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:4px; }
+  html#renaxApp body[data-workspace="sequence"] #sequencePane > .panel-title > svg { display: none; }
+  html#renaxApp body[data-workspace="sequence"] #sequencePane > .panel-title { font-size:10px; }
+  body[data-workspace="sequence"] #sequenceAddMeasure { font-size:11px; padding-inline:4px; }
+  body[data-workspace="sequence"] #sequencePlaybackMode { flex-basis:40px; width:40px; }
+  body[data-workspace="sequence"] #silentSettings .seq-count-row { grid-template-columns:minmax(0,1fr); }
+  body[data-workspace="sequence"] #measureList .measure-card { column-gap:4px; }
+  body[data-workspace="sequence"] #measureList .measure-tempo-row:not(.measure-repeat-row) { gap:4px; }
+}
+/* Long beat patterns use the whole row instead of squeezing the repeat count. */
+body[data-workspace="sequence"] #measureList .measure-preview:has(.preview-beat:nth-child(9)) {
+  grid-column: 1 / -1;
+  justify-content: flex-start;
+}
+@media (max-width:365px) {
+  body[data-workspace="sequence"] #measureList .measure-tempo-row:has(select.measure-tempo-input) { --studio-sequence-tempo-width: 68px; }
+  body[data-workspace="sequence"] #measureList :is(.sequence-phase-button,.sequence-parallel-button) { width: 40px; min-width: 40px; height: 40px; }
+  body[data-workspace="sequence"] #measureList .measure-preview:has(.preview-beat:nth-child(5)) {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}

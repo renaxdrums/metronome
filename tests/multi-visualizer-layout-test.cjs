@@ -170,7 +170,26 @@ async function inkOffset(p, digit) {
           ? [relativeToNav(now, current.nav), relativeToNav(previous, old.nav)]
           : [now, previous];
         assert.deepEqual(...stableRect(current.toolbar, old.toolbar), 'Musical controls stay in place');
-        assert.deepEqual(...stableRect(current.switch, old.switch), 'View controls stay in place');
+        const shortIvoryLandscape =
+          theme === 'ivory' && width <= 1100 && width > height && height <= 600;
+        if (shortIvoryLandscape) {
+          // The redesigned short landscape selector now starts inside its
+          // own stage rather than protruding above it. Keep the exact target
+          // dimensions and horizontal position; require a separate row and
+          // the complete, non-shrinking dial to fit inside the stage.
+          const row = current.switch, reference = old.switch;
+          assert.deepEqual(
+            [row.x, row.width, row.height],
+            [reference.x, reference.width, reference.height],
+            'Landscape view targets retain their size and horizontal position',
+          );
+          assert(row.y >= current.wrapper.y && row.y + row.height <= current.dial.y,
+            'Landscape view controls lie in a separate row inside the stage');
+          assert(current.dial.y + current.dial.height <= current.wrapper.y + current.wrapper.height,
+            'Complete landscape dial fits inside the stage');
+        } else {
+          assert.deepEqual(...stableRect(current.switch, old.switch), 'View controls stay in place');
+        }
         assert(Math.abs(current.dial.width - current.dial.height) < 1);
         assert(
           current.dial.width <= current.wrapper.width &&

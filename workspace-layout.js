@@ -74,10 +74,11 @@
  const mountPoint=node=>{const marker=document.createComment('v6-home');node.before(marker);return marker;};
  const toolbarHome=mountPoint(legacyToolbar),dialHome=mountPoint(dialWrapper),infoHome=mountPoint(measureInfo),signatureHome=mountPoint(signatureGroup),timerHome=mountPoint(timerGroup);
  const make=(className)=>{const element=document.createElement('div');element.className=className;return element;};
+ const studioTransport=make('studio-transport'),studioSound=make('studio-sound');
  const v6Body=make('v6-body'),v6Stage=make('v6-stage'),v6StageHead=make('v6-stage-head'),v6Music=make('v6-music-grid'),v6Signature=make('v6-signature'),v6Audio=make('v6-audio'),v6Sound=make('v6-audio-controls'),v6Transport=make('v6-transport'),v6Parking=make('v6-parking');
  v6Parking.hidden=true;
  const portraitConsole=matchMedia('(max-width:700px) and (orientation:portrait)'),consoleQuick=make('console-quick'),tapHome=mountPoint(document.getElementById('tapBtn')),rangeHome=mountPoint(document.getElementById('tempoRangeExtend'));
- const consoleActive=()=>(portraitConsole.matches||desktop.matches)&&document.documentElement.dataset.theme==='dark';
+ const consoleActive=()=>!shortLandscape.matches;
  const restoreConsole=()=>{restoreNode(tapHome,document.getElementById('tapBtn'));restoreNode(rangeHome,document.getElementById('tempoRangeExtend'));consoleQuick.remove();if(v6Sound.parentNode!==v6Audio)v6Audio.prepend(v6Sound);};
  const signatureLabel=document.createElement('span');signatureLabel.className='v6-signature-label';signatureLabel.textContent='Signature';v6Signature.append(signatureLabel);
  const settingsSummary=controls.querySelector('summary'),v6Title=document.createElement('span'),v6Summary=document.createElement('span');
@@ -107,7 +108,7 @@
   appendOnce(v6StageHead,measureInfo);appendOnce(v6Parking,legacyToolbar);appendOnce(v6Stage,dialWrapper);
   appendOnce(v6Sound,musicGroups[1]);appendOnce(v6Sound,musicGroups[2]);
   if(consoleActive()){if(desktop.matches)appendOnce(v6Body,v6Sound);else if(nav.nextElementSibling!==v6Sound)nav.after(v6Sound);}else if(v6Sound.parentNode!==v6Audio)v6Audio.prepend(v6Sound);
-  appendOnce(v6Transport,group);appendOnce(v6Transport,timerGroup);
+  appendOnce(v6Transport,group);appendOnce(v6Transport,timerGroup);studioSound.remove();studioTransport.remove();
   if(desktop.matches)appendOnce(visu,v6Audio);
   else if(v6Audio.parentNode!==footer)footer.insertBefore(v6Audio,footer.querySelector('.footer-right'));
   syncTempoShortcut();
@@ -123,7 +124,7 @@
  new MutationObserver(()=>{
   if(beatEditor.hidden||!isV6()||!desktop.matches)return;
   const stage=v6Stage.getBoundingClientRect(),editor=beatEditor.getBoundingClientRect();
-  positionBeatEditor(consoleActive()?stage.left+12:Math.max(8,stage.left-editor.width-10),Math.max(stage.top+(consoleActive()?44:0),8));
+  positionBeatEditor(Math.max(8,stage.left-editor.width-10),Math.max(stage.top,8));
  }).observe(beatEditor,{attributes:true,attributeFilter:['hidden']});
  signatureGroup.addEventListener('change',syncV6Summary);
  new MutationObserver(syncV6Summary).observe(document.getElementById('activeMeasureLabel'),{subtree:true,childList:true,characterData:true});
@@ -218,10 +219,15 @@
   if(isV6())placeV6(group);
   else{
    leaveV6();
-   if(group){if(desktop.matches){if(group.parentNode!==visu)visu.append(group);}else if(group.parentNode!==footer)footer.insertBefore(group,footer.querySelector('.footer-right'));}
+   if(group){appendOnce(studioTransport,group);appendOnce(studioTransport,timerGroup);if(studioTransport.parentNode!==footer)footer.insertBefore(studioTransport,footer.querySelector('.footer-right'));}
    const target=!desktop.matches&&page==='training'&&document.body.dataset.mobilePane==='training'?trainPanel:visu;
-   if(desktop.matches){const toolbar=visu.querySelector('.visu-toolbar');if(controls.parentNode!==toolbar)toolbar.insertBefore(controls,timerGroup);for(const g of musicGroups)if(g.parentNode!==toolbar)toolbar.insertBefore(g,timerGroup);}
-   else{for(const g of musicGroups)if(g.parentNode!==legacyGrid)legacyGrid.append(g);if(controls.parentNode!==target){if(target===visu)visu.querySelector('.visu-toolbar').after(controls);else trainPanel.querySelector('.panel-title').after(controls);}}
+   if(desktop.matches){const toolbar=visu.querySelector('.visu-toolbar');if(controls.parentNode!==toolbar)toolbar.insertBefore(controls,timerHome);for(const g of musicGroups)if(g.parentNode!==toolbar)toolbar.insertBefore(g,timerHome);studioSound.remove();}
+   else{
+    const compactSound=portraitConsole.matches&&(document.body.dataset.mobilePane==='visu'||page==='training');
+    for(const [i,g] of musicGroups.entries()){const host=compactSound&&i>0?studioSound:legacyGrid;appendOnce(host,g);}
+    if(compactSound){if(nav.nextElementSibling!==studioSound)nav.after(studioSound);}else studioSound.remove();
+    if(controls.parentNode!==target){if(target===visu)visu.querySelector('.visu-toolbar').after(controls);else trainPanel.querySelector('.panel-title').after(controls);}
+   }
    syncTempoShortcut();
   }
   // Empty measures belong only to Sequencer, never to Training.
@@ -308,7 +314,7 @@
   const kind=window.RENAX_WORKSPACE?.current,pane=document.body.dataset.mobilePane;
   const v6=controls.querySelector('.v6-music-grid');
   if(controls.classList.contains('v6-music')&&v6){if(panel.parentNode!==v6)v6.append(panel);return;}
-  if(compact.matches&&pane==='seq'&&['sequence','polyrhythm'].includes(kind)){
+  if((!compact.matches&&kind==='sequence')||(compact.matches&&pane==='seq'&&['sequence','polyrhythm'].includes(kind))){
    const host=document.getElementById('sequencePane');
    if(host&&panel.parentNode!==host)host.prepend(panel);
   }else if(compact.matches){

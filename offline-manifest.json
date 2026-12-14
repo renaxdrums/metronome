@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "9518f7b2b30b932c",
+  "revision": "8c3ea9f11a5ba328",
   "resources": [
     {
       "path": "accessibility.css",
@@ -24,7 +24,7 @@
     },
     {
       "path": "appearance-theme.css",
-      "sha256": "b519ea612c4be513d14174bf4c7f1edab303e0349ac054fb0c4fd8db3ebe3d2f",
+      "sha256": "03765ad673a41d9991b21463e6188dd264d447f82da60141f3d019150c29b340",
       "text": true
     },
     {
@@ -154,7 +154,7 @@
     },
     {
       "path": "console-theme.css",
-      "sha256": "34fb7b0801adbfcfc23bfe43981e8e29baaad38e65f8a9c53fec83d0981e08d4",
+      "sha256": "b7c7a70a25e35654da6c60376ec04183cb2a4a22dec13dfa9f7ec5f42c8615c8",
       "text": true
     },
     {
@@ -224,7 +224,7 @@
     },
     {
       "path": "entry-13.css",
-      "sha256": "20b69b1b6a5862c405c2e38a6d0ed5728fe2d80949a4787ff85cb4a8c4be248e",
+      "sha256": "a9f6e8b2aa3039e8175a65b2dff1ae5f1fb082abfd99f725d5d64c8657eb6144",
       "text": true
     },
     {
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "a07dd0e254d421e0cf3bbb4909291c4849db02ef74b582214447a0cc403837dc",
+      "sha256": "d3c076ccd307139b3b807815a62e3649eccbf33f4384727f6fc24d067bf99191",
       "text": true
     },
     {
@@ -319,7 +319,7 @@
     },
     {
       "path": "ivory-theme.css",
-      "sha256": "254fa9617d84b18f72fe121fec962417849e438e75cdaf37e66560efbe7be270",
+      "sha256": "19c188f523b5f8c898ad32e97ed1f6861ae9c67620e10a841b6a87e344652b06",
       "text": true
     },
     {
@@ -369,12 +369,12 @@
     },
     {
       "path": "mobile-console.mjs",
-      "sha256": "ff54bbad98ec494993e01c10274d72fe4628faf088d225afaa80a8e8c0ffd6e5",
+      "sha256": "d79aedd5b2d32a61f7cb0076a9e75f1315f86ea96b91e0ee5701c7b765e82f28",
       "text": true
     },
     {
       "path": "mobile-landscape.css",
-      "sha256": "baa6ad0be48ef231ed4b6184e2247ce2a61287dfa75c85a3661fca1837bfebe5",
+      "sha256": "6224516552f41ca75d162d712fae149ad5d3469194b81444ddb485e352e63c03",
       "text": true
     },
     {
@@ -464,7 +464,7 @@
     },
     {
       "path": "poly-layout.css",
-      "sha256": "4b53ae5e26292471f5152cb2c2d2b10c95ddc09114a7ba569d805eec856451a8",
+      "sha256": "988f36b2a56d30cc69a076dd47d44cd881d0ee93145ee9a23f87bd9869860c5d",
       "text": true
     },
     {
@@ -479,7 +479,7 @@
     },
     {
       "path": "renax-pulse-ivory.css",
-      "sha256": "bef5dd9dbbe13b9526d1ca5399b9ce7a200cddd896cb18ac26c56f4323944bf1",
+      "sha256": "bbf910fb95ea26e5b66cf9d885a1344be0782cdf740e2175926dabc816417267",
       "text": true
     },
     {
@@ -550,6 +550,41 @@
     {
       "path": "sound-bank-menu.js",
       "sha256": "db6be917962bdd30b270104ff717e2c6f102a65efad554611495ad836a57950d",
+      "text": true
+    },
+    {
+      "path": "studio-metronome.css",
+      "sha256": "50bb294143915755424d2d4008161df1f1efdec973622fd556e8b2b9e0349159",
+      "text": true
+    },
+    {
+      "path": "studio-multi.css",
+      "sha256": "2ddca595348699d5c02e453d6ac94ac22278dea485ca148cff2300f7145c5c37",
+      "text": true
+    },
+    {
+      "path": "studio-polyrhythm.css",
+      "sha256": "093e01779eace262a688ac2a60b4f4645e2383ac7a9da117fd66f0f4520dfab1",
+      "text": true
+    },
+    {
+      "path": "studio-sequence.css",
+      "sha256": "274ab8c53697250ac3f18619ad71efaade546111e16b3f28db878f2da707ecae",
+      "text": true
+    },
+    {
+      "path": "studio-system.css",
+      "sha256": "2bf5e5e08098af685ac04b338598da54ef48dbf6d7177e57c39c8295300c4fac",
+      "text": true
+    },
+    {
+      "path": "studio-tracks.css",
+      "sha256": "8e523c063af600d96cf263e2a96c90a11dc33902d0139c52e1b64b0e9d1fbfdc",
+      "text": true
+    },
+    {
+      "path": "studio-training.css",
+      "sha256": "fbf1aace767396cec44a08410e7e93069f7bb86617a5678b04e05d64e363d9e1",
       "text": true
     },
     {
@@ -644,12 +679,12 @@
     },
     {
       "path": "workspace-layout.css",
-      "sha256": "866b4fae4c92e4eb3e72209ca3844a6737ae3509de65baf742aa1f2e024256ec",
+      "sha256": "6eec74845e3a9727c6bb6c25ded35c8b69a6f37ab84226ab56825ac6742e4aba",
       "text": true
     },
     {
       "path": "workspace-layout.js",
-      "sha256": "88f3e2661e855d67c173a8726b1554308b8760c58f3afbd23398f5ef79de6bf5",
+      "sha256": "3f4e3da960904dbcd47150bdcf6f2bb4b1fbc91fae26d75a35ca79d8d69b5285",
       "text": true
     }
   ]

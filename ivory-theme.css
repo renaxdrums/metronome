@@ -154,7 +154,7 @@ html#renaxApp[data-theme=ivory] button:focus-visible,html#renaxApp[data-theme=iv
  html#renaxApp[data-theme=ivory] #workspaceNav{gap:0!important;padding:4px 0 10px!important}
  html#renaxApp[data-theme=ivory] #workspaceNav button{padding:8px 2px!important;min-height:44px;font-size:10px;gap:6px}
  html#renaxApp[data-theme=ivory] #workspaceNav button[aria-selected=true]::after{content:'';position:absolute;left:28%;right:28%;bottom:2px;height:2px;background:#2d7559}
- html#renaxApp[data-theme=ivory] #workspaceMobileViews{display:flex!important;gap:18px;padding:0 3px 10px;flex:0 0 auto;min-height:38px}
+ html#renaxApp[data-theme=ivory] #workspaceMobileViews{display:var(--studio-mobile-views,flex)!important;gap:18px;padding:0 3px 10px;flex:0 0 auto;min-height:38px}
  html#renaxApp[data-theme=ivory] #workspaceMobileViews button{flex:1;border:0;border-bottom:2px solid transparent;border-radius:0;background:var(--bg);color:#527066;padding:8px 3px;font:500 11px var(--font)}
  html#renaxApp[data-theme=ivory] #workspaceMobileViews button[aria-pressed=true]{border-bottom-color:#2d7559;color:#13363b;font-weight:700}
  html#renaxApp[data-theme=ivory] .main-grid{padding:0!important;gap:10px!important}

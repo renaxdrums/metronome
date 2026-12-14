@@ -106,13 +106,13 @@ body.poly-mode .rhythm-score { overflow: hidden; }
 
 /* RENAX Polyrythmie: reference visual, decorative only.
    Keep real beat positions, hit targets, editor actions and audio unchanged. */
-body.poly-mode #sequencerContainer {
+body.poly-mode {
   --poly-voice-1: #ff913d;
   --poly-voice-2: #50dce9;
   --poly-voice-3: #c2a0ee;
   --poly-voice-4: #a9e0a2;
 }
-html:is([data-theme="light"],[data-theme="ivory"],[data-theme="avant"]) body.poly-mode #sequencerContainer {
+html:is([data-theme="light"],[data-theme="ivory"],[data-theme="avant"]) body.poly-mode {
   --poly-voice-1: #c75c0d;
   --poly-voice-2: #007f96;
   --poly-voice-3: #8051ac;

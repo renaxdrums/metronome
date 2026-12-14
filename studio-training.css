@@ -1,0 +1,458 @@
+/* Hallmark · redesign: full · scope: app · shape: practice workbench · brand: Renax Drums / Pulse · signature: tempo trajectory and rhythmic stage */
+/* Critique: the training module must prioritize the start/target tempo, duration, and mode, not a long stack of nested settings. */
+/* This stylesheet owns only Entraînement. The shared studio shell owns navigation, tokens and transport. */
+html#renaxApp body[data-workspace="training"] {
+  --studio-training-gap: 12px;
+  --studio-columns: minmax(0,1fr) clamp(340px,31%,420px);
+  --training-field-size: var(--studio-control,44px);
+}
+
+html#renaxApp body[data-workspace="training"] .panel-training {
+  gap: var(--studio-gap,8px);
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-padding: 12px 0 64px;
+  scrollbar-width: thin;
+  border-radius: var(--studio-radius,12px);
+}
+
+html#renaxApp body[data-workspace="training"] .panel-training > .panel-title {
+  color: var(--studio-ink,var(--text));
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0;
+  line-height: 1.4;
+  text-transform: none;
+  padding-bottom: 8px;
+  margin: 0;
+  flex: 0 0 auto;
+}
+html#renaxApp body[data-workspace="training"] .panel-training > .panel-title svg {
+  width: 18px;
+  height: 18px;
+  color: var(--studio-warm,var(--orange));
+}
+
+html#renaxApp body[data-workspace="training"] .panel-training #mobileTrainingHost {
+  min-width: 0;
+  flex: 1 0 auto;
+}
+html#renaxApp body[data-workspace="training"] .panel-training .training-section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--studio-training-gap);
+}
+
+html#renaxApp body[data-workspace="training"] .training-section .training-mode-tabs {
+  gap: 4px;
+  padding: 4px;
+  background: var(--studio-base,var(--panel));
+  border: 1px solid var(--studio-line,var(--border));
+  border-radius: var(--studio-radius,12px);
+  flex: 0 0 auto;
+}
+html#renaxApp body[data-workspace="training"] .training-section .training-mode-tabs button {
+  min-height: var(--training-field-size);
+  flex-direction: row;
+  padding-inline: 8px;
+  gap: 4px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--studio-ink,var(--text));
+  transition: transform 140ms ease;
+}
+html#renaxApp body[data-workspace="training"] .training-section .training-mode-tabs button svg {
+  width: 24px;
+  height: 24px;
+  flex-basis: 24px;
+}
+html#renaxApp body[data-workspace="training"] .training-section .training-mode-tabs button:active:not(:disabled),
+html#renaxApp body[data-workspace="training"] .training-section #trainingCountIn:active:not(:disabled),
+html#renaxApp body[data-workspace="training"] .training-section #dirToggle button:active:not(:disabled) {
+  transform: scale(.98);
+}
+
+/* Pair the two BPM values; all mixed value/unit controls occupy one row. */
+html#renaxApp body[data-workspace="training"] .training-section #trainingFields {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  align-items: start;
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+html#renaxApp body[data-workspace="training"] .training-section #trainingFields .training-row:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+  margin: 0;
+}
+
+html#renaxApp body[data-workspace="training"] #trainingFields .training-row > .row-label {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  font-weight: 550;
+  text-transform: none;
+  letter-spacing: 0;
+  margin: 0;
+  color: var(--studio-muted,var(--text-muted));
+  line-height: 1.4;
+}
+
+html#renaxApp body[data-workspace="training"] #trainingFields .training-row > .unit {
+  color: var(--studio-muted,var(--text-muted));
+  font-size: 11px;
+  min-width: 0;
+  flex-basis: auto;
+  text-align: right;
+}
+
+html#renaxApp body[data-workspace="training"] #trainingFields .training-row > .numbox-custom {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+html#renaxApp body[data-workspace="training"] #trainingFields .training-row :is(.numbox-button,input[type="number"],select) {
+  font-variant-numeric: tabular-nums;
+  min-height: var(--training-field-size);
+  height: var(--training-field-size);
+  border-radius: 8px;
+}
+
+html#renaxApp body[data-workspace="training"] #trainingFields .training-row > .numbox-custom > .numbox-button {
+  width: 100%;
+  padding: 8px 12px;
+}
+html#renaxApp body[data-workspace="training"] #trainingFields .training-numbox > .numbox-button span {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+html#renaxApp body[data-workspace="training"] #trainingFields .training-row:is(:has(#dirToggle),:has(.compact-select)),
+html#renaxApp body[data-workspace="training"] #trainingFields .training-curve-row,
+html#renaxApp body[data-workspace="training"] #trainingFields .training-count-in-row {
+  grid-column: 1 / -1;
+}
+html#renaxApp body[data-workspace="training"] #trainingFields .training-row:has(.compact-select) {
+  grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr);
+  --duration-control-height: var(--training-field-size);
+}
+html#renaxApp body[data-workspace="training"] #trainingFields .training-row:has(#dirToggle) {
+  grid-template-columns: minmax(0,1fr);
+}
+/* Make the two direction buttons equal and keep the hidden rows genuinely hidden. */
+html#renaxApp body[data-workspace="training"] #trainingFields #dirToggle {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  gap: 4px;
+}
+html#renaxApp body[data-workspace="training"] #trainingFields #dirToggle button {
+  min-width: 0;
+  min-height: var(--training-field-size);
+  height: auto;
+  border-radius: 8px;
+  padding: 8px;
+  font-size: 12px;
+  transition: transform 140ms ease;
+}
+/* Curve options expand in flow. The old absolute popup was clipped by narrow, short panels. */
+html#renaxApp body[data-workspace="training"] #trainingFields .training-curve-row:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  min-width: 0;
+  gap: 4px;
+  color: var(--studio-muted,var(--text-muted));
+  font-size: 12px;
+}
+html#renaxApp body[data-workspace="training"] #trainingFields .training-curve-select > summary {
+  min-height: var(--training-field-size);
+  border-radius: 8px;
+  font-size: 12px;
+}
+html#renaxApp body[data-workspace="training"] #trainingFields .training-curve-select > summary span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html#renaxApp body[data-workspace="training"] #trainingFields .training-curve-menu {
+  position: static;
+  inset: auto;
+  margin-top: 8px;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 4px;
+  padding: 8px;
+  box-shadow: none;
+}
+html#renaxApp body[data-workspace="training"] #trainingFields .training-curve-select[open] .training-curve-menu {
+  animation: studioTrainingOptions 150ms ease-out both;
+}
+@keyframes studioTrainingOptions {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+html#renaxApp body[data-workspace="training"] #trainingFields .training-curve-menu button {
+  min-height: 44px;
+  border-radius: 7px;
+}
+html#renaxApp body[data-workspace="training"] #trainingFields .training-count-in-row {
+  justify-content: stretch;
+}
+html#renaxApp body[data-workspace="training"] #trainingFields #trainingCountIn {
+  width: 100%;
+  min-height: var(--training-field-size);
+  justify-content: flex-start;
+  font-size: 12px;
+  border-radius: 8px;
+  transition: transform 140ms ease;
+}
+html#renaxApp body[data-workspace="training"] #trainingFields #trainingCountIn[aria-pressed="true"]::after {
+  content: "✓";
+  margin-left: auto;
+  color: var(--studio-accent,var(--cyan));
+}
+html#renaxApp body[data-workspace="training"] #trainingRunStatus {
+  color: var(--studio-accent,var(--cyan));
+  font-size: 12px;
+  line-height: 1.5;
+}
+html#renaxApp body[data-workspace="training"] #trainingFields :is(.training-row,.training-curve-row)[hidden],
+html#renaxApp body[data-workspace="training"] #trainingRunStatus[hidden] {
+  display: none;
+}
+
+@media (min-width:1101px) {
+  html#renaxApp body[data-workspace="training"] .panel-training {
+    align-self: stretch;
+    justify-content: flex-start;
+    gap: 16px;
+  }
+  html#renaxApp body[data-workspace="training"] .panel-training .training-section {
+    --studio-training-gap: 16px;
+  }
+  html#renaxApp body[data-workspace="training"] .training-section #trainingFields {
+    gap: 16px 12px;
+  }
+  html#renaxApp body[data-workspace="training"] .training-section .training-mode-tabs button {
+    min-height: 48px;
+  }
+  html#renaxApp body[data-workspace="training"] .visu-bottom #trainBtn {
+    min-height: 48px;
+  }
+}
+
+@media (max-width:1100px) {
+  html#renaxApp body[data-workspace="training"] .panel-training {
+    gap: 8px;
+    --studio-training-gap: 8px;
+    scroll-padding-bottom: 60px;
+  }
+  html#renaxApp body[data-workspace="training"] .panel-training > .panel-title {
+    font-size: 13px;
+    padding-bottom: 4px;
+  }
+  html#renaxApp body[data-workspace="training"] .panel-training :is(#workspaceControls,#workspacePresetBar) {
+    margin: 0;
+    flex: 0 0 auto;
+  }
+  html#renaxApp body[data-workspace="training"] .panel-training #workspaceControls > summary,
+  html#renaxApp body[data-workspace="training"] .panel-training #workspacePresetBar > summary {
+    min-height: 34px;
+    font-size: 12px;
+  }
+  /* Keep the native action in a dedicated bottom row, so it never covers
+     a field or overlaps a scrollable curve menu. Supplementary panels
+     share the first row until either is opened. */
+  html#renaxApp body[data-workspace="training"] .panel-training:not(:has(> :is(#workspaceControls,#workspacePresetBar)[open])) {
+    --workspace-panel-display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-template-rows: auto auto minmax(0,1fr);
+    align-items: start;
+  }
+  html#renaxApp body[data-workspace="training"] .panel-training:not(:has(> :is(#workspaceControls,#workspacePresetBar)[open])) > .panel-title {
+    grid-area: 1 / 1 / 2 / -1;
+  }
+  html#renaxApp body[data-workspace="training"] .panel-training:not(:has(> :is(#workspaceControls,#workspacePresetBar)[open])) > #workspaceControls {
+    grid-area: 2 / 1 / 3 / 2;
+  }
+  html#renaxApp body[data-workspace="training"] .panel-training:not(:has(> :is(#workspaceControls,#workspacePresetBar)[open])) > #workspacePresetBar {
+    grid-area: 2 / 2 / 3 / 3;
+  }
+  html#renaxApp body[data-workspace="training"] .panel-training #mobileTrainingHost {
+    min-height: 0;
+    min-width: 0;
+    display: flex;
+  }
+  html#renaxApp body[data-workspace="training"] .panel-training:not(:has(> :is(#workspaceControls,#workspacePresetBar)[open])) #mobileTrainingHost {
+    grid-area: 3 / 1 / 4 / -1;
+    align-self: stretch;
+  }
+  html#renaxApp body[data-workspace="training"] .panel-training:not(:has(> :is(#workspaceControls,#workspacePresetBar)[open])) .training-section {
+    min-height: 0;
+    flex: 1;
+  }
+  html#renaxApp body[data-workspace="training"] .panel-training:not(:has(> :is(#workspaceControls,#workspacePresetBar)[open])) #trainingFields {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    align-content: start;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+    scroll-padding: 4px;
+    padding: 2px 2px 4px;
+  }
+  html#renaxApp body[data-workspace="training"] .training-section #trainingFields {
+    gap: 8px;
+  }
+  html#renaxApp body[data-workspace="training"] .training-section #trainBtn {
+    position: static;
+    align-self: stretch;
+    width: 100%;
+    flex-shrink: 0;
+    border-radius: 8px;
+    min-height: 44px;
+    box-sizing: border-box;
+    background-clip: padding-box;
+  }
+  /* The visualisation pane retains its existing real transport and musical controls. */
+  html#renaxApp body[data-workspace="training"][data-mobile-pane="visu"] .panel-visu {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+  html#renaxApp body[data-workspace="training"][data-mobile-pane="visu"] .sequencer-wrapper {
+    flex-shrink: 0;
+    min-height: 180px;
+  }
+  html#renaxApp body[data-workspace="training"][data-mobile-pane="visu"] #trainingVisualBtn {
+    min-width: min(250px,100%);
+    max-width: 100%;
+  }
+}
+
+@media (max-width:1100px) and (orientation:portrait) {
+  /* Paliers has five concise controls, not ten stacked label/value rows.
+     This preserves their original keyboard and reading order. */
+  html#renaxApp body[data-workspace="training"] #trainingFields[aria-labelledby="trainingMode-steps"] .training-row:not([hidden]) {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0,84px) minmax(0,1fr) auto;
+    gap: 4px 8px;
+  }
+  html#renaxApp body[data-workspace="training"] #trainingFields[aria-labelledby="trainingMode-steps"] .training-row > .row-label {
+    grid-column: 1;
+  }
+  html#renaxApp body[data-workspace="training"] #trainingFields[aria-labelledby="trainingMode-steps"] .training-row:has(.compact-select) {
+    grid-template-columns: minmax(0,84px) minmax(0,1fr) minmax(80px,.65fr);
+  }
+  html#renaxApp body[data-workspace="training"] #trainingFields[aria-labelledby="trainingMode-steps"] #dirToggle {
+    grid-column: 2 / -1;
+  }
+  html#renaxApp body[data-workspace="training"] #trainingFields .training-curve-row:has(.training-curve-select:not([open])) {
+    grid-column: 1;
+  }
+  html#renaxApp body[data-workspace="training"] #trainingFields:has(.training-curve-row:not([hidden]) .training-curve-select:not([open])) .training-count-in-row {
+    grid-column: 2;
+    align-self: end;
+  }
+  html#renaxApp body[data-workspace="training"] #trainingFields .training-curve-select:not([open]) > summary {
+    gap: 4px;
+    padding-inline: 8px;
+    font-size: 11px;
+  }
+  html#renaxApp body[data-workspace="training"] #trainingFields .training-curve-select:not([open]) > summary > svg {
+    width: 20px;
+    flex-basis: 20px;
+  }
+}
+@media (max-width:1100px) and (orientation:landscape) and (max-height:600px) {
+  html#renaxApp body[data-workspace="training"] .panel-training:not(:has(> :is(#workspaceControls,#workspacePresetBar)[open])) {
+    grid-template-rows: auto minmax(0,1fr);
+    gap: 4px;
+  }
+  html#renaxApp body[data-workspace="training"] .panel-training:not(:has(> :is(#workspaceControls,#workspacePresetBar)[open])) > #workspaceControls {
+    grid-row: 1;
+  }
+  html#renaxApp body[data-workspace="training"] .panel-training:not(:has(> :is(#workspaceControls,#workspacePresetBar)[open])) > #workspacePresetBar {
+    grid-row: 1;
+  }
+  html#renaxApp body[data-workspace="training"] .panel-training:not(:has(> :is(#workspaceControls,#workspacePresetBar)[open])) #mobileTrainingHost {
+    grid-row: 2;
+  }
+  html#renaxApp body[data-workspace="training"] .training-section #trainingFields {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+  html#renaxApp body[data-workspace="training"] .training-section .training-mode-tabs button {
+    min-height: 36px;
+  }
+  html#renaxApp body[data-workspace="training"] #trainingFields .training-row:has(.compact-select) {
+    grid-column: auto;
+  }
+  html#renaxApp body[data-workspace="training"] #trainingFields .training-curve-row {
+    grid-column: span 2;
+  }
+  html#renaxApp body[data-workspace="training"] #trainingFields .training-count-in-row {
+    grid-column: auto;
+    align-self: end;
+  }
+}
+
+/* Compact landscape: allocate a side rail for modes and the native action. */
+@media (max-width:1100px) and (orientation:landscape) and (max-height:600px) {
+  html#renaxApp body[data-workspace="training"] .panel-training:not(:has(> :is(#workspaceControls,#workspacePresetBar)[open])) {
+    grid-template-columns: minmax(0,132px) minmax(0,80px) minmax(0,1fr);
+    grid-template-rows: auto minmax(0,1fr) auto;
+    align-items:stretch;
+  }
+  html#renaxApp body[data-workspace="training"] .panel-training:not(:has(> :is(#workspaceControls,#workspacePresetBar)[open])) > :is(#workspaceControls,#workspacePresetBar) > summary {
+    white-space: normal;
+    line-height: 1.2;
+    font-size: 11px;
+  }
+  html#renaxApp body[data-workspace="training"] .panel-training:not(:has(> :is(#workspaceControls,#workspacePresetBar)[open])) #mobileTrainingHost,
+  html#renaxApp body[data-workspace="training"] .panel-training:not(:has(> :is(#workspaceControls,#workspacePresetBar)[open])) .training-section {
+    display: contents;
+  }
+  html#renaxApp body[data-workspace="training"] .panel-training:not(:has(> :is(#workspaceControls,#workspacePresetBar)[open])) .training-mode-tabs {
+    grid-area: 2 / 1 / 3 / 3;
+    grid-template-columns: minmax(0,1fr);
+    align-self: center;
+  }
+  html#renaxApp body[data-workspace="training"] .panel-training:not(:has(> :is(#workspaceControls,#workspacePresetBar)[open])) #trainingFields {
+    grid-area: 1 / 3 / 4 / 4;
+    align-self:stretch;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  html#renaxApp body[data-workspace="training"] .panel-training:not(:has(> :is(#workspaceControls,#workspacePresetBar)[open])) #trainingFields .training-curve-row:has(.training-curve-select:not([open])) {
+    grid-column: 1;
+  }
+  html#renaxApp body[data-workspace="training"] .panel-training:not(:has(> :is(#workspaceControls,#workspacePresetBar)[open])) #trainingFields:has(.training-curve-row:not([hidden]) .training-curve-select:not([open])) .training-count-in-row {
+    grid-column: 2;
+  }
+  html#renaxApp body[data-workspace="training"] .panel-training:not(:has(> :is(#workspaceControls,#workspacePresetBar)[open])) :is(#trainBtn,#trainingRunStatus) {
+    grid-area: 3 / 1 / 4 / 3;
+  }
+  html#renaxApp body[data-workspace="training"] .panel-training:not(:has(> :is(#workspaceControls,#workspacePresetBar)[open])) #trainingRunStatus:not([hidden]) {
+    grid-area: 4 / 1 / 5 / -1;
+  }
+}
+
+html#renaxApp body[data-workspace="training"] .training-section :is(button,input,select,summary):focus-visible {
+  outline: 2px solid var(--studio-accent,var(--cyan));
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html#renaxApp body[data-workspace="training"] .training-section :is(button,.training-curve-menu) {
+    animation: none;
+    transition: none;
+  }
+}

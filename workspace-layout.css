@@ -29,7 +29,7 @@
 #sequencePane>.sequence-count-row{display:none!important}
 
 #mobileTrainingHost{width:100%!important;max-width:none!important}
-.panel-training .training-section{margin:0!important;border:0!important;padding:0!important;gap:16px!important;width:100%!important}
+.panel-training .training-section{margin:0!important;border:0!important;padding:0!important;gap:var(--studio-training-gap,16px)!important;width:100%!important}
 .panel-training .training-section>label{display:none}
 .panel-training .training-fields{display:flex;flex-direction:column;gap:14px}
 .panel-training .training-row{font-size:11px;gap:10px}
@@ -41,9 +41,9 @@
 @media(min-width:1101px){
  body{padding:12px 16px;height:100dvh;overflow:hidden}
  header{margin-bottom:0;padding-bottom:12px}
- .main-grid{display:grid!important;grid-template-columns:minmax(0,1fr) 360px!important;grid-template-rows:minmax(0,1fr)!important;grid-template-areas:none!important;gap:16px!important}
- .main-grid>.panel-visu{grid-area:auto!important;grid-column:1!important;grid-row:1!important;display:flex!important;flex-direction:column!important;padding:18px!important;gap:12px!important}
- .main-grid>.panel-seq,.main-grid>.panel-training{grid-area:auto!important;grid-column:2!important;grid-row:1!important;padding:18px!important}
+ .main-grid{display:grid!important;grid-template-columns:var(--studio-columns,minmax(0,1fr) 360px)!important;grid-template-rows:minmax(0,1fr)!important;grid-template-areas:none!important;gap:var(--studio-grid-gap,16px)!important}
+ .main-grid>.panel-visu{grid-area:auto!important;grid-column:var(--studio-visu-column,1)!important;grid-row:1!important;display:flex!important;flex-direction:column!important;padding:18px!important;gap:12px!important}
+ .main-grid>.panel-seq,.main-grid>.panel-training{grid-area:auto!important;grid-column:var(--studio-side-column,2)!important;grid-row:1!important;padding:var(--studio-panel-pad,18px)!important}
  .main-grid>.panel-seq{display:flex!important}
  .main-grid>.panel-training{display:none!important}
  body[data-workspace=metronome] .main-grid{grid-template-columns:minmax(0,1fr)!important}
@@ -79,7 +79,7 @@
  #workspaceMobileViews button{flex:1;min-height:36px;border:1px solid var(--border);background:transparent;color:var(--text-muted);font:600 10px var(--font);border-radius:5px}
  #workspaceMobileViews button[aria-pressed=true]{color:var(--text);background:#00cee510;border-color:#009cab}
  .main-grid{display:block!important;flex:1;min-height:0;overflow:hidden}
- .main-grid>.panel{height:100%;max-height:100%;display:none!important;padding:12px!important}
+ .main-grid>.panel{height:100%;max-height:100%;display:none!important;padding:var(--studio-panel-pad,12px)!important}
  body[data-mobile-pane=visu] .main-grid>.panel-visu,body[data-mobile-pane=seq] .main-grid>.panel-seq,body[data-mobile-pane=training] .main-grid>.panel-training{display:var(--workspace-panel-display,flex)!important}
  body[data-mobile-pane=settings] .main-grid{display:none!important}
  .panel-visu{gap:10px!important}

@@ -52,26 +52,14 @@
     const fullscreenButton = document.getElementById('fullscreenBtn');
     // The compact-controls fallback sets 32px inline; let the responsive header rules size it.
     for (const property of ['width', 'height', 'min-height']) fullscreenButton?.style.removeProperty(property);
-    const v6 = document.body.classList.contains('v6-layout');
-    sequence(account, (compact.matches || v6 ? [fullscreenButton, settingsButton, accountButton] : [accountButton, fullscreenButton, settingsButton]).filter(Boolean));
-    const experience = document.getElementById('experienceSwitch');
-    if (compact.matches) {
-      // Visual reading order: tuner (row one), mode and general tools (row two).
-      // Matching DOM order keeps keyboard focus predictable.
-      if (experience) sequence(actions, [primary, experience, account, tools]);
-    } else {
-      sequence(tools, [primary, account]);
-      if (experience) sequence(actions, [experience, tools]);
-    }
+    sequence(account,[fullscreenButton,settingsButton,accountButton].filter(Boolean));
+    const experience=document.getElementById('experienceSwitch');
+    sequence(tools,[primary,account]);
+    if(experience) sequence(actions,[experience,tools]);
   }
 
   arrange();
   compact.addEventListener('change', arrange);
-  let v6Header = document.body.classList.contains('v6-layout');
-  new MutationObserver(() => {
-    const active = document.body.classList.contains('v6-layout');
-    if (active !== v6Header) { v6Header = active; arrange(); }
-  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   // The account button is injected later by the deferred backup module.
   // Watch only top-level additions to avoid cycles when moving controls.
   new MutationObserver(records => {

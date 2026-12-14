@@ -16,8 +16,8 @@
   const value=bpmDisplay.textContent.match(/\d+/)?.[0]||String(bpmSlider.value);
   const number=tempoShortcut.querySelector('strong');if(number.textContent!==value)number.textContent=value;
   tempoShortcut.setAttribute('aria-label','Ouvrir les réglages musicaux, tempo '+value+' BPM');
-  tempoShortcut.hidden=controls.classList.contains('v6-music')||desktop.matches||controls.open;
-  if(controls.classList.contains('v6-music'))syncV6Summary();
+  // The shared tempo controls are always directly accessible.
+  tempoShortcut.hidden=true;
  }
  tempoShortcut.addEventListener('click',()=>{controls.open=true;syncTempoShortcut();document.getElementById('tempoFader')?.focus({preventScroll:true});controls.scrollIntoView({block:'nearest',behavior:'smooth'});});
  new MutationObserver(syncTempoShortcut).observe(bpmDisplay,{childList:true,subtree:true,characterData:true});
@@ -59,79 +59,54 @@
  const trainingTransportStyle=document.createElement('style');trainingTransportStyle.textContent=`
  #trainingVisualBtn{display:none!important}
  body[data-workspace=training] #playBtn{display:none!important}
- @media(min-width:1101px){body[data-workspace=training] .footer-center #trainBtn{display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;min-width:210px;min-height:46px;margin:0;padding:12px 22px}}
- @media(max-width:1100px){body[data-workspace=training][data-mobile-pane=visu] #trainingVisualBtn{display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;padding:10px 20px;background:#173f49;border:1px solid #327b89;color:#c4f1f5;border-radius:7px}html#renaxApp[data-theme=light] body[data-workspace=training] #trainingVisualBtn{background:#087c90!important;border-color:#087c90!important;color:white!important}}
  `;document.head.append(trainingTransportStyle);
 
  const buttons=new Map();
 
- // V6: use the same DOM nodes, including their listeners and musical state.
- // The prior layout is restored when leaving the Pro metronome or rotating
- // into the existing compact landscape workspace.
+ // One composition, every workspace. Rehome native nodes once; no workspace-specific
+ // transport or deck, no copies of controls or handlers. The context panel alone changes.
  const legacyToolbar=visu.querySelector('.visu-toolbar'),legacyGrid=controls.querySelector('.workspace-controls-grid');
  const dialWrapper=visu.querySelector('.sequencer-wrapper'),measureInfo=legacyToolbar.querySelector('.visu-measure-info');
- const signatureGroup=document.getElementById('metroSigGroup');
- const mountPoint=node=>{const marker=document.createComment('v6-home');node.before(marker);return marker;};
- const toolbarHome=mountPoint(legacyToolbar),dialHome=mountPoint(dialWrapper),infoHome=mountPoint(measureInfo),signatureHome=mountPoint(signatureGroup),timerHome=mountPoint(timerGroup);
  const make=(className)=>{const element=document.createElement('div');element.className=className;return element;};
- const studioTransport=make('studio-transport'),studioSound=make('studio-sound');
- const v6Body=make('v6-body'),v6Stage=make('v6-stage'),v6StageHead=make('v6-stage-head'),v6Music=make('v6-music-grid'),v6Signature=make('v6-signature'),v6Audio=make('v6-audio'),v6Sound=make('v6-audio-controls'),v6Transport=make('v6-transport'),v6Parking=make('v6-parking');
- v6Parking.hidden=true;
- const portraitConsole=matchMedia('(max-width:700px) and (orientation:portrait)'),consoleQuick=make('console-quick'),tapHome=mountPoint(document.getElementById('tapBtn')),rangeHome=mountPoint(document.getElementById('tempoRangeExtend'));
- const consoleActive=()=>!shortLandscape.matches;
- const restoreConsole=()=>{restoreNode(tapHome,document.getElementById('tapBtn'));restoreNode(rangeHome,document.getElementById('tempoRangeExtend'));consoleQuick.remove();if(v6Sound.parentNode!==v6Audio)v6Audio.prepend(v6Sound);};
- const signatureLabel=document.createElement('span');signatureLabel.className='v6-signature-label';signatureLabel.textContent='Signature';v6Signature.append(signatureLabel);
- const settingsSummary=controls.querySelector('summary'),v6Title=document.createElement('span'),v6Summary=document.createElement('span');
- v6Title.className='v6-settings-label';v6Summary.className='v6-settings-summary';v6Summary.setAttribute('aria-hidden','true');v6Summary.setAttribute('data-no-translate','');
- v6Body.append(v6Stage);v6Stage.append(v6StageHead,v6Parking);v6Audio.append(v6Sound,v6Transport);
  const appendOnce=(parent,node)=>{if(node&&node.parentNode!==parent)parent.append(node);};
- const restoreNode=(marker,node)=>{if(node.previousSibling!==marker)marker.after(node);};
- function isV6(){return page==='metronome'&&experience==='pro'&&items.length===6&&!shortLandscape.matches;}
- function syncV6Summary(){
-  const value=(bpmDisplay.textContent.match(/\d+/)?.[0]||String(bpmSlider.value))+' BPM · '+document.getElementById('activeNumerator').value+'/'+document.getElementById('activeDenominator').value;
-  if(v6Summary.textContent!==value)v6Summary.textContent=value;
+ const studioDeck=legacyToolbar;studioDeck.className='studio-deck';studioDeck.setAttribute('aria-label','Commandes musicales');
+ const studioTransport=make('studio-transport'),studioOptions=make('studio-options'),stageHead=make('studio-stage-head'),studioWorkbar=make('studio-workbar');
+ const signatureLabel=document.createElement('span');signatureLabel.className='studio-metric-label';signatureLabel.textContent='Signature';
+ measureInfo.classList.add('studio-metric');
+ measureInfo.prepend(signatureLabel);
+ stageHead.append(document.getElementById('activeMeasureLabel'));
+ visu.insertBefore(stageHead,dialWrapper);
+ studioDeck.prepend(musicGroups[0]);studioDeck.append(musicGroups[1],musicGroups[2]);
+ const range=document.getElementById('tempoRangeExtend');legacyGrid.append(range);
+ controls.open=false;
+ controls.querySelector('summary').textContent='Réglages musicaux';
+ studioOptions.append(controls);footer.before(studioOptions);
+ const heading=document.querySelector('header .header-center h2');
+ heading.id='studioWorkspaceTitle';heading.textContent='Métronome';
+ // Track library can have no playable item. Keep the transport in place with a
+ // real route to the playlist instead of displaying a broken/empty Play button.
+ const chooseTrack=document.createElement('button');chooseTrack.id='studioChooseTrack';chooseTrack.type='button';chooseTrack.className='btn';chooseTrack.textContent='Choisir un track';chooseTrack.hidden=true;
+ chooseTrack.addEventListener('click',()=>{if(page==='tracks'){if(!desktop.matches)switchTab('seq');else document.getElementById('songsRoot')?.scrollIntoView({block:'nearest'});}});
+ const syncTrackAction=()=>{chooseTrack.hidden=page!=='tracks'||!playBtn.hidden;};
+ new MutationObserver(syncTrackAction).observe(playBtn,{attributes:true,attributeFilter:['hidden']});
+ document.body.dataset.studio='unified';
+ // Keep the labels and disclosed settings stable per workspace, without changing its model.
+ const controlOpenByWorkspace=new Map();let shownWorkspace=null,wasDesktop=desktop.matches;
+ function rememberControls(){if(shownWorkspace!==null)controlOpenByWorkspace.set(shownWorkspace,controls.open);}
+ function restoreControls(workspace){shownWorkspace=workspace;controls.open=controlOpenByWorkspace.get(workspace)??false;}
+ let titleQueued=false;
+ function syncStudioTitle(){
+  if(titleQueued)return;titleQueued=true;
+  queueMicrotask(()=>{titleQueued=false;
+   const label=nav.querySelector('[aria-selected="true"] span');
+   if(document.documentElement.dataset.tool!=='tuner'&&label&&heading.textContent!==label.textContent)heading.textContent=label.textContent;
+   const caption=document.body.dataset.workspace==='polyrhythm'?'Voies':'Signature';const translated=window.RENAX_I18N?.t(caption)??caption;
+   if(signatureLabel.textContent!==translated)signatureLabel.textContent=translated;
+  });
  }
- function placeV6(group){
-  if(!controls.classList.contains('v6-music')){
-   v6Title.append(...settingsSummary.childNodes);settingsSummary.append(v6Title,v6Summary);
-   controls.classList.add('v6-music');document.body.classList.add('v6-layout');
-  }
-  appendOnce(visu,v6Body);
-  if(controls.parentNode!==v6Body)v6Body.prepend(controls);
-  appendOnce(controls,v6Music);
-  if(consoleActive()){
-   if(consoleQuick.parentNode!==v6Body)v6Body.prepend(consoleQuick);
-   appendOnce(consoleQuick,musicGroups[0]);appendOnce(consoleQuick,v6Signature);
-   appendOnce(consoleQuick,document.getElementById('tapBtn'));appendOnce(v6Music,document.getElementById('tempoRangeExtend'));
-  }else{restoreConsole();appendOnce(v6Music,musicGroups[0]);appendOnce(v6Music,v6Signature);}
-  appendOnce(v6Signature,signatureGroup);
-  appendOnce(v6StageHead,measureInfo);appendOnce(v6Parking,legacyToolbar);appendOnce(v6Stage,dialWrapper);
-  appendOnce(v6Sound,musicGroups[1]);appendOnce(v6Sound,musicGroups[2]);
-  if(consoleActive()){if(desktop.matches)appendOnce(v6Body,v6Sound);else if(nav.nextElementSibling!==v6Sound)nav.after(v6Sound);}else if(v6Sound.parentNode!==v6Audio)v6Audio.prepend(v6Sound);
-  appendOnce(v6Transport,group);appendOnce(v6Transport,timerGroup);studioSound.remove();studioTransport.remove();
-  if(desktop.matches)appendOnce(visu,v6Audio);
-  else if(v6Audio.parentNode!==footer)footer.insertBefore(v6Audio,footer.querySelector('.footer-right'));
-  syncTempoShortcut();
- }
- function leaveV6(){
-  if(!controls.classList.contains('v6-music'))return;
-  restoreConsole();document.body.classList.remove('v6-layout');controls.classList.remove('v6-music');
-  settingsSummary.replaceChildren(...v6Title.childNodes);
-  restoreNode(toolbarHome,legacyToolbar);restoreNode(dialHome,dialWrapper);restoreNode(infoHome,measureInfo);restoreNode(signatureHome,signatureGroup);restoreNode(timerHome,timerGroup);
-  legacyToolbar.after(controls);
-  v6Music.remove();v6Body.remove();v6Audio.remove();
- }
- new MutationObserver(()=>{
-  if(beatEditor.hidden||!isV6()||!desktop.matches)return;
-  const stage=v6Stage.getBoundingClientRect(),editor=beatEditor.getBoundingClientRect();
-  positionBeatEditor(Math.max(8,stage.left-editor.width-10),Math.max(stage.top,8));
- }).observe(beatEditor,{attributes:true,attributeFilter:['hidden']});
- signatureGroup.addEventListener('change',syncV6Summary);
- new MutationObserver(syncV6Summary).observe(document.getElementById('activeMeasureLabel'),{subtree:true,childList:true,characterData:true});
-
- const controlOpenByWorkspace=new Map();let shownWorkspace=null,wasDesktop=desktop.matches,v6Open=!consoleActive()&&!matchMedia('(max-width:700px) and (max-height:700px) and (orientation:portrait)').matches;
- function rememberControls(){if(shownWorkspace===null)return;if(controls.classList.contains('v6-music'))v6Open=controls.open;else if(!desktop.matches)controlOpenByWorkspace.set(shownWorkspace,controls.open);}
- function restoreControls(workspace){shownWorkspace=workspace;controls.open=workspace==='metronome'&&experience==='pro'&&items.length===6&&!shortLandscape.matches?v6Open:desktop.matches||(controlOpenByWorkspace.get(workspace)??false);}
+ new MutationObserver(syncStudioTitle).observe(nav,{subtree:true,attributes:true,attributeFilter:['aria-selected']});
+ window.addEventListener('renax-language-changed',()=>requestAnimationFrame(syncStudioTitle));
+ const consoleActive=()=>true;
  for(const id of items){const b=nav.querySelector('[data-workspace="'+id+'"]');b.onclick=()=>go(id);buttons.set(id,b);}
  // One-action Essential / Pro switch: compact in the existing header.
  const experienceSwitch=document.createElement('div');experienceSwitch.id='experienceSwitch';
@@ -177,7 +152,7 @@
 
  nav.addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const list=[...buttons.values()],i=list.indexOf(document.activeElement),next=event.key==='Home'?0:event.key==='End'?list.length-1:(i+(event.key==='ArrowRight'?1:-1)+list.length)%list.length;list[next].click();list[next].focus();});
  const mobileViews=document.createElement('div');mobileViews.id='workspaceMobileViews';mobileViews.setAttribute('role','group');mobileViews.setAttribute('aria-label','Vue de travail');
- mobileViews.innerHTML='<button type="button" data-pane="visu">Visualisation</button><button type="button" data-pane="seq">Mesures</button>';nav.after(mobileViews);
+ mobileViews.innerHTML='<button type="button" data-pane="visu">Visualisation</button><button type="button" data-pane="seq">Mesures</button>';nav.after(studioDeck);studioDeck.after(studioWorkbar);studioWorkbar.append(mobileViews);
  const nativeSwitchTab=switchTab;
  switchTab=function(name){nativeSwitchTab(name);document.body.dataset.mobilePane=name==='params'?'visu':name;if(name==='params'){controls.open=true;visu.classList.add('mobile-active');}for(const b of mobileViews.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.pane===document.body.dataset.mobilePane));place();};
  for(const b of mobileViews.querySelectorAll('button'))b.onclick=()=>switchTab(b.dataset.pane);
@@ -212,24 +187,21 @@
  add.onclick=()=>{if(playbackStarting||!['metronome','polyrhythm'].includes(appMode)||window.RENAX_MULTI?.active||measures.length>=8)return;stopMetronome();measureCountSel.value=String(measures.length+1);measureCountSel.dispatchEvent(new Event('change',{bubbles:true}));activeMeasureIndex=measures.length-1;renderSequencerList();renderActiveMeasure();syncAdd();};
  measureCountSel.addEventListener('change',syncAdd);new MutationObserver(syncAdd).observe(playBtn,{attributes:true,attributeFilter:['disabled','class']});syncAdd();
  function place(){
-  if(desktop.matches&&page==='training'){if(trainBtn.parentNode!==playBtn.parentNode)playBtn.after(trainBtn);}else if(trainBtn.previousSibling!==trainingButtonHome)trainingButtonHome.after(trainBtn);
-  syncTrainingTransport();
-  const group=document.querySelector('.visu-bottom')||v6Transport.querySelector('.visu-bottom');
+  const group=document.querySelector('.visu-bottom');
   if(trainingSection&&trainingSection.parentNode!==trainHost)trainHost.append(trainingSection);
-  if(isV6())placeV6(group);
-  else{
-   leaveV6();
-   if(group){appendOnce(studioTransport,group);appendOnce(studioTransport,timerGroup);if(studioTransport.parentNode!==footer)footer.insertBefore(studioTransport,footer.querySelector('.footer-right'));}
-   const target=!desktop.matches&&page==='training'&&document.body.dataset.mobilePane==='training'?trainPanel:visu;
-   if(desktop.matches){const toolbar=visu.querySelector('.visu-toolbar');if(controls.parentNode!==toolbar)toolbar.insertBefore(controls,timerHome);for(const g of musicGroups)if(g.parentNode!==toolbar)toolbar.insertBefore(g,timerHome);studioSound.remove();}
-   else{
-    const compactSound=portraitConsole.matches&&(document.body.dataset.mobilePane==='visu'||page==='training');
-    for(const [i,g] of musicGroups.entries()){const host=compactSound&&i>0?studioSound:legacyGrid;appendOnce(host,g);}
-    if(compactSound){if(nav.nextElementSibling!==studioSound)nav.after(studioSound);}else studioSound.remove();
-    if(controls.parentNode!==target){if(target===visu)visu.querySelector('.visu-toolbar').after(controls);else trainPanel.querySelector('.panel-title').after(controls);}
-   }
-   syncTempoShortcut();
+  // One, and only one, accessible start/stop transport regardless of pane.
+  if(page==='training'){if(trainBtn.parentNode!==playBtn.parentNode)playBtn.after(trainBtn);}
+  else if(trainBtn.previousSibling!==trainingButtonHome)trainingButtonHome.after(trainBtn);
+  syncTrainingTransport();
+  if(group){
+   appendOnce(studioTransport,group);appendOnce(studioTransport,timerGroup);
+   appendOnce(playBtn.parentNode,chooseTrack);
+   if(studioTransport.parentNode!==footer)footer.insertBefore(studioTransport,footer.querySelector('.footer-right'));
   }
+  if(desktop.matches){if(stageHead.parentNode!==visu)visu.insertBefore(stageHead,dialWrapper);}
+  else if(stageHead.parentNode!==studioWorkbar)studioWorkbar.prepend(stageHead);
+  if(studioOptions.nextElementSibling!==footer)footer.before(studioOptions);
+  syncTempoShortcut();syncStudioTitle();syncTrackAction();
   // Empty measures belong only to Sequencer, never to Training.
   if(silent.parentNode!==silentHome.parentNode)silentHome.after(silent);
   silent.hidden=page!=='sequence';
@@ -238,18 +210,18 @@
   const viewButton=mobileViews.querySelector('button:last-child');viewButton.dataset.pane=page==='training'?'training':'seq';const viewSource=page==='training'?'Paramètres':page==='multi'?'Pistes':page==='tracks'?'Playlist':'Mesures';const viewLabel=window.RENAX_I18N?.t(viewSource)??viewSource;if(viewButton.textContent!==viewLabel)viewButton.textContent=viewLabel;for(const b of mobileViews.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.pane===document.body.dataset.mobilePane));
   for(const [id,b] of buttons){const selected=id===page;b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;}try{localStorage.setItem('renax.workspace.v1',page);}catch{}place();syncAdd();
  }
- function go(next,experienceTransition=false){if(!buttons.has(next)||experience==='essential'&&next!=='metronome'&&!experienceTransition)return;if(next===page&&shownWorkspace!==null){if(next==='training'&&!desktop.matches&&document.body.dataset.mobilePane!=='training')switchTab('training');return;}rememberControls();window.RENAX_EDIT_HISTORY?.leaveWorkspace();stopMetronome();endTraining();if(nativeWorkspaces.has(page)&&!window.RENAX_MULTI?.active&&document.getElementById('songsRoot').hidden)musicalStates.set(page,captureMusic());changing=true;try{
+ function go(next,experienceTransition=false){if(!buttons.has(next)||experience==='essential'&&next!=='metronome'&&!experienceTransition)return;if(next===page&&shownWorkspace!==null){if(!desktop.matches&&document.body.dataset.mobilePane!=='visu')switchTab('visu');return;}rememberControls();window.RENAX_EDIT_HISTORY?.leaveWorkspace();stopMetronome();endTraining();if(nativeWorkspaces.has(page)&&!window.RENAX_MULTI?.active&&document.getElementById('songsRoot').hidden)musicalStates.set(page,captureMusic());changing=true;try{
   if(next==='tracks'){if(appMode!=='metronome')nativeMode.querySelector('[data-mode="metronome"]').click();songTabs.querySelector('[data-pane="songs"]').click();}
   else{if(window.RENAX_MULTI?.active&&next!=='multi')multiTabs.querySelector('button:first-child').click();
    if(!document.getElementById('songsRoot').hidden)songTabs.querySelector('[data-pane="sequence"]').click();
    if(next==='multi'){if(!window.RENAX_MULTI?.active)multiTabs.querySelector('button:last-child').click();}
    else if(appMode!==(next==='polyrhythm'?'polyrhythm':'metronome'))nativeMode.querySelector('[data-mode="'+(next==='polyrhythm'?'polyrhythm':'metronome')+'"]').click();
   }page=next;if(nativeWorkspaces.has(next))restoreMusic(next);if(next==='training'){silent.classList.remove('is-expanded');silentCollapse.setAttribute('aria-expanded','false');}restoreControls(next);window.RENAX_EDIT_HISTORY?.enterWorkspace(next);
-  if(!desktop.matches)switchTab(next==='training'?'training':['sequence','multi','tracks'].includes(next)?'seq':'visu');
+  if(!desktop.matches)switchTab('visu');
  }finally{changing=false;sync();requestAnimationFrame(()=>{resizeCanvas();updateRingRadius();});}}
  const observer=new MutationObserver(sync);observer.observe(songTabs,{subtree:true,attributes:true,attributeFilter:['aria-selected']});observer.observe(multiTabs,{subtree:true,attributes:true,attributeFilter:['aria-selected']});observer.observe(nativeMode,{subtree:true,attributes:true,attributeFilter:['class']});
- new MutationObserver(place).observe(visu,{childList:true});window.addEventListener('resize',place);desktop.addEventListener('change',()=>{const settingsPanel=document.getElementById('index2SettingsPanel'),settingsBackdrop=document.getElementById('index2SettingsBackdrop');const settingsOpen=settingsPanel.classList.contains('open')||settingsPanel.classList.contains('mobile-active');if(!wasDesktop&&shownWorkspace!==null)rememberControls();wasDesktop=desktop.matches;restoreControls(page);place();if(!desktop.matches)switchTab(settingsOpen?'settings':page==='training'?'training':['sequence','multi','tracks'].includes(page)?'seq':'visu');if(settingsOpen){settingsPanel.classList.toggle('open',desktop.matches);settingsBackdrop.classList.toggle('open',desktop.matches);if(desktop.matches)settingsPanel.classList.remove('mobile-active');}requestAnimationFrame(()=>{resizeCanvas();updateRingRadius();});});
- controls.addEventListener('toggle',()=>{rememberControls();if(controls.classList.contains('v6-music')&&!controls.open){const preset=controls.querySelector('#workspacePresetBar');if(preset)preset.open=false;}syncTempoShortcut();requestAnimationFrame(()=>{resizeCanvas();updateRingRadius();});});
+ new MutationObserver(place).observe(visu,{childList:true});window.addEventListener('resize',place);desktop.addEventListener('change',()=>{const settingsPanel=document.getElementById('index2SettingsPanel'),settingsBackdrop=document.getElementById('index2SettingsBackdrop');const settingsOpen=settingsPanel.classList.contains('open')||settingsPanel.classList.contains('mobile-active');if(!wasDesktop&&shownWorkspace!==null)rememberControls();wasDesktop=desktop.matches;restoreControls(page);place();if(!desktop.matches)switchTab(settingsOpen?'settings':'visu');if(settingsOpen){settingsPanel.classList.toggle('open',desktop.matches);settingsBackdrop.classList.toggle('open',desktop.matches);if(desktop.matches)settingsPanel.classList.remove('mobile-active');}requestAnimationFrame(()=>{resizeCanvas();updateRingRadius();});});
+ controls.addEventListener('toggle',()=>{rememberControls();syncTempoShortcut();requestAnimationFrame(()=>{resizeCanvas();updateRingRadius();});});
  new MutationObserver(()=>{place();requestAnimationFrame(()=>{resizeCanvas();updateRingRadius();});}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
  shortLandscape.addEventListener('change',()=>{rememberControls();restoreControls(page);place();requestAnimationFrame(()=>{resizeCanvas();updateRingRadius();});});
  window.RENAX_WORKSPACE={go,get current(){return page;}};
@@ -265,7 +237,7 @@
  window.RENAX_EXPERIENCE=Object.freeze({get mode(){return experience;},set:setExperience});
  // Reveal after controls have moved and the canvas has its final dimensions.
  const reveal=()=>requestAnimationFrame(()=>{
-  if(consoleActive()&&isV6()&&!document.documentElement.classList.contains('renax-header-ready')&&document.documentElement.hasAttribute('data-workspace-loading')){reveal();return;}
+  if(consoleActive()&&!document.documentElement.classList.contains('renax-header-ready')&&document.documentElement.hasAttribute('data-workspace-loading')){reveal();return;}
   sync();place();resizeCanvas();updateRingRadius();
   window.RENAX_RELEASE_LAYOUT?.();
  });
@@ -308,18 +280,11 @@
  }
  content.append(chooser,name,actions,feedback);
  panel.append(caption,content);
- const visual=document.querySelector('.panel-visu'),toolbar=visual.querySelector('.visu-toolbar'),controls=document.getElementById('workspaceControls');
+ const controls=document.getElementById('workspaceControls');
  const compact=matchMedia('(max-width:1100px)');
  function placePresetPanel(){
-  const kind=window.RENAX_WORKSPACE?.current,pane=document.body.dataset.mobilePane;
-  const v6=controls.querySelector('.v6-music-grid');
-  if(controls.classList.contains('v6-music')&&v6){if(panel.parentNode!==v6)v6.append(panel);return;}
-  if((!compact.matches&&kind==='sequence')||(compact.matches&&pane==='seq'&&['sequence','polyrhythm'].includes(kind))){
-   const host=document.getElementById('sequencePane');
-   if(host&&panel.parentNode!==host)host.prepend(panel);
-  }else if(compact.matches){
-   if(panel.previousElementSibling!==controls)controls.after(panel);
-  }else if(panel.previousElementSibling!==toolbar)toolbar.after(panel);
+  const host=document.querySelector('.studio-options');
+  if(host&&panel.parentNode!==host)host.append(panel);
  }
  placePresetPanel();
  const css=document.createElement('style');

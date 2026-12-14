@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "8c3ea9f11a5ba328",
+  "revision": "067ba1b64597e5f7",
   "resources": [
     {
       "path": "accessibility.css",
@@ -24,7 +24,7 @@
     },
     {
       "path": "appearance-theme.css",
-      "sha256": "03765ad673a41d9991b21463e6188dd264d447f82da60141f3d019150c29b340",
+      "sha256": "1861af22452d8efa0f10c2aff17a2b954743377b48cf6a268bca9c0bc17728ce",
       "text": true
     },
     {
@@ -129,7 +129,7 @@
     },
     {
       "path": "avant-garde-theme.css",
-      "sha256": "f74744de1bf5c3c5d9ad38d6662974832a24ec06d0c51f988a609fc33cef4b35",
+      "sha256": "1802691f1f890126c2aa406bc7af82e5d1665c5b6689355c59ebf8b72e6c2a0e",
       "text": true
     },
     {
@@ -259,7 +259,7 @@
     },
     {
       "path": "entry-sequence-edit-transport.css",
-      "sha256": "4d3ee048cb99f38fd8d30a4aa079da969dc53036b54772449694a75491b1828f",
+      "sha256": "a9ba420e34a1f6c86dd07890a8a4fec2c9489f4c79f70e8f8d0aad11cb086fde",
       "text": true
     },
     {
@@ -284,7 +284,7 @@
     },
     {
       "path": "header-pro-layout.js",
-      "sha256": "1f77cfcf81e820939bbe40651e82ac662e1fcfabe43113870ab21394e7e5ea9f",
+      "sha256": "846f55f40f2c2de3cd4b1b45a0f2dacb6501d9a4c82ff4ed667b53ee45cf8ff0",
       "text": true
     },
     {
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "d3c076ccd307139b3b807815a62e3649eccbf33f4384727f6fc24d067bf99191",
+      "sha256": "97e9a4fd5b735064380ad68c9043a100a1d78281c3bfba4fc4579d3f019d4e98",
       "text": true
     },
     {
@@ -319,7 +319,7 @@
     },
     {
       "path": "ivory-theme.css",
-      "sha256": "19c188f523b5f8c898ad32e97ed1f6861ae9c67620e10a841b6a87e344652b06",
+      "sha256": "2fc861b37fc442001a8964313354017e541215cc8085cc076ff8bcaad56bbeba",
       "text": true
     },
     {
@@ -374,7 +374,7 @@
     },
     {
       "path": "mobile-landscape.css",
-      "sha256": "6224516552f41ca75d162d712fae149ad5d3469194b81444ddb485e352e63c03",
+      "sha256": "bf45858803a8ac92ac67dfff65a2d4bced5b09e6f425ab25e5c33f434680b093",
       "text": true
     },
     {
@@ -409,12 +409,12 @@
     },
     {
       "path": "musician-tools.css",
-      "sha256": "375776c63dfb5081e1fe88f61779052816c16286c1cfba7cf505532cc268f66c",
+      "sha256": "666ef37403c536621161cc35edf70a7777ee70e26ed003e71a7be43443a216a6",
       "text": true
     },
     {
       "path": "musician-tools.mjs",
-      "sha256": "c16764a7017b3631addde1f4a3b05ce293c7e70cc355b99e867e7c54dccbfb82",
+      "sha256": "1bf68c756af801574d6cf5ba71564b67eac15fae1a7a1d04354d009e961a178a",
       "text": true
     },
     {
@@ -479,7 +479,7 @@
     },
     {
       "path": "renax-pulse-ivory.css",
-      "sha256": "bbf910fb95ea26e5b66cf9d885a1344be0782cdf740e2175926dabc816417267",
+      "sha256": "1b0d07b0e0a847479ed2839bd85b27ee61022d5b771062b883f11fbd20123f4a",
       "text": true
     },
     {
@@ -553,28 +553,23 @@
       "text": true
     },
     {
-      "path": "studio-metronome.css",
-      "sha256": "50bb294143915755424d2d4008161df1f1efdec973622fd556e8b2b9e0349159",
-      "text": true
-    },
-    {
       "path": "studio-multi.css",
       "sha256": "2ddca595348699d5c02e453d6ac94ac22278dea485ca148cff2300f7145c5c37",
       "text": true
     },
     {
       "path": "studio-polyrhythm.css",
-      "sha256": "093e01779eace262a688ac2a60b4f4645e2383ac7a9da117fd66f0f4520dfab1",
+      "sha256": "6c9c21b6d923dd9bec563c3b508661137454b576cc79ad39047deb87383780a3",
       "text": true
     },
     {
       "path": "studio-sequence.css",
-      "sha256": "274ab8c53697250ac3f18619ad71efaade546111e16b3f28db878f2da707ecae",
+      "sha256": "6c3c84d1f7e959cbe81fa9d3927469246e28a00afa83fc0b786a3229a1a65bf4",
       "text": true
     },
     {
       "path": "studio-system.css",
-      "sha256": "2bf5e5e08098af685ac04b338598da54ef48dbf6d7177e57c39c8295300c4fac",
+      "sha256": "3a02540d125295cc5dfb4690b26b51d58deab28c35f44d9fe99b718dc26f043d",
       "text": true
     },
     {
@@ -594,7 +589,7 @@
     },
     {
       "path": "training-modes.css",
-      "sha256": "b31c7920a18b9c87a4f99f2eca109efd961c5eb736a643bd9ac789b5f58856cc",
+      "sha256": "051d5eecf2182a744338be0eb68a34e89d4869e6f6380df9c72873c7dbb97da4",
       "text": true
     },
     {
@@ -679,12 +674,12 @@
     },
     {
       "path": "workspace-layout.css",
-      "sha256": "6eec74845e3a9727c6bb6c25ded35c8b69a6f37ab84226ab56825ac6742e4aba",
+      "sha256": "e48679ac1e22b797f0ef2c32ee5ef0fa0a52d5493db4e1f9989886f367879327",
       "text": true
     },
     {
       "path": "workspace-layout.js",
-      "sha256": "3f4e3da960904dbcd47150bdcf6f2bb4b1fbc91fae26d75a35ca79d8d69b5285",
+      "sha256": "c7c8ed6d0434daa0a98d4292c75434f7f82183cf9b5e79e6273071adc868276c",
       "text": true
     }
   ]

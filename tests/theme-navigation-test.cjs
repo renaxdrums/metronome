@@ -56,11 +56,11 @@ async function assertSettingsForeground(page,context){
       return {gap:style.gap,navBackground:style.backgroundColor,header:brand.innerText,waveOpacity:getComputedStyle(document.getElementById('renaxHeaderWave')).opacity,overflow:document.documentElement.scrollWidth>innerWidth,
        tabs:[...nav.children].map(e=>{const b=e.getBoundingClientRect();return {name:e.textContent,x:b.x,y:b.y,width:b.width,height:b.height};})};
      });
-     if(width<=1100)assert.equal(layout.gap,'5px',theme+' mobile spacing');
+     if(width<=1100)assert.equal(layout.gap,'4px',theme+' mobile spacing');
      assert.equal(layout.overflow,false,theme+' '+workspace+' horizontal overflow');
-     assert.equal(layout.header.replace(/\s/g,'').toLowerCase(),width<=1100&&!(workspace==='metronome'&&width<=850&&height>=width)?'métronome':'renaxdrums');
+     assert.equal(layout.header.replace(/\s/g,'').toLowerCase(),'renaxdrums');
      if(workspace==='metronome'){
-      const v6=await p.evaluate(()=>{const box=id=>document.getElementById(id).getBoundingClientRect();const play=box('playBtn'),settings=box('workspaceControls');return {active:document.body.classList.contains('v6-layout'),playVisible:play.width>0&&play.height>0,playBottom:play.bottom,settingsTop:settings.top,settingsBottom:settings.bottom,stageHeight:document.querySelector('.v6-stage')?.getBoundingClientRect().height||0};});
+      const v6=await p.evaluate(()=>{const box=id=>document.getElementById(id).getBoundingClientRect();const play=box('playBtn'),settings=box('workspaceControls');return {active:document.body.dataset.studio==='unified',playVisible:play.width>0&&play.height>0,playBottom:play.bottom,settingsTop:settings.top,settingsBottom:settings.bottom,stageHeight:document.querySelector('.panel-visu')?.getBoundingClientRect().height||0};});
       assert(v6.active&&v6.playVisible&&v6.playBottom<=height+1&&v6.stageHeight>0,JSON.stringify({theme,width,height,v6}));
      }
      if(theme==='avant'&&width<=1100)assert.equal(layout.navBackground,'rgb(234, 233, 224)');

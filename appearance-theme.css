@@ -138,8 +138,8 @@ html#renaxApp[data-theme=light] body :is(.numbox-menu,.numbox-dropdown,.sequence
 html#renaxApp[data-theme=light] body .sound-bank-cards .numbox-option{background:#f5f7f9!important;border-color:#d8e0e6!important}
 html#renaxApp[data-theme=light] body .sound-bank-cards .numbox-option:hover{background:#eaf1f4!important}
 html#renaxApp[data-theme=light] body .sound-bank-cards .numbox-option.active{background:#e1eef0!important;border-color:#73a3ae!important;color:#116373!important}
-html#renaxApp[data-theme=light] body #playBtn,html#renaxApp[data-theme=light] body .training-section #trainBtn{background:#087c90!important;border-color:#087c90!important;color:#fff!important;box-shadow:0 4px 10px #087c9026!important;min-height:46px!important;border-radius:8px!important;letter-spacing:.1px!important}
-html#renaxApp[data-theme=light] body #playBtn{min-width:144px!important;height:46px!important}
+html#renaxApp[data-theme=light] body #playBtn,html#renaxApp[data-theme=light] body :is(.training-section,.studio-transport) #trainBtn{background:#087c90!important;border-color:#087c90!important;color:#fff!important;box-shadow:0 4px 10px #087c9026!important;min-height:var(--studio-play-height,46px)!important;border-radius:8px!important;letter-spacing:.1px!important}
+html#renaxApp[data-theme=light] body #playBtn{min-width:var(--studio-play-min,144px)!important;height:var(--studio-play-height,46px)!important}
 html#renaxApp[data-theme=light] body #playBtn::after{font-size:13px;font-weight:650}
 html#renaxApp[data-theme=light] body #playBtn::before{border-left-color:#fff!important}
 html#renaxApp[data-theme=light] body #playBtn.btn-cyan::before{background:#fff!important;border:0!important}

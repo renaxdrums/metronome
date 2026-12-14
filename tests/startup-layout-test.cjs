@@ -1,6 +1,204 @@
 'use strict';
 const assert = require('node:assert/strict');
 const { start, save } = require('./audio-harness.cjs');
+const names = ['Métronome', 'Polyrythmie', 'Entraînement', 'Séquenceur', 'Multipiste', 'Track'];
+const near = (a, b, tolerance = 1) => Math.abs(a - b) <= tolerance;
+async function geometry(p) {
+  return p.evaluate(() => {
+    const box = (s) => {
+      const e = document.querySelector(s),
+        r = e?.getBoundingClientRect();
+      return r && r.width > 0 && r.height > 0 && getComputedStyle(e).visibility === 'visible'
+        ? r.toJSON()
+        : null;
+    };
+    return {
+      title: document.querySelector('#studioWorkspaceTitle').textContent,
+      selected: document.querySelector('#workspaceNav [aria-selected=true] span').textContent,
+      pane: document.body.dataset.mobilePane,
+      open: document.getElementById('workspaceControls').open,
+      nav: box('#workspaceNav'),
+      deck: box('.studio-deck'),
+      main: box('.main-grid'),
+      stage: box('.panel-visu'),
+      circle: box('#sequencerContainer'),
+      measure: box('.studio-stage-head'),
+      settings: box('#workspaceControls>summary'),
+      tempo: box('.workspace-tempo-group'),
+      metric: box('.studio-metric'),
+      bank: box('.studio-deck .control-group:has(#soundBank) .numbox-button'),
+      volume: box('.studio-deck .volume-row'),
+      transport: box('.studio-transport'),
+      play: box('#playBtn') || box('#trainBtn') || box('#studioChooseTrack'),
+      timer: box('#workspaceTimer'),
+      figure: box('.console-signal-figure'),
+      timerLabel: box('.workspace-timer-label'),
+      timerValue: box('#trainTimer'),
+      tabs: [...document.querySelectorAll('#workspaceNav button')].map((e) =>
+        e.getBoundingClientRect().toJSON(),
+      ),
+      icons: [...document.querySelectorAll('#workspaceNav button svg')].map((e) =>
+        e.getBoundingClientRect().toJSON(),
+      ),
+      tools: ['#toolSwitchLink', '#fullscreenBtn', '#index2SettingsBtn', '#directAccountBtn'].map(
+        box,
+      ),
+      audioBelowNav: document
+        .getElementById('workspaceNav')
+        .nextElementSibling?.contains(document.getElementById('soundBank')),
+      transportRows: getComputedStyle(document.querySelector('.studio-transport')).gridTemplateRows,
+      overflow: document.documentElement.scrollWidth > innerWidth,
+      controlsCount: ['#playBtn', '#trainBtn', '#studioChooseTrack'].filter((s) => box(s)).length,
+    };
+  });
+}
+async function verifyWorkspaces(p, width, height, theme, capture) {
+  let ref;
+  const mobile = width <= 1100;
+  for (const name of names) {
+    await p.getByRole('tab', { name, exact: true }).click();
+    await p.waitForFunction(
+      () =>
+        document.querySelector('#studioWorkspaceTitle').textContent ===
+        document.querySelector('#workspaceNav [aria-selected=true] span').textContent,
+    );
+    await p.evaluate(
+      () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+    );
+    const g = await geometry(p),
+      where = JSON.stringify({ name, width, height, theme, g });
+    assert.equal(g.title, name, where);
+    assert.equal(g.overflow, false, where);
+    assert.equal(g.controlsCount, 1, where);
+    assert(
+      g.audioBelowNav && g.nav.bottom <= g.deck.top + 1 && g.deck.bottom <= g.main.top + 1,
+      where,
+    );
+    assert(g.stage && g.circle && g.play && g.timer && g.figure && g.settings, where);
+    assert(g.stage.height >= 219, where);
+    assert(
+      g.circle.width >= 160 && g.circle.height >= 160 && near(g.circle.width, g.circle.height, 2),
+      where,
+    );
+    assert(
+      g.circle.left >= g.stage.left - 1 &&
+        g.circle.right <= g.stage.right + 1 &&
+        g.circle.top >= g.stage.top - 1 &&
+        g.circle.bottom <= g.stage.bottom + 1,
+      where,
+    );
+    assert(g.measure.bottom <= g.circle.top + 1, where);
+    assert(
+      g.play.height >= 40 &&
+        g.play.bottom <= height + 1 &&
+        near(g.play.left + g.play.width / 2, width / 2),
+      where,
+    );
+    assert(
+      g.timer.left >= g.play.right - 1 &&
+        g.timerLabel.right <= g.transport.right + 1 &&
+        g.timerValue.right <= g.transport.right + 1,
+      where,
+    );
+    assert(
+      near(g.play.top + g.play.height / 2, g.timer.top + g.timer.height / 2, 2) &&
+        near(g.play.top + g.play.height / 2, g.figure.top + g.figure.height / 2, 2),
+      where,
+    );
+    assert.equal(g.transportRows.trim().split(/\s+/).length, 1, where);
+    assert(g.transport.height <= 62 && g.settings.height >= 30 && g.settings.height <= 34, where);
+    assert.equal(g.tabs.length, 6);
+    for (const [i, t] of g.tabs.entries()) {
+      assert(
+        near(t.width, g.tabs[0].width) &&
+          near(t.height, g.tabs[0].height) &&
+          near(t.top, g.tabs[0].top),
+        where,
+      );
+      if (mobile) {
+        assert(t.width >= 44 && t.height >= 44, where);
+        assert(near(g.icons[i].width, 22) && near(g.icons[i].height, 22), where);
+      }
+      if (i) assert(near(t.left, g.tabs[i - 1].right + 4), where);
+    }
+    assert(g.bank && g.volume && near(g.bank.top, g.volume.top), where);
+    if (mobile) {
+      assert.equal(g.pane, 'visu', where);
+      assert(g.tempo.height <= 106, where);
+      for (const icon of g.tools)
+        assert(
+          icon && near(icon.top, g.tools[0].top) && near(icon.width, 44) && near(icon.height, 44),
+          where,
+        );
+      assert(g.bank.bottom <= g.tempo.top + 1 && g.volume.bottom <= g.tempo.top + 1, where);
+      assert(g.stage.top >= g.measure.bottom - 1 && g.stage.bottom <= g.settings.top + 1, where);
+    }
+    if (ref) {
+      for (const k of ['nav', 'deck', 'main', 'play', 'transport'])
+        for (const axis of ['x', 'y', 'width', 'height'])
+          assert(near(g[k][axis], ref[k][axis]), 'Shared position ' + k + ' ' + where);
+    } else ref = g;
+    if (capture)
+      await p.screenshot({
+        path:
+          (process.env.TEST_OUTPUT_DIR || 'tests/results') +
+          '/studio-' +
+          width +
+          '-' +
+          theme +
+          '-' +
+          name +
+          '.png',
+        animations: 'disabled',
+      });
+    if (mobile && name !== 'Métronome') {
+      const editor = p.locator('#workspaceMobileViews button:last-child');
+      await editor.click();
+      assert(
+        await p.locator(name === 'Entraînement' ? '.panel-training' : '.panel-seq').isVisible(),
+        where,
+      );
+      assert(
+        await p
+          .locator(
+            name === 'Entraînement'
+              ? '#trainBtn'
+              : name === 'Track'
+                ? '#studioChooseTrack'
+                : '#playBtn',
+          )
+          .isVisible(),
+        where,
+      );
+      await p.locator('#workspaceMobileViews [data-pane=visu]').click();
+      assert(await p.locator('#sequencerContainer').isVisible(), where);
+    }
+  }
+  await p.getByRole('tab', { name: 'Métronome', exact: true }).click();
+  const summary = p.locator('#workspaceControls>summary');
+  const initial = await geometry(p);
+  assert.equal(initial.open, false);
+  await summary.click();
+  const open = await geometry(p);
+  assert.equal(open.open, true);
+  assert(await p.locator('#tempoRangeExtend').isVisible());
+  assert(
+    open.circle.width >= 160 &&
+      open.circle.height >= 160 &&
+      near(open.circle.width, initial.circle.width, 2),
+  );
+  assert(open.play.bottom <= height + 1);
+  // Reordering native children may not change the transport or visualizer geometry.
+  await p.evaluate(() => {
+    const t = document.querySelector('.studio-transport');
+    t.append(t.querySelector('.visu-bottom'));
+  });
+  const moved = await geometry(p);
+  for (const k of ['play', 'timer', 'figure', 'transport', 'stage', 'circle'])
+    assert.deepEqual(moved[k], open[k], 'Stable transport after child reorder');
+  await summary.click();
+  assert.equal((await geometry(p)).open, false);
+}
 (async () => {
   const h = await start(),
     runs = [];
@@ -57,114 +255,7 @@ const { start, save } = require('./audio-harness.cjs');
         assert.equal(result.visible, 'visible');
         assert.equal(result.overflow, false);
 
-        // V6: verify actual control placement, disclosure and transport visibility.
-        const v6 = await p.evaluate(() => {
-          const box = (selector) =>
-            document.querySelector(selector).getBoundingClientRect().toJSON();
-          const settings = document.getElementById('workspaceControls');
-          return {
-            active: document.body.classList.contains('v6-layout'),
-            open: settings.open,
-            signature: (document.querySelector('.console-quick') || settings).contains(
-              document.getElementById('metroSigGroup'),
-            ),
-            directTempo: !!document.querySelector('.console-quick #bpmDisplay'),
-            presets: settings.contains(document.getElementById('workspacePresetBar')),
-            audio: !!document.getElementById('soundBank').closest('.v6-audio-controls'),
-            audioBelowNav: document
-              .getElementById('workspaceNav')
-              .nextElementSibling?.contains(document.getElementById('soundBank')),
-            utilityButtons: [
-              '#toolSwitchLink',
-              '#fullscreenBtn',
-              '#index2SettingsBtn',
-              '#directAccountBtn',
-            ].map(box),
-            transport: !!document.getElementById('playBtn').closest('.v6-audio'),
-            timer: !!document.getElementById('trainTimer').closest('.v6-audio'),
-            settings: box('#workspaceControls'),
-            quick: document.querySelector('.console-quick') ? box('.console-quick') : null,
-            sound: box('.v6-audio-controls'),
-            stage: box('.v6-stage'),
-            play: box('#playBtn'),
-            tabs: [...document.querySelectorAll('#workspaceNav button')].map((e) =>
-              e.getBoundingClientRect().toJSON(),
-            ),
-            tuner: box('#toolSwitchLink'),
-            icons: box('#headerAccountActions'),
-          };
-        });
-        for (const key of ['active', 'signature', 'presets', 'audio', 'transport', 'timer'])
-          assert.equal(v6[key], true, 'V6 ' + key);
-        assert.equal(v6.directTempo, true);
-        assert.equal(v6.open, false);
-        assert.equal(!!v6.audioBelowNav, width === 390);
-        assert(v6.play.height > 0 && v6.play.bottom <= 901, 'Playback stays inside the viewport');
-        assert(
-          v6.tabs.every(
-            (tab) =>
-              Math.abs(tab.width - v6.tabs[0].width) <= 1 &&
-              Math.abs(tab.height - v6.tabs[0].height) <= 1 &&
-              Math.abs(tab.top - v6.tabs[0].top) <= 1,
-          ),
-          'Six equally sized navigation tabs in one row',
-        );
-        if (width === 390) {
-          for (const icon of v6.utilityButtons) {
-            assert(
-              Math.abs(icon.top - v6.utilityButtons[0].top) <= 1,
-              'Utility icons share one row',
-            );
-            assert(
-              Math.abs(icon.width - 44) <= 1 && Math.abs(icon.height - 44) <= 1,
-              'Equal utility targets',
-            );
-          }
-          assert(v6.quick.bottom <= v6.stage.top + 1, 'Core musical controls above dial');
-          assert(v6.stage.bottom <= v6.settings.top + 1, 'Advanced controls below dial');
-        } else {
-          assert(v6.quick.right <= v6.stage.left + 1, 'Tempo deck to the left of the instrument');
-          assert(v6.stage.right <= v6.sound.left + 1, 'Sound deck to the right of the instrument');
-          assert(
-            v6.stage.width > v6.quick.width && v6.stage.width > v6.sound.width,
-            'Instrument has primary space',
-          );
-          assert(v6.sound.bottom <= v6.settings.top + 1, 'Advanced controls below sound deck');
-          assert(Math.abs(v6.play.x + v6.play.width / 2 - width / 2) <= 1, 'Centered PC playback');
-          assert(v6.settings.height <= 40, 'Compact PC advanced disclosure');
-        }
-        const summary = p.locator('#workspaceControls>summary');
-        if (v6.open) await summary.click();
-        await p.waitForFunction(() => !document.getElementById('workspaceControls').open);
-        if (width === 1440) {
-          const label = p.locator('.v6-settings-label');
-          assert.equal(
-            await label.evaluate((e) => getComputedStyle(e).writingMode),
-            'horizontal-tb',
-          );
-          assert.equal(await label.evaluate((e) => getComputedStyle(e).transform), 'none');
-        }
-        await summary.click();
-        await p.waitForFunction(() => document.getElementById('workspaceControls').open);
-        await p.screenshot({
-          path:
-            (process.env.TEST_OUTPUT_DIR || 'tests/results') +
-            '/v6-' +
-            width +
-            '-' +
-            theme +
-            '.png',
-          animations: 'disabled',
-        });
-        for (const name of [
-          'Track',
-          'Multipiste',
-          'Entraînement',
-          'Polyrythmie',
-          'Séquenceur',
-          'Métronome',
-        ])
-          await p.getByRole('tab', { name, exact: true }).click();
+        await verifyWorkspaces(p, width, 900, theme, true);
         assert.deepEqual(errors, []);
         runs.push({ width, theme, ...result, errors });
         await p.close();
@@ -194,141 +285,7 @@ const { start, save } = require('./audio-harness.cjs');
           window.RENAX_WORKSPACE &&
           !document.documentElement.hasAttribute('data-workspace-loading'),
       );
-      const summary = p.locator('#workspaceControls>summary');
-      const stage = p.locator('.v6-stage');
-      const geometry = () =>
-        p.evaluate(() => {
-          const box = (selector) =>
-            document.querySelector(selector).getBoundingClientRect().toJSON();
-          return {
-            open: document.getElementById('workspaceControls').open,
-            nav: box('#workspaceNav'),
-            soundStrip: box('.v6-audio-controls'),
-            quick: document.querySelector('.console-quick') ? box('.console-quick') : null,
-            settingsSummary: box('#workspaceControls>summary'),
-            soundBelowNav: document
-              .getElementById('workspaceNav')
-              .nextElementSibling?.classList.contains('v6-audio-controls'),
-            figure: document.querySelector('.console-signal-figure')
-              ? box('.console-signal-figure')
-              : null,
-            transportRows: getComputedStyle(document.querySelector('.v6-transport'))
-              .gridTemplateRows,
-            iconSizes: [...document.querySelectorAll('#workspaceNav button svg')].map((e) =>
-              e.getBoundingClientRect().toJSON(),
-            ),
-            tabs: [...document.querySelectorAll('#workspaceNav button')].map((e) =>
-              e.getBoundingClientRect().toJSON(),
-            ),
-            stage: box('.v6-stage'),
-            circle: box('#sequencerContainer'),
-            measure: box('.v6-stage-head'),
-            main: box('.main-grid'),
-            audio: box('.v6-audio'),
-            play: box('#playBtn'),
-            transport: box('.v6-transport'),
-            timer: box('#workspaceTimer'),
-            timerLabel: box('.v6-transport .workspace-timer-label'),
-            timerValue: box('#trainTimer'),
-            bank: box('.v6-audio-controls .numbox-button'),
-            volume: box('.v6-audio-controls .volume-row'),
-            audioLabels: [
-              ...document.querySelectorAll('.v6-audio-controls .control-group > label'),
-            ].map((e) => e.getBoundingClientRect().toJSON()),
-            overflow: document.documentElement.scrollWidth > innerWidth,
-          };
-        });
-      const initial = await geometry();
-      {
-        assert(initial.quick.height <= 106, 'Compact mobile tempo deck');
-        assert(
-          initial.settingsSummary.height >= 30 && initial.settingsSummary.height <= 34,
-          'Compact mobile advanced disclosure',
-        );
-      }
-      assert.equal(initial.open, false, JSON.stringify({ width, height, theme, initial }));
-      for (const open of [initial.open, !initial.open]) {
-        if ((await geometry()).open !== open) await summary.click();
-        await p.waitForFunction(
-          (open) => document.getElementById('workspaceControls').open === open,
-          open,
-        );
-        await stage.scrollIntoViewIfNeeded();
-        await p.waitForFunction(
-          () => document.getElementById('sequencerContainer').offsetWidth >= 160,
-        );
-        await p.locator('#sequencerContainer').scrollIntoViewIfNeeded();
-        const g = await geometry();
-        assert(!g.overflow, JSON.stringify({ width, height, theme, g }));
-        assert.equal(g.tabs.length, 6);
-        for (const [i, tab] of g.tabs.entries()) {
-          assert(Math.abs(tab.width - g.tabs[0].width) <= 1, JSON.stringify(g.tabs));
-          assert(Math.abs(tab.height - g.tabs[0].height) <= 1, JSON.stringify(g.tabs));
-          assert(Math.abs(tab.top - g.tabs[0].top) <= 1, JSON.stringify(g.tabs));
-          assert(tab.width >= 44 && tab.height >= 44, 'Equal usable icon targets');
-          assert(
-            Math.abs(g.iconSizes[i].width - 22) <= 1 && Math.abs(g.iconSizes[i].height - 22) <= 1,
-            'Equal icon dimensions',
-          );
-        }
-        for (const i of [1, 2, 3, 4, 5])
-          assert(Math.abs(g.tabs[i].left - g.tabs[i - 1].right - 4) <= 1, JSON.stringify(g.tabs));
-        assert(
-          g.soundBelowNav &&
-            g.soundStrip.top >= g.nav.bottom - 1 &&
-            g.soundStrip.bottom <= g.main.top + 1,
-          JSON.stringify(g),
-        );
-        assert(g.soundStrip.height <= 56, 'One horizontal sound strip');
-        assert(g.transportRows.trim().split(/\s+/).length === 1, 'Transport uses one row');
-        assert(
-          Math.abs(g.play.top + g.play.height / 2 - g.timer.top - g.timer.height / 2) <= 2,
-          JSON.stringify(g),
-        );
-        assert(
-          g.figure &&
-            Math.abs(g.play.top + g.play.height / 2 - g.figure.top - g.figure.height / 2) <= 2,
-          JSON.stringify(g),
-        );
-        assert(g.audio.height <= 62, 'Compact transport');
-        // Reproduce reordered native controls after fullscreen/resize. Must not add a row.
-        await p.evaluate(() => {
-          const t = document.querySelector('.v6-transport');
-          t.append(t.querySelector('.visu-bottom'));
-        });
-        const moved = await geometry();
-        for (const key of ['play', 'timer', 'figure', 'audio', 'stage', 'circle'])
-          assert.deepEqual(
-            moved[key],
-            g[key],
-            'Stable transport when native children are reordered',
-          );
-        assert(g.stage.height >= 219, JSON.stringify({ width, height, theme, g }));
-        assert(g.circle.height >= 160 && g.circle.width >= 160, JSON.stringify(g));
-        assert(g.measure.bottom <= g.circle.top + 1, JSON.stringify(g));
-        assert(g.play.height >= 40 && g.play.bottom <= height + 1, JSON.stringify(g));
-        assert(Math.abs(g.play.left + g.play.width / 2 - width / 2) <= 1, JSON.stringify(g));
-        assert(g.timer.left >= g.play.right - 1, JSON.stringify(g));
-        assert(g.timerLabel.right <= g.audio.right + 1, JSON.stringify(g));
-        assert(g.timerValue.right <= g.audio.right + 1, JSON.stringify(g));
-        assert(g.timerValue.left >= g.play.right - 1, JSON.stringify(g));
-        assert(Math.abs(g.bank.width - g.volume.width) <= 1, JSON.stringify(g));
-        assert(Math.abs(g.bank.top - g.volume.top) <= 1, JSON.stringify(g));
-        assert.equal(g.audioLabels.length, 2);
-        assert(Math.abs(g.audioLabels[0].top - g.audioLabels[1].top) <= 1, JSON.stringify(g));
-        assert(g.audio.height <= 132, JSON.stringify(g));
-        assert(g.audio.top >= g.main.bottom - 1, JSON.stringify(g));
-        assert(
-          g.circle.top >= g.main.top - 1 && g.circle.bottom <= g.main.bottom + 1,
-          JSON.stringify(g),
-        );
-        await p.screenshot({
-          path:
-            (process.env.TEST_OUTPUT_DIR || 'tests/results') +
-            `/v6-phone-${width}-${height}-${theme}-${open ? 'open' : 'closed'}.png`,
-          animations: 'disabled',
-        });
-      }
+      await verifyWorkspaces(p, width, height, theme, false);
       await p.close();
     }
     // A presentation script failure cannot leave the working core permanently hidden.
@@ -344,7 +301,9 @@ const { start, save } = require('./audio-harness.cjs');
     assert.equal(await p.locator('.main-grid').getAttribute('aria-busy'), null);
     await p.close();
     save('startup-layout-results.json', { runs, failOpen: true });
-    console.log('PASS six startup layouts below CLS 0.1, real navigation and fail-open recovery');
+    console.log(
+      'PASS startup CLS < 0.1, shared layout for six modules, short phones, editor access and fail-open recovery',
+    );
   } finally {
     await h.browser.close();
     h.server?.close();

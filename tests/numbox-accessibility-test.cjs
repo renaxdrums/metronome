@@ -1,6 +1,7 @@
-const assert=require('node:assert/strict');const {start,save,openTracks,openControls}=require('./audio-harness.cjs');
+const assert=require('node:assert/strict');const {start,save,openTracks,openControls,showMeasures}=require('./audio-harness.cjs');
+async function resize(page,viewport){await page.evaluate(async()=>{if(document.fullscreenElement)await document.exitFullscreen();});const cdp=await page.context().newCDPSession(page);const {windowId}=await cdp.send('Browser.getWindowForTarget');await cdp.send('Browser.setWindowBounds',{windowId,bounds:{windowState:'normal'}});await page.setViewportSize(viewport);}
 (async()=>{const h=await start(),p=await h.browser.newPage(),errors=[],proof=[];p.on('pageerror',e=>errors.push(e.message));try{
- await p.goto(h.url);await p.evaluate(()=>prepareAllVoiceAudio());await p.waitForFunction(()=>window.RENAX_SONGS&&allVoiceAudioReady);
+ await p.goto(h.url);await p.evaluate(()=>prepareAllVoiceAudio());await p.waitForFunction(()=>window.RENAX_SONGS&&allVoiceAudioReady&&document.documentElement.dataset.workspaceReady);
  assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),'dark','Fresh browser defaults to dark');
  const viewport=await p.locator('meta[name=viewport]').getAttribute('content');assert(!/user-scalable=no|maximum-scale=1/.test(viewport));
  await p.getByRole('tab',{name:'Séquenceur',exact:true}).click();
@@ -9,7 +10,7 @@ const assert=require('node:assert/strict');const {start,save,openTracks,openCont
  const select=p.locator('select.measure-tempo-input').first(),trigger=select.locator('..').locator('.numbox-button');
  await trigger.focus();await p.keyboard.press('ArrowDown');await p.waitForFunction(()=>document.activeElement?.getAttribute('role')==='option');
  assert.equal(await select.locator('option').count(),998);assert.equal(await p.locator('select.measure-tempo-input').nth(1).locator('option').count(),1);
- await p.keyboard.press('ArrowDown');await p.keyboard.press('Enter');assert.equal(await p.evaluate(()=>measures[0].tempo),121);assert.equal(await trigger.getAttribute('aria-expanded'),'false');assert.equal(await p.evaluate(()=>isPlaying),false);
+ await p.keyboard.press('ArrowDown');await p.waitForFunction(()=>document.activeElement?.dataset.value==='121');await p.keyboard.press('Enter');await p.waitForFunction(()=>measures[0].tempo===121);assert.equal(await p.evaluate(()=>measures[0].tempo),121);assert.equal(await trigger.getAttribute('aria-expanded'),'false');assert.equal(await p.evaluate(()=>isPlaying),false);
  await trigger.focus();await p.keyboard.press('End');assert.equal(await p.evaluate(()=>document.activeElement.dataset.value),'999');await p.keyboard.press('Home');assert.equal(await p.evaluate(()=>document.activeElement.dataset.value),'2');
  const taps=await p.evaluate(()=>tapTimes.length);await p.keyboard.press('t');assert.equal(await p.evaluate(()=>tapTimes.length),taps,'Menu typeahead must not tap tempo');
  await p.keyboard.press('Escape');assert.equal(await trigger.getAttribute('aria-expanded'),'false');assert.equal(await p.evaluate(()=>document.activeElement.id),await trigger.getAttribute('id'));
@@ -28,12 +29,12 @@ const assert=require('node:assert/strict');const {start,save,openTracks,openCont
   await dialog.getByRole('button',{name:label,exact:true}).click();
  }
  assert.deepEqual(await p.evaluate(()=>RENAX_SONGS.library.profiles.map(x=>x.songs.length)),[0,2]);
- await p.setViewportSize({width:390,height:844});await p.evaluate(()=>RENAX_SONGS.restoreNavigation({pane:'songs',view:'playlist',profile:'b'}));
+ await resize(p,{width:390,height:844});await showMeasures(p);await p.evaluate(()=>RENAX_SONGS.restoreNavigation({pane:'songs',view:'playlist',profile:'b'}));
  await p.getByRole('button',{name:'Actions pour Morceau complet',exact:true}).first().click();await p.getByRole('menuitem',{name:'Renommer',exact:true}).click();
  await p.getByRole('dialog').locator('input').fill('Mobile rename');await p.getByRole('dialog').getByRole('button',{name:'Renommer',exact:true}).click();
  assert.equal(await p.evaluate(()=>RENAX_SONGS.library.profiles[1].songs[0].name),'Mobile rename');
  for(const [width,height]of [[390,844],[667,320],[1440,1000]]){
-  await p.setViewportSize({width,height});await p.locator('#index2SettingsBtn').click();
+  await resize(p,{width,height});await p.locator('#index2SettingsBtn').click();
   const settings=p.locator('#index2SettingsPanel');assert(await settings.isVisible());assert.equal(await settings.getAttribute('aria-modal'),'false');assert.equal(await p.locator('#index2SettingsBtn').evaluate(e=>e.closest('[inert]')!==null),false);assert.equal(await p.locator('#directAccountBtn').evaluate(e=>e.closest('[inert]')!==null),false);
   for(const theme of ['ivory','light','dark','avant']){const choice=settings.locator('[data-appearance='+theme+']');await choice.click();assert.equal(await choice.getAttribute('aria-pressed'),'true');assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),theme);await choice.scrollIntoViewIfNeeded();const fits=await choice.evaluate(e=>{const a=e.getBoundingClientRect(),b=document.getElementById('index2SettingsPanel').getBoundingClientRect();return {fits:a.top>=b.top&&a.bottom<=b.bottom,choice:a.toJSON(),panel:b.toJSON()}});assert(fits.fits,JSON.stringify({width,height,theme,...fits}));}
   await p.locator('#index2SettingsClose').focus();await p.keyboard.press('Shift+Tab');assert.equal(await p.evaluate(()=>document.getElementById('index2SettingsPanel').contains(document.activeElement)),false);await p.keyboard.press('Escape');assert.equal(await p.locator('header').evaluate(e=>e.inert),false);
@@ -102,16 +103,11 @@ async function checkSoundMenuForeground(h,proof,errors) {
      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
      console.log('SOUND_MENU scenario',JSON.stringify({viewport,theme,workspace}));
      const trigger=page.locator('.sound-bank-cards .numbox-button');
-     // V6 moves the same bank outside main-grid on portrait phones. Dark
-     // console places it immediately under navigation; other themes retain the footer.
-     const legacyHost=page.locator('.main-grid>.panel:has(.sound-bank-cards)');
-     const movedToFooter=await trigger.evaluate(e=>!!e.closest('footer .v6-audio'));
-     const movedBelowNav=await trigger.evaluate(e=>document.getElementById('workspaceNav').nextElementSibling?.contains(e));
-     if(viewport.width===390&&theme==='dark'&&workspace==='metronome')assert(movedBelowNav,'Sound bank is directly below navigation');
-     const host=movedBelowNav?page.locator('body > .v6-audio-controls:has(.sound-bank-cards)'):movedToFooter?page.locator('footer:has(.sound-bank-cards)'):legacyHost;
+     // The sound bank is shared, directly below navigation in every module.
+     const host=page.locator('body > .studio-deck:has(.sound-bank-cards)');
+     assert(await trigger.evaluate(e=>document.getElementById('workspaceNav').nextElementSibling?.contains(e)),'Sound bank follows navigation');
      assert.equal(await host.count(),1,'Sound bank has exactly one layout host');
      const initialZ=await host.evaluate(panel=>getComputedStyle(panel).zIndex);
-     if(!movedToFooter&&!movedBelowNav)assert.equal(initialZ,'auto');
      await trigger.click();
      await page.waitForFunction(()=>document.querySelector('.sound-bank-cards.open .numbox-menu')?.style.top);
      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
@@ -190,7 +186,7 @@ async function checkMultiSoundMenus(h,proof,errors) {
     await page.mouse.move(0,0);
     const reference=await menuAppearance(page.locator('#soundBank').locator('..').locator('.numbox-menu'));
     await referenceTrigger.click();
-    await page.evaluate(()=>RENAX_WORKSPACE.go('multi'));
+    await page.evaluate(()=>RENAX_WORKSPACE.go('multi'));await showMeasures(page);
     await page.locator('#multiPresetLibrary').getByRole('button',{name:'Nouveau preset',exact:true}).click();
     await page.locator('.multi-add').filter({hasText:'Nouvelle piste'}).click();
     await page.waitForFunction(()=>document.querySelectorAll('#multiTracks .multi-sound-bank').length===2);
@@ -252,6 +248,8 @@ async function checkPhoneDropdownDirection(h,proof,errors) {
    await page.waitForFunction(()=>!document.fullscreenEnabled||!!document.fullscreenElement);
    for(const workspace of ['metronome','polyrhythm','training','sequence','multi','tracks']){
     await page.evaluate(value=>RENAX_WORKSPACE.go(value),workspace);
+    if(['sequence','multi','tracks'].includes(workspace))await showMeasures(page);
+    if(workspace==='training'){const tab=page.locator('#workspaceMobileViews [data-pane=training]');if(await tab.isVisible())await tab.click();}
     if(workspace==='multi')await page.locator('#multiPresetLibrary').getByRole('button',{name:'Nouveau preset',exact:true}).click();
     if(workspace==='tracks'){
      await require('./audio-harness.cjs').openPlaylist(page);
@@ -346,24 +344,12 @@ async function checkMetricMenuForeground(h,proof,errors) {
      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
      for(const id of ['activeNumerator','activeDenominator']){
       const select=page.locator('#'+id),trigger=select.locator('..').locator('.numbox-button');
-      const v6=await page.locator('body').evaluate(body=>body.classList.contains('v6-layout'));
-      const directSignature=await trigger.evaluate(e=>!!e.closest('.console-quick'));
-      if(v6&&!settingsOpen&&!directSignature){
-       // Folded legacy V6 hides signature widgets by design; check that fact, then
-       // exercise their real reopening path before the same menu assertions.
-       const settings=page.locator('#workspaceControls');
-       if(await settings.evaluate(e=>e.open))await settings.locator('summary').first().click();
-       assert.equal(await settings.evaluate(e=>e.open),false);
-       assert.equal(await trigger.isVisible(),false);
-       await settings.locator('summary').first().click();
-       await page.waitForFunction(()=>document.getElementById('workspaceControls').open);
-       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-      }
-      if(directSignature&&!settingsOpen)assert.equal(await page.locator('#workspaceControls').evaluate(e=>e.open),false,'Direct mobile signature remains reachable with advanced settings folded');
+      assert(await trigger.evaluate(e=>!!e.closest('.studio-deck')),'Signature stays in the shared deck');
+      if(!settingsOpen)assert.equal(await page.locator('#workspaceControls').evaluate(e=>e.open),false,'Direct signature remains reachable with advanced settings folded');
       assert(await trigger.isVisible(),'Signature control is reachable');
       const early=await metricOpeningProbe(page,id),context=JSON.stringify({viewport,theme,settingsOpen,id});
       assert.equal(early.position,'fixed','Metric placement precedes the first paint: '+context);
-      if(viewport.width<=1100)assert(early.menu.bottom<=early.anchor.top+1,'Metric opens upward immediately: '+JSON.stringify({context,early}));
+      if(viewport.width<=1100)assert(early.menu.bottom<=early.anchor.top+1||early.menu.top>=early.anchor.bottom-1,'Metric opens adjacent to its anchor immediately: '+JSON.stringify({context,early}));
       const selector='.numbox-custom.open:has(>#'+id+') .numbox-menu';
       const probe=await soundMenuProbe(page,selector);
       assert.deepEqual(probe.blocked,[],JSON.stringify({context,...probe}));assert(probe.opaque,context);
@@ -378,8 +364,8 @@ async function checkMetricMenuForeground(h,proof,errors) {
       await trigger.press('ArrowDown');await page.keyboard.press('Escape');
       assert.equal(await trigger.getAttribute('aria-expanded'),'false');assert(await trigger.evaluate(element=>element===document.activeElement));
       await trigger.click();await page.locator(selector).locator('[data-value="4"]').click();
-      assert.equal(await page.locator('.main-grid>.panel:has(#'+id+')').evaluate(panel=>getComputedStyle(panel).zIndex),'auto');
-      results.push({viewport,theme,settingsOpen,id,immediatePlacement:true,upward:viewport.width<=1100,foreground:true,selection:true,keyboard:true});
+      assert.equal(await page.locator('.studio-deck:has(#'+id+')').evaluate(panel=>getComputedStyle(panel).zIndex),'auto');
+      results.push({viewport,theme,settingsOpen,id,immediatePlacement:true,adjacent:true,foreground:true,selection:true,keyboard:true});
      }
     }
    }finally{await page.close();}

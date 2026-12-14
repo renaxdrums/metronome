@@ -114,10 +114,10 @@ html#renaxApp[data-theme=ivory] footer .footer-right{color:#62786f!important}
 html#renaxApp[data-theme=ivory] button:focus-visible,html#renaxApp[data-theme=ivory] summary:focus-visible{outline:2px solid #70d5df;outline-offset:3px}
 @media(min-width:1101px){
  html#renaxApp[data-theme=ivory] body{
-  display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:66px auto minmax(0,1fr) 20px;
+  display:var(--studio-body-display,grid)!important;grid-template-columns:minmax(0,1fr);grid-template-rows:66px auto minmax(0,1fr) 20px;
   column-gap:0;row-gap:10px;padding:22px 26px 12px!important;height:100dvh;min-height:0;overflow:hidden;
  }
- html#renaxApp[data-theme=ivory] body>header{grid-column:1/-1;grid-row:1;margin:0!important;padding:0 0 10px!important;min-height:0!important}
+ html#renaxApp[data-theme=ivory] body>header{grid-column:1/-1;grid-row:1;margin:0!important;padding:var(--studio-header-padding,0 0 10px)!important;min-height:var(--studio-header-min,0px)!important}
  html#renaxApp[data-theme=ivory] .header-center{left:50%!important}
  html#renaxApp[data-theme=ivory] #workspaceNav{
   grid-column:1;grid-row:2;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));align-items:center;justify-content:stretch;
@@ -126,19 +126,19 @@ html#renaxApp[data-theme=ivory] button:focus-visible,html#renaxApp[data-theme=iv
  html#renaxApp[data-theme=ivory] #workspaceNav button{justify-content:center;min-width:0;min-height:44px;font-size:12px;gap:6px;white-space:nowrap}
  html#renaxApp[data-theme=ivory] #workspaceNav button[aria-selected=true]::before{content:'';position:absolute;left:0;top:13px;bottom:13px;width:3px;border-radius:3px;background:#2d7559}
  html#renaxApp[data-theme=ivory] #workspaceNav button[aria-selected=true]::after{content:'';width:5px;height:5px;border-radius:50%;background:#2d7559;margin-left:auto;flex:0 0 5px}
- html#renaxApp[data-theme=ivory] body>.main-grid{grid-column:1;grid-row:3;margin:0;min-height:0;min-width:0;gap:20px!important}
+ html#renaxApp[data-theme=ivory] body>.main-grid{grid-column:1;grid-row:3;margin:0;min-height:0;min-width:0;gap:var(--studio-grid-gap,20px)!important}
  html#renaxApp[data-theme=ivory] body>#audioLabRoot{grid-column:1;grid-row:3;min-width:0;min-height:0}
  html#renaxApp[data-theme=ivory] body>footer{grid-column:1;grid-row:4;min-height:0;margin:0;padding:0;border:0}
  html#renaxApp[data-theme=ivory] .main-grid:has(.panel-seq){grid-template-columns:minmax(0,1fr) clamp(330px,27vw,420px)}
  html#renaxApp[data-theme=ivory] body[data-workspace=metronome] .main-grid{grid-template-columns:minmax(0,1fr)!important}
- html#renaxApp[data-theme=ivory] .panel-visu{padding:16px!important;gap:14px!important}
+ html#renaxApp[data-theme=ivory] .panel-visu{padding:var(--studio-panel-pad,16px)!important;gap:var(--studio-panel-gap,14px)!important}
  html#renaxApp[data-theme=ivory] .panel-seq,html#renaxApp[data-theme=ivory] .panel-training{padding:20px!important}
  html#renaxApp[data-theme=ivory] .panel-visu>.visu-bottom{padding:10px 0 0!important;border:0}
- html#renaxApp[data-theme=ivory] .visu-toolbar{grid-template-columns:100px minmax(310px,1.7fr) minmax(140px,1fr) 145px 102px;gap:0!important;padding:12px!important}
+ html#renaxApp[data-theme=ivory] .visu-toolbar{grid-template-columns:100px minmax(310px,1.7fr) minmax(140px,1fr) 145px 102px;gap:0!important;padding:var(--studio-panel-pad,12px)!important}
  html#renaxApp[data-theme=ivory] .visu-toolbar :is(.workspace-control-group,#workspaceTimer){padding-left:12px;margin-left:12px!important}
  html#renaxApp[data-theme=ivory] .visu-toolbar :is(.control-group>label,.measure-label,.workspace-timer-label){font-size:10px!important;letter-spacing:0!important;text-transform:none!important}
  html#renaxApp[data-theme=ivory] .visu-toolbar .numbox-button{font-size:12px!important}
- html#renaxApp[data-theme=ivory] #playBtn{min-width:168px!important;min-height:46px!important}
+ html#renaxApp[data-theme=ivory] #playBtn{min-width:var(--studio-play-min,168px)!important;min-height:var(--studio-play-height,46px)!important}
 }
 @media(min-width:1101px) and (max-width:1550px){
  html#renaxApp[data-theme=ivory] body{grid-template-columns:minmax(0,1fr);column-gap:0;padding-left:22px!important;padding-right:22px!important}
@@ -150,20 +150,20 @@ html#renaxApp[data-theme=ivory] button:focus-visible,html#renaxApp[data-theme=iv
 }
 @media(max-width:1100px){
  html#renaxApp[data-theme=ivory] body{padding:10px!important;gap:0}
- html#renaxApp[data-theme=ivory] header{margin:0 0 8px!important;padding:0 0 8px!important}
+ html#renaxApp[data-theme=ivory] header{margin:var(--studio-header-margin,0 0 8px)!important;padding:var(--studio-header-padding,0 0 8px)!important}
  html#renaxApp[data-theme=ivory] #workspaceNav{gap:0!important;padding:4px 0 10px!important}
  html#renaxApp[data-theme=ivory] #workspaceNav button{padding:8px 2px!important;min-height:44px;font-size:10px;gap:6px}
  html#renaxApp[data-theme=ivory] #workspaceNav button[aria-selected=true]::after{content:'';position:absolute;left:28%;right:28%;bottom:2px;height:2px;background:#2d7559}
  html#renaxApp[data-theme=ivory] #workspaceMobileViews{display:var(--studio-mobile-views,flex)!important;gap:18px;padding:0 3px 10px;flex:0 0 auto;min-height:38px}
  html#renaxApp[data-theme=ivory] #workspaceMobileViews button{flex:1;border:0;border-bottom:2px solid transparent;border-radius:0;background:var(--bg);color:#527066;padding:8px 3px;font:500 11px var(--font)}
  html#renaxApp[data-theme=ivory] #workspaceMobileViews button[aria-pressed=true]{border-bottom-color:#2d7559;color:#13363b;font-weight:700}
- html#renaxApp[data-theme=ivory] .main-grid{padding:0!important;gap:10px!important}
+ html#renaxApp[data-theme=ivory] .main-grid{padding:0!important;gap:var(--studio-grid-gap,10px)!important}
  html#renaxApp[data-theme=ivory] .panel{border-radius:12px!important}
- html#renaxApp[data-theme=ivory] .panel-visu{padding:12px!important}
+ html#renaxApp[data-theme=ivory] .panel-visu{padding:var(--studio-panel-pad,12px)!important}
  html#renaxApp[data-theme=ivory] .panel-seq,html#renaxApp[data-theme=ivory] .panel-training{padding:15px!important}
  html#renaxApp[data-theme=ivory] footer .footer-center #playBtn{min-height:44px!important}
- html#renaxApp[data-theme=ivory] footer{min-height:60px!important;margin:4px 0 0!important;padding:4px 0!important}
- html#renaxApp[data-theme=ivory] body[data-workspace=training][data-mobile-pane=training] footer{display:none!important}
+ html#renaxApp[data-theme=ivory] footer{min-height:var(--studio-footer-min,60px)!important;margin:var(--studio-footer-margin,4px 0 0)!important;padding:var(--studio-footer-padding,4px 0)!important}
+ html#renaxApp[data-theme=ivory] body[data-workspace=training][data-mobile-pane=training] footer{display:var(--studio-training-footer,none)!important}
  html#renaxApp[data-theme=ivory] #workspaceTempoShortcut{background:#2c585a!important;border-color:#5a7c86!important;color:var(--text)!important}
 }
 @media(prefers-reduced-motion:reduce){html#renaxApp[data-theme=ivory] #workspaceNav button{transition:none}}

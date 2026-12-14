@@ -253,13 +253,8 @@ body[data-workspace="polyrhythm"] :is(button, summary, .poly-dot, .measure-card)
 }
 @media (max-width: 1100px) and (min-height: 501px) {
   body[data-workspace="polyrhythm"] .main-grid > .panel-visu.mobile-active {
-    --workspace-panel-display: grid;
+    --workspace-panel-display: flex;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas:
-      'toolbar toolbar'
-      'stage stage'
-      'settings presets';
-    grid-template-rows: max-content minmax(224px, 1fr) max-content;
     align-items: stretch;
     overflow-y: auto;
     scrollbar-width: thin;
@@ -276,8 +271,8 @@ body[data-workspace="polyrhythm"] :is(button, summary, .poly-dot, .measure-card)
   }
   body[data-workspace="polyrhythm"] .panel-visu > .sequencer-wrapper {
     grid-area: stage;
-    min-height: 224px;
-    --ivory-poly-min-height: 224px;
+    min-height: 0;
+    --ivory-poly-min-height: 0;
     align-self: stretch;
   }
   body[data-workspace="polyrhythm"] .panel-visu:has(> #workspaceControls[open]) {
@@ -306,8 +301,8 @@ body[data-workspace="polyrhythm"] :is(button, summary, .poly-dot, .measure-card)
     grid-template-rows: max-content minmax(288px, 1fr) max-content max-content;
   }
   body[data-workspace="polyrhythm"] .panel-visu:has(.poly-dot.voice-3) > .sequencer-wrapper {
-    min-height: 288px;
-    --ivory-poly-min-height: 288px;
+    min-height: 0;
+    --ivory-poly-min-height: 0px;
   }
   body[data-workspace="polyrhythm"] .panel-visu:not(.score-view) .sequencer-wrapper #sequencerContainer {
     max-width: min(100%, calc(100cqh - 10px));
@@ -340,8 +335,8 @@ body[data-workspace="polyrhythm"] :is(button, summary, .poly-dot, .measure-card)
      persistent transport. The two disclosures can never shrink to 2px. */
   html#renaxApp body[data-workspace="polyrhythm"] .main-grid > .panel-visu.mobile-active {
     --poly-landscape-rows: max-content max-content max-content;
-    --studio-landscape-dial-row: 1 / span 3;
-    --studio-landscape-stage-min: 192px;
+    --studio-landscape-dial-row: 1;
+    --studio-landscape-stage-min: 0px;
     --studio-landscape-controls-min: 44px;
     --studio-poly-landscape-clearance: 36px;
     --poly-landscape-columns: minmax(210px, 30%) minmax(0, 1fr);
@@ -364,15 +359,15 @@ body[data-workspace="polyrhythm"] :is(button, summary, .poly-dot, .measure-card)
   }
   html#renaxApp body[data-workspace="polyrhythm"] .panel-visu > .sequencer-wrapper {
     grid-row: 1 / span 3;
-    --ivory-poly-min-height: 192px;
+    --ivory-poly-min-height: 0px;
     --ivory-dial-tools-position: relative;
     --ivory-dial-tools-inset: auto;
-    min-height: 192px;
+    min-height: 0;
   }
   html#renaxApp body[data-workspace="polyrhythm"] .panel-visu:has(.poly-dot.voice-3) > .sequencer-wrapper {
-    --ivory-poly-min-height: 250px;
-    --studio-landscape-stage-min: 250px;
-    min-height: 250px;
+    --ivory-poly-min-height: 0px;
+    --studio-landscape-stage-min: 0px;
+    min-height: 0;
   }
   body[data-workspace="polyrhythm"] .panel-visu:not(.score-view) .sequencer-wrapper #sequencerContainer {
     --ivory-dial-clearance: 44px;

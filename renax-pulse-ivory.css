@@ -147,7 +147,7 @@ html#renaxApp[data-theme=ivory] ::-webkit-scrollbar-thumb{background:#58bfc4!imp
  html#renaxApp[data-theme=ivory] #workspaceNav{gap:var(--studio-nav-gap,clamp(4px,.6vw,10px))!important;padding-top:var(--studio-desktop-nav-top,0px)!important}
  html#renaxApp[data-theme=ivory] #workspaceNav button{min-height:44px!important;padding:6px clamp(4px,.6vw,10px)!important;gap:6px!important}
  html#renaxApp[data-theme=ivory] #workspaceNav button[aria-selected=true]::before{background:#173e37!important}
- html#renaxApp[data-theme=ivory] .panel-visu{padding:var(--studio-metro-panel-padding,15px)!important;gap:12px!important}
+ html#renaxApp[data-theme=ivory] .panel-visu{padding:var(--studio-metro-panel-padding,15px)!important;gap:var(--studio-panel-gap,12px)!important}
  html#renaxApp[data-theme=ivory] .panel-visu>.visu-bottom{border-top:1px solid #e4e5d7!important;padding:12px 0 0!important}
  html#renaxApp[data-theme=ivory] .visu-toolbar{padding:12px!important}
  html#renaxApp[data-theme=ivory] .visu-toolbar :is(.workspace-control-group,#workspaceTimer){border-left-color:#dde4d5!important}
@@ -158,14 +158,14 @@ html#renaxApp[data-theme=ivory] ::-webkit-scrollbar-thumb{background:#58bfc4!imp
  html#renaxApp[data-theme=ivory] #workspaceNav button{min-height:var(--studio-nav-height,43px)!important;padding:5px 4px!important;font-size:10px!important;gap:4px!important;border-radius:10px!important}
  html#renaxApp[data-theme=ivory] #workspaceNav button svg{padding:0!important;width:var(--studio-nav-icon,16px)!important;height:var(--studio-nav-icon,16px)!important;flex:0 0 var(--studio-nav-icon,16px)!important;box-sizing:border-box!important}
  html#renaxApp[data-theme=ivory] #workspaceNav button[aria-selected=true]::after{height:3px!important;bottom:0!important;left:24%!important;right:24%!important}
- html#renaxApp[data-theme=ivory] #workspaceMobileViews{gap:8px!important;padding:0 2px 7px!important}
- html#renaxApp[data-theme=ivory] .panel-visu{padding:var(--studio-metro-panel-padding,10px)!important;gap:8px!important}
+ html#renaxApp[data-theme=ivory] #workspaceMobileViews{gap:var(--studio-views-gap,8px)!important;padding:var(--studio-views-padding,0 2px 7px)!important}
+ html#renaxApp[data-theme=ivory] .panel-visu{padding:var(--studio-metro-panel-padding,10px)!important;gap:var(--studio-panel-gap,8px)!important}
  html#renaxApp[data-theme=ivory] .panel-visu .visu-toolbar{padding:9px!important}
  html#renaxApp[data-theme=ivory] .panel-visu #workspaceControls{padding:var(--studio-metro-settings-padding,8px 12px)!important}
  html#renaxApp[data-theme=ivory] .panel-visu #workspaceControls>summary{color:#173e37!important;font-weight:700;font-size:12px}
  html#renaxApp[data-theme=ivory] .panel-visu .legend{font-size:10px!important}
- html#renaxApp[data-theme=ivory] footer{margin-top:3px!important}
- html#renaxApp[data-theme=ivory] footer .footer-center #playBtn{min-width:150px!important;min-height:46px!important}
+ html#renaxApp[data-theme=ivory] footer{margin-top:var(--studio-footer-margin,3px)!important}
+ html#renaxApp[data-theme=ivory] footer .footer-center #playBtn{min-width:var(--studio-play-min,150px)!important;min-height:var(--studio-play-height,46px)!important}
 }
 @media(max-width:370px){
  html#renaxApp[data-theme=ivory] #workspaceNav button{font-size:9px!important;gap:3px!important}
@@ -194,26 +194,26 @@ html#renaxApp[data-theme=ivory] body[data-workspace=metronome]:not(.poly-mode) .
 html#renaxApp[data-theme=ivory] body[data-workspace=metronome]:not(.poly-mode) .sequencer-container .beat-divider{
  display:none!important;
 }
-html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) .score-tools-panel{
+html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]):not([data-studio=unified]) .panel-visu:not(.score-view) .score-tools-panel{
  display:flex!important;align-self:stretch!important;align-items:center!important;
  justify-content:space-between!important;
  padding:0 1px!important;gap:8px!important;
 }
-html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) .score-tools-panel::before{
+html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]):not([data-studio=unified]) .panel-visu:not(.score-view) .score-tools-panel::before{
  content:'◷  VISUALISATION';font:800 10px/1.2 var(--font);
  letter-spacing:.09em;color:#60786c;white-space:nowrap;flex:0 0 auto;
 }
-html#renaxApp[lang=en][data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) .score-tools-panel::before{
+html#renaxApp[lang=en][data-theme=ivory] body:not([data-workspace=metronome]):not([data-studio=unified]) .panel-visu:not(.score-view) .score-tools-panel::before{
  content:'◷  VISUALIZATION';
 }
-html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) #scoreViewSwitch{
+html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]):not([data-studio=unified]) .panel-visu:not(.score-view) #scoreViewSwitch{
  position:static!important;display:flex!important;flex-direction:row!important;
  gap:3px!important;align-self:center!important;align-items:center!important;
  margin:0 0 0 auto!important;padding:3px!important;background:#f2f3e8!important;
  border:1px solid #d2d8ca!important;border-radius:11px!important;box-shadow:none!important;
  max-width:100%!important;max-height:43px!important;
 }
-html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) #scoreViewSwitch button:not([hidden]){
+html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]):not([data-studio=unified]) .panel-visu:not(.score-view) #scoreViewSwitch button:not([hidden]){
  display:flex!important;align-items:center!important;justify-content:center!important;
  width:auto!important;min-width:100px!important;min-height:35px!important;height:35px!important;
  padding:6px 10px!important;gap:6px!important;white-space:nowrap!important;
@@ -221,48 +221,48 @@ html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu
  background:transparent!important;color:#52695d!important;
  font:700 11px/1 var(--font)!important;letter-spacing:0!important;text-transform:none!important;
 }
-html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) #scoreViewSwitch button.active,
-html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) #scoreViewSwitch button[aria-pressed=true]{
+html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]):not([data-studio=unified]) .panel-visu:not(.score-view) #scoreViewSwitch button.active,
+html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]):not([data-studio=unified]) .panel-visu:not(.score-view) #scoreViewSwitch button[aria-pressed=true]{
  background:#173e37!important;color:#eeeadd!important;
 }
-html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) #scoreViewSwitch button svg{
+html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]):not([data-studio=unified]) .panel-visu:not(.score-view) #scoreViewSwitch button svg{
  width:16px!important;height:16px!important;stroke:currentColor!important;
 }
-html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) #scoreViewSwitch button[hidden]{
+html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]):not([data-studio=unified]) .panel-visu:not(.score-view) #scoreViewSwitch button[hidden]{
  display:none!important;
 }
 /* The score module intentionally removes textual button nodes.
    Captions are purely visual and follow the current document language. */
-html#renaxApp[data-theme=ivory]:not([lang=en]) body:not([data-workspace=metronome]) .panel-visu:not(.score-view) #scoreMetronomeBtn::after{content:'Métronome'}
-html#renaxApp[data-theme=ivory]:not([lang=en]) body:not([data-workspace=metronome]) .panel-visu:not(.score-view) #scorePartitionBtn::after{content:'Partition'}
-html#renaxApp[data-theme=ivory][lang=en] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) #scoreMetronomeBtn::after{content:'Metronome'}
-html#renaxApp[data-theme=ivory][lang=en] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) #scorePartitionBtn::after{content:'Score'}
-html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) :is(#scoreMetronomeBtn,#scorePartitionBtn)::after{
+html#renaxApp[data-theme=ivory]:not([lang=en]) body:not([data-workspace=metronome]):not([data-studio=unified]) .panel-visu:not(.score-view) #scoreMetronomeBtn::after{content:'Métronome'}
+html#renaxApp[data-theme=ivory]:not([lang=en]) body:not([data-workspace=metronome]):not([data-studio=unified]) .panel-visu:not(.score-view) #scorePartitionBtn::after{content:'Partition'}
+html#renaxApp[data-theme=ivory][lang=en] body:not([data-workspace=metronome]):not([data-studio=unified]) .panel-visu:not(.score-view) #scoreMetronomeBtn::after{content:'Metronome'}
+html#renaxApp[data-theme=ivory][lang=en] body:not([data-workspace=metronome]):not([data-studio=unified]) .panel-visu:not(.score-view) #scorePartitionBtn::after{content:'Score'}
+html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]):not([data-studio=unified]) .panel-visu:not(.score-view) :is(#scoreMetronomeBtn,#scorePartitionBtn)::after{
  display:inline-block!important;white-space:nowrap!important;
  font:700 11px/1 var(--font)!important;
 }
 @media(max-width:1100px){
- html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) .score-tools-panel::before{
+ html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]):not([data-studio=unified]) .panel-visu:not(.score-view) .score-tools-panel::before{
   font-size:9px!important;letter-spacing:.05em!important;
  }
- html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) #scoreViewSwitch button:not([hidden]){
+ html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]):not([data-studio=unified]) .panel-visu:not(.score-view) #scoreViewSwitch button:not([hidden]){
   padding:5px 6px!important;min-width:83px!important;font-size:10px!important;
  }
- html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) :is(#scoreMetronomeBtn,#scorePartitionBtn)::after{
+ html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]):not([data-studio=unified]) .panel-visu:not(.score-view) :is(#scoreMetronomeBtn,#scorePartitionBtn)::after{
   font-size:10px!important;
  }
 }
 @media(max-width:370px){
- html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) .score-tools-panel::before{
+ html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]):not([data-studio=unified]) .panel-visu:not(.score-view) .score-tools-panel::before{
   font-size:8px!important;letter-spacing:0!important;
  }
- html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) #scoreViewSwitch button:not([hidden]){
+ html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]):not([data-studio=unified]) .panel-visu:not(.score-view) #scoreViewSwitch button:not([hidden]){
   min-width:72px!important;gap:3px!important;padding:4px!important;
  }
- html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) #scoreViewSwitch button svg{
+ html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]):not([data-studio=unified]) .panel-visu:not(.score-view) #scoreViewSwitch button svg{
   width:13px!important;height:13px!important;
  }
- html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) :is(#scoreMetronomeBtn,#scorePartitionBtn)::after{
+ html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]):not([data-studio=unified]) .panel-visu:not(.score-view) :is(#scoreMetronomeBtn,#scorePartitionBtn)::after{
   font-size:9px!important;
  }
 }
@@ -416,14 +416,14 @@ html#renaxApp[data-theme=ivory] .panel-visu :is(
  html#renaxApp[data-theme=ivory] #workspaceNav button{
   min-height:var(--studio-nav-height,36px)!important;height:var(--studio-nav-height,36px)!important;
  }
- html#renaxApp[data-theme=ivory] #workspaceMobileViews{padding:0 0 4px!important}
+ html#renaxApp[data-theme=ivory] #workspaceMobileViews{padding:var(--studio-views-padding,0 0 4px)!important}
  html#renaxApp[data-theme=ivory] #workspaceMobileViews button{
   min-height:30px!important;
  }
  html#renaxApp[data-theme=ivory] .panel-visu .visu-toolbar{
   padding:6px!important;min-height:0!important;
  }
- html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) .score-tools-panel{
+ html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]):not([data-studio=unified]) .panel-visu:not(.score-view) .score-tools-panel{
   min-height:39px!important;height:39px!important;max-height:39px!important;flex-basis:39px!important;
  }
 }
@@ -431,10 +431,10 @@ html#renaxApp[data-theme=ivory] .panel-visu :is(
  html#renaxApp[data-theme=ivory] #workspaceNav button{
   font-size:9px!important;gap:3px!important;padding:4px 2px!important;
  }
- html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) .score-tools-panel::before{
+ html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]):not([data-studio=unified]) .panel-visu:not(.score-view) .score-tools-panel::before{
   font-size:8px!important;letter-spacing:0!important;
  }
- html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) #scoreViewSwitch button:not([hidden]){
+ html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]):not([data-studio=unified]) .panel-visu:not(.score-view) #scoreViewSwitch button:not([hidden]){
   min-width:67px!important;padding:4px 3px!important;
  }
 }
@@ -485,7 +485,7 @@ html#renaxApp[data-theme=ivory] .panel-visu :is(
  }
 }
 @media(max-width:1100px){
- html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) .score-tools-panel{margin-bottom:10px!important}
+ html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]):not([data-studio=unified]) .panel-visu:not(.score-view) .score-tools-panel{margin-bottom:10px!important}
 }
 /* Reduced-width visual clearance, scoped to ivory only. */
 @media(min-width:1101px) and (max-width:1380px){
@@ -497,15 +497,15 @@ html#renaxApp[data-theme=ivory] .panel-visu :is(
    remaining two-dimensional space, including beat-marker clearance. */
 html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) .sequencer-wrapper{
  display:flex!important;flex-direction:column!important;
- align-items:center!important;justify-content:flex-start!important;
+ align-items:center!important;justify-content:var(--studio-dial-align,flex-start)!important;
  container-type:size;width:100%!important;min-width:0!important;min-height:0!important;
  padding:var(--ivory-poly-padding,0)!important;gap:var(--ivory-poly-gap,12px)!important;
 }
-html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) .score-tools-panel{
+html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]):not([data-studio=unified]) .panel-visu:not(.score-view) .score-tools-panel{
  position:var(--ivory-dial-tools-position,relative)!important;inset:var(--ivory-dial-tools-inset,auto)!important;order:0!important;
  width:100%!important;box-sizing:border-box!important;
- min-height:44px!important;height:44px!important;max-height:44px!important;
- flex:0 0 44px!important;margin:0!important;padding-right:48px!important;
+ min-height:var(--studio-score-tools-height,44px)!important;height:var(--studio-score-tools-height,44px)!important;max-height:var(--studio-score-tools-height,44px)!important;
+ flex:0 0 var(--studio-score-tools-height,44px)!important;margin:0!important;padding-right:var(--studio-score-tools-padding,48px)!important;
 }
 html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu:not(.score-view) #sequencerContainer{
  order:1!important;position:relative!important;inset:auto!important;
@@ -553,7 +553,7 @@ html#renaxApp[data-theme=ivory] body:not([data-workspace=metronome]) .panel-visu
  html#renaxApp[data-theme=ivory] header .header-center{
   top:0!important;bottom:0!important;height:auto!important;
   padding-block:inherit;box-sizing:border-box;
-  transform:translateX(-50%)!important;
+  transform:var(--studio-header-transform,translateX(-50%))!important;
   display:flex;align-items:center;justify-content:center;
  }
 }

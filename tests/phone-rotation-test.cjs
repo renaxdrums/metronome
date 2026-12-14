@@ -24,6 +24,9 @@ const { start, save, openControls } = require('./audio-harness.cjs');
         await p.evaluate((theme) => (document.documentElement.dataset.theme = theme), theme);
         await openControls(p);
         await p.locator('#playBtn').click();
+        // Leave the native fullscreen window before resizing its emulated viewport.
+        await p.evaluate(async()=>{if(document.fullscreenElement)await document.exitFullscreen();});
+        const cdp=await p.context().newCDPSession(p);const {windowId}=await cdp.send('Browser.getWindowForTarget');await cdp.send('Browser.setWindowBounds',{windowId,bounds:{windowState:'normal'}});
         await p.setViewportSize({ width, height });
         await p.waitForTimeout(200);
         const state = await p.evaluate(() => {
@@ -32,7 +35,7 @@ const { start, save, openControls } = require('./audio-harness.cjs');
           return {
             dial: box('#sequencerContainer'),
             wrapper: box('.panel-visu .sequencer-wrapper'),
-            toolbar: box('.visu-toolbar'),
+            toolbar: box('.studio-deck'),
             controls: box('#workspaceControls'),
             footer: box('footer'),
             width: innerWidth,
@@ -58,7 +61,7 @@ const { start, save, openControls } = require('./audio-harness.cjs');
         await p.locator('#volumeSlider').scrollIntoViewIfNeeded();
         const volume = await p.locator('#volumeSlider').boundingBox();
         assert(
-          volume.y >= state.controls.y && volume.y + volume.height <= state.controls.bottom + 1,
+          volume.y >= state.toolbar.y && volume.y + volume.height <= state.toolbar.bottom + 1,
         );
         const dir = process.env.TEST_OUTPUT_DIR || path.join(__dirname, 'results');
         fs.mkdirSync(dir, { recursive: true });
@@ -74,7 +77,7 @@ const { start, save, openControls } = require('./audio-harness.cjs');
         await p.close();
       }
     }
-    // Controls are reparented into training parameters on touch screens.
+    // Shared controls remain in the same shell in training parameters.
     // Their theme must travel with them, in both disclosure states.
     for (const theme of ['dark', 'light', 'ivory']) {
       for (const viewport of [
@@ -103,7 +106,7 @@ const { start, save, openControls } = require('./audio-harness.cjs');
         assert.equal(
           await p
             .locator('#workspaceControls')
-            .evaluate((e) => e.parentElement.classList.contains('panel-training')),
+            .evaluate((e) => e.parentElement.classList.contains('studio-options')),
           true,
         );
         for (const open of [false, true]) {

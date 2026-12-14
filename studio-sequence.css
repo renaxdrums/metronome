@@ -82,7 +82,6 @@ body[data-workspace="sequence"] #sequenceAddMeasure span {
 }
 /* Either host is valid during viewport transitions; no node duplication. */
 body[data-workspace="sequence"] #workspacePresetBar {
-  grid-area: presets;
   align-self: stretch;
   margin: 0;
   box-shadow: none;

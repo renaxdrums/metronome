@@ -84,7 +84,21 @@
  controls.querySelector('summary').textContent='Réglages musicaux';
  studioOptions.append(controls);footer.before(studioOptions);
  const heading=document.querySelector('header .header-center h2');
- heading.id='studioWorkspaceTitle';heading.textContent='Métronome';
+ heading.id='studioWorkspaceTitle';
+ // Restore the original two-tone title using the native, theme-aware accent.
+ const titleSplits={
+  metronome:5,polyrhythm:4,training:{fr:8,en:4,es:7,de:5,it:6},
+  sequence:{fr:6,en:6,es:6,de:5,it:6},multi:{fr:5,en:5,es:5,de:4,it:5},tracks:3
+ };
+ function renderStudioTitle(value,workspace){
+  const lang=window.RENAX_I18N?.language||'fr',rule=titleSplits[workspace];
+  const length=typeof rule==='number'?rule:rule?.[lang]??Math.ceil(value.length/2);
+  const split=Math.min(value.length-1,Math.max(1,length)),tail=value.slice(split);
+  if(heading.textContent===value&&heading.querySelector('.title-orange')?.textContent===tail)return;
+  const accent=document.createElement('span');accent.className='title-orange';accent.textContent=tail;
+  heading.replaceChildren(document.createTextNode(value.slice(0,split)),accent);
+ }
+ renderStudioTitle('Métronome','metronome');
  // Track library can have no playable item. Keep the transport in place with a
  // real route to the playlist instead of displaying a broken/empty Play button.
  const chooseTrack=document.createElement('button');chooseTrack.id='studioChooseTrack';chooseTrack.type='button';chooseTrack.className='btn';chooseTrack.textContent='Choisir un track';chooseTrack.hidden=true;
@@ -92,6 +106,111 @@
  const syncTrackAction=()=>{chooseTrack.hidden=page!=='tracks'||!playBtn.hidden;};
  new MutationObserver(syncTrackAction).observe(playBtn,{attributes:true,attributeFilter:['hidden']});
  document.body.dataset.studio='unified';
+ // Split only the five dual-panel desktop workspaces. Keep their original CSS
+ // proportions until an explicit resize, and remember edits per tab in this session.
+ const splitGrid=visu.parentElement,splitMedia=matchMedia('(min-width:1101px) and (any-pointer:fine)');
+ const splitSizes=new Map(),splitter=make('studio-splitter');
+ splitter.hidden=true;splitter.tabIndex=0;
+ splitter.setAttribute('role','separator');
+ splitter.setAttribute('aria-orientation','vertical');
+ splitter.setAttribute('aria-label','Redimensionner les panneaux');
+ splitter.title='Glisser pour redimensionner · double-clic pour réinitialiser';
+ visu.id=visu.id||'studioVisualizer';splitter.setAttribute('aria-controls',visu.id);
+ splitGrid.append(splitter);
+ let splitWorkspace=null,splitWidth=0,splitDrag=null,splitFrame=0;
+ const splitEnabled=()=>splitMedia.matches&&items.includes(page)&&page!=='metronome';
+ const splitBounds=()=>{
+  const width=splitGrid.clientWidth-(parseFloat(getComputedStyle(splitGrid).columnGap)||0);
+  // The full-size sequence card has a wider fixed tempo/action row on PC.
+  const sideMin=page==='sequence'&&innerWidth>1250?420:360;
+  return {width,min:Math.min(320,width*.45),max:width-Math.min(sideMin,width*.45)};
+ };
+ function splitValue(bounds,left){
+  const percent=value=>String(Math.round(value/bounds.width*100));
+  splitter.setAttribute('aria-valuemin',percent(bounds.min));
+  splitter.setAttribute('aria-valuemax',percent(bounds.max));
+  splitter.setAttribute('aria-valuenow',percent(left));
+ }
+ function applySplit(ratio,bounds){
+  if(ratio===undefined){
+   splitGrid.style.removeProperty('--studio-columns');
+   splitValue(bounds,visu.getBoundingClientRect().width);
+   return;
+  }
+  const left=Math.round(Math.max(bounds.min,Math.min(bounds.max,ratio*bounds.width)));
+  // Fractional tracks keep the original gap and scale with the window.
+  splitGrid.style.setProperty('--studio-columns','minmax(0,'+left+'fr) minmax(0,'+(bounds.width-left)+'fr)');
+  splitValue(bounds,left);
+ }
+ function endSplitDrag(cancel=false){
+  if(!splitDrag)return;
+  const drag=splitDrag;splitDrag=null;
+  if(splitFrame){cancelAnimationFrame(splitFrame);splitFrame=0;}
+  if(cancel){
+   if(drag.original===undefined)splitSizes.delete(drag.workspace);
+   else splitSizes.set(drag.workspace,drag.original);
+   if(splitEnabled()&&page===drag.workspace)applySplit(drag.original,splitBounds());
+  }
+  splitGrid.removeAttribute('data-studio-resizing');
+  if(splitter.hasPointerCapture(drag.id))splitter.releasePointerCapture(drag.id);
+ }
+ function syncSplitter(){
+  const next=splitEnabled()?page:null,width=splitGrid.clientWidth;
+  if(next===splitWorkspace&&width===splitWidth)return;
+  if(splitDrag)endSplitDrag(true);
+  splitWorkspace=next;splitWidth=width;splitter.hidden=next===null;
+  if(!next){splitGrid.style.removeProperty('--studio-columns');return;}
+  if(width>0)applySplit(splitSizes.get(next),splitBounds());
+ }
+ function setSplitLeft(left,bounds){
+  const ratio=Math.max(bounds.min,Math.min(bounds.max,left))/bounds.width;
+  splitSizes.set(page,ratio);applySplit(ratio,bounds);
+ }
+ function updateSplitDrag(){
+  splitFrame=0;
+  if(!splitDrag||!splitEnabled()||splitDrag.workspace!==page)return;
+  const drag=splitDrag,delta=drag.x-drag.startX;
+  if(!drag.moved&&Math.abs(delta)<2)return;
+  drag.moved=true;setSplitLeft(drag.startLeft+delta,drag.bounds);
+ }
+ splitter.addEventListener('pointerdown',event=>{
+  if(!splitEnabled()||event.pointerType!=='mouse'||event.button!==0||splitDrag)return;
+  const bounds=splitBounds();if(bounds.width<=0)return;
+  event.preventDefault();splitter.focus({preventScroll:true});
+  splitDrag={id:event.pointerId,workspace:page,startX:event.clientX,x:event.clientX,startLeft:visu.getBoundingClientRect().width,bounds,original:splitSizes.get(page),moved:false};
+  splitter.setPointerCapture(event.pointerId);splitGrid.dataset.studioResizing='';
+ });
+ splitter.addEventListener('pointermove',event=>{
+  if(splitDrag?.id!==event.pointerId)return;
+  splitDrag.x=event.clientX;
+  if(!splitFrame)splitFrame=requestAnimationFrame(updateSplitDrag);
+ });
+ splitter.addEventListener('pointerup',event=>{
+  if(splitDrag?.id!==event.pointerId)return;
+  splitDrag.x=event.clientX;
+  if(splitFrame)cancelAnimationFrame(splitFrame);
+  updateSplitDrag();endSplitDrag();
+ });
+ splitter.addEventListener('pointercancel',event=>{if(splitDrag?.id===event.pointerId)endSplitDrag(true);});
+ splitter.addEventListener('lostpointercapture',event=>{if(splitDrag?.id===event.pointerId)endSplitDrag(true);});
+ function resetSplit(){
+  if(!splitEnabled())return;
+  splitSizes.delete(page);applySplit(undefined,splitBounds());
+ }
+ splitter.addEventListener('dblclick',event=>{event.preventDefault();resetSplit();});
+ splitter.addEventListener('keydown',event=>{
+  if(!splitEnabled()||!['ArrowLeft','ArrowRight','Home','End','Enter','Escape'].includes(event.key))return;
+  event.preventDefault();event.stopPropagation();
+  if(event.key==='Escape'){endSplitDrag(true);return;}
+  if(event.key==='Enter'){resetSplit();return;}
+  const bounds=splitBounds(),step=event.shiftKey?80:24;
+  if(bounds.width<=0)return;
+  const left=visu.getBoundingClientRect().width;
+  setSplitLeft(event.key==='Home'?bounds.min:event.key==='End'?bounds.max:left+(event.key==='ArrowLeft'?-step:step),bounds);
+ });
+ splitMedia.addEventListener('change',syncSplitter);
+ new ResizeObserver(syncSplitter).observe(splitGrid);
+
  // Keep the labels and disclosed settings stable per workspace, without changing its model.
  const controlOpenByWorkspace=new Map();let shownWorkspace=null,wasDesktop=desktop.matches;
  function rememberControls(){if(shownWorkspace!==null)controlOpenByWorkspace.set(shownWorkspace,controls.open);}
@@ -101,7 +220,7 @@
   if(titleQueued)return;titleQueued=true;
   queueMicrotask(()=>{titleQueued=false;
    const label=nav.querySelector('[aria-selected="true"] span');
-   if(document.documentElement.dataset.tool!=='tuner'&&label&&heading.textContent!==label.textContent)heading.textContent=label.textContent;
+   if(document.documentElement.dataset.tool!=='tuner'&&label)renderStudioTitle(label.textContent,label.closest('[data-workspace]').dataset.workspace);
    const caption=document.body.dataset.workspace==='polyrhythm'?'Voies':'Signature';const translated=window.RENAX_I18N?.t(caption)??caption;
    if(signatureLabel.textContent!==translated)signatureLabel.textContent=translated;
   });
@@ -211,7 +330,7 @@
   if(silent.parentNode!==silentHome.parentNode)silentHome.after(silent);
   silent.hidden=page!=='sequence';
  }
- function sync(){if(changing)return;if(page!=='audio-lab'){if(window.RENAX_MULTI?.active)page='multi';else if(!document.getElementById('songsRoot').hidden)page='tracks';else if(appMode==='polyrhythm')page='polyrhythm';else if(!['metronome','sequence','training'].includes(page))page='sequence';}document.body.dataset.workspace=page;
+ function sync(){if(changing)return;if(page!=='audio-lab'){if(window.RENAX_MULTI?.active)page='multi';else if(!document.getElementById('songsRoot').hidden)page='tracks';else if(appMode==='polyrhythm')page='polyrhythm';else if(!['metronome','sequence','training'].includes(page))page='sequence';}document.body.dataset.workspace=page;syncSplitter();
   const viewButton=mobileViews.querySelector('button:last-child');viewButton.dataset.pane=page==='training'?'training':'seq';const viewSource=page==='training'?'Paramètres':page==='multi'?'Pistes':page==='tracks'?'Playlist':'Mesures';const viewLabel=window.RENAX_I18N?.t(viewSource)??viewSource;if(viewButton.textContent!==viewLabel)viewButton.textContent=viewLabel;for(const b of mobileViews.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.pane===document.body.dataset.mobilePane));
   for(const [id,b] of buttons){const selected=id===page;b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;}try{localStorage.setItem('renax.workspace.v1',page);}catch{}place();syncAdd();
  }

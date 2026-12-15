@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-const { start, save } = require('./audio-harness.cjs');
+const { start, save, newTrack } = require('./audio-harness.cjs');
 const names = ['Métronome', 'Polyrythmie', 'Entraînement', 'Séquenceur', 'Multipiste', 'Track'];
 const near = (a, b, tolerance = 1) => Math.abs(a - b) <= tolerance;
 async function geometry(p) {
@@ -32,6 +32,11 @@ async function geometry(p) {
     };
     return {
       title: document.querySelector('#studioWorkspaceTitle').textContent,
+      titleAccent: document.querySelector('#studioWorkspaceTitle .title-orange')?.textContent,
+      titleInk: getComputedStyle(document.querySelector('#studioWorkspaceTitle')).color,
+      titleAccentInk:
+        document.querySelector('#studioWorkspaceTitle .title-orange') &&
+        getComputedStyle(document.querySelector('#studioWorkspaceTitle .title-orange')).color,
       selected: document.querySelector('#workspaceNav [aria-selected=true] span').textContent,
       pane: document.body.dataset.mobilePane,
       open: document.getElementById('workspaceControls').open,
@@ -39,6 +44,8 @@ async function geometry(p) {
       deck: box('.studio-deck'),
       main: box('.main-grid'),
       stage: box('.panel-visu'),
+      side: box('.panel-training') || box('.panel-seq'),
+      splitter: box('.studio-splitter'),
       circle: box('#sequencerContainer'),
       measure: box('.studio-stage-head'),
       caption: document.getElementById('activeMeasureLabel').getBoundingClientRect().toJSON(),
@@ -104,6 +111,12 @@ async function verifyWorkspaces(p, width, height, theme, capture) {
     const g = await geometry(p),
       where = JSON.stringify({ name, width, height, theme, g });
     assert.equal(g.title, name, where);
+    assert.equal(
+      g.titleAccent,
+      ['nome', 'rythmie', 'ment', 'ceur', 'piste', 'ck'][names.indexOf(name)],
+      where,
+    );
+    assert.notEqual(g.titleInk, g.titleAccentInk, where);
     assert.equal(g.overflow, false, where);
     assert.equal(g.controlsCount, 1, where);
     assert(
@@ -129,6 +142,24 @@ async function verifyWorkspaces(p, width, height, theme, capture) {
     assert.equal(g.captionVisible, false, 'Measure caption hidden in every workspace: ' + where);
     assert(g.caption.width > 0 && g.caption.height > 0, 'Stage geometry preserved: ' + where);
     assert(g.measure.top >= g.stage.top && g.measure.bottom <= g.circle.top + 1, where);
+    if (mobile || name === 'Métronome') assert.equal(g.splitter, null, where);
+    else {
+      assert(g.splitter && g.side, where);
+      assert(
+        near(g.splitter.left + g.splitter.width / 2, (g.stage.right + g.side.left) / 2),
+        where,
+      );
+    }
+    if (!mobile) {
+      assert(
+        g.viewSwitch.left - g.stage.left >= 0 && g.viewSwitch.left - g.stage.left <= 20,
+        where,
+      );
+      assert(
+        g.stage.right - g.editTools.right >= -1 && g.stage.right - g.editTools.right <= 20,
+        where,
+      );
+    }
     assert(near(g.caption.left + g.caption.width / 2, g.stage.left + g.stage.width / 2), where);
     assert(near(g.circle.left + g.circle.width / 2, g.stage.left + g.stage.width / 2), where);
     assert(g.viewSwitch.right <= g.caption.left && g.caption.right <= g.editTools.left, where);
@@ -274,6 +305,110 @@ async function verifyWorkspaces(p, width, height, theme, capture) {
   await summary.click();
   assert.equal((await geometry(p)).open, false);
 }
+async function verifyDesktopSplitter(p) {
+  const grip = p.locator('.studio-splitter');
+  const select = async (name) => {
+    await p.getByRole('tab', { name, exact: true }).click();
+    await p.waitForFunction(
+      () =>
+        document.querySelector('#studioWorkspaceTitle').textContent ===
+        document.querySelector('#workspaceNav [aria-selected=true] span').textContent,
+    );
+  };
+  const drag = async (delta) => {
+    const rect = await grip.boundingBox();
+    assert(rect);
+    const x = rect.x + rect.width / 2,
+      y = rect.y + rect.height / 2;
+    await p.mouse.move(x, y);
+    await p.mouse.down();
+    await p.mouse.move(x + delta, y, { steps: 10 });
+    await p.mouse.up();
+    await p.evaluate(
+      () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+    );
+  };
+  const verifyGeometry = async () => {
+    const g = await geometry(p);
+    assert(g.stage && g.side && g.splitter && g.circle);
+    assert(near(g.splitter.left + g.splitter.width / 2, (g.stage.right + g.side.left) / 2));
+    assert(g.stage.width >= 319 && g.side.width >= 359);
+    assert(near(g.circle.left + g.circle.width / 2, g.stage.left + g.stage.width / 2, 2));
+    assert(g.viewSwitch.left - g.stage.left >= 0 && g.viewSwitch.left - g.stage.left <= 20);
+    assert(g.stage.right - g.editTools.right >= -1 && g.stage.right - g.editTools.right <= 20);
+    assert.equal(g.overflow, false);
+    return g;
+  };
+  for (const name of names.slice(1)) {
+    await select(name);
+    const before = await verifyGeometry();
+    await drag(-160);
+    const smaller = await verifyGeometry();
+    assert(smaller.stage.width < before.stage.width - 100);
+    assert(smaller.side.width > before.side.width + 100);
+    await drag(320);
+    const larger = await verifyGeometry();
+    assert(larger.stage.width > before.stage.width + 50);
+    assert(larger.side.width < before.side.width - 50);
+    await select('Métronome');
+    assert.equal(await grip.isVisible(), false);
+    await select(name);
+    assert(near((await verifyGeometry()).stage.width, larger.stage.width));
+    await grip.focus();
+    await p.keyboard.press('ArrowLeft');
+    assert(near((await verifyGeometry()).stage.width, larger.stage.width - 24, 2));
+    if (name === 'Track') {
+      const current = await verifyGeometry();
+      // Exercise the real CSS breakpoint without depending on the host window manager.
+      const viewport = await p.context().newCDPSession(p);
+      await viewport.send('Emulation.setDeviceMetricsOverride', {
+        width: 390,
+        height: 720,
+        deviceScaleFactor: 1,
+        mobile: false,
+      });
+      await p.waitForFunction(
+        () => getComputedStyle(document.querySelector('.studio-splitter')).display === 'none',
+      );
+      assert.equal(await grip.isVisible(), false);
+      await viewport.send('Emulation.setDeviceMetricsOverride', {
+        width: 1440,
+        height: 900,
+        deviceScaleFactor: 1,
+        mobile: false,
+      });
+      await p.waitForFunction(() => !document.querySelector('.studio-splitter').hidden);
+      assert(near((await verifyGeometry()).stage.width, current.stage.width, 2));
+      await viewport.detach();
+    }
+    await grip.dblclick();
+    const reset = await verifyGeometry();
+    assert(near(reset.stage.width, before.stage.width));
+    assert(near(reset.side.width, before.side.width));
+    if (name === 'Track') {
+      // A real editor used to freeze the Export button at its initial pixel width.
+      await newTrack(p);
+      await grip.focus();
+      await p.keyboard.press('End');
+      const detail = await p.evaluate(() => {
+        const panel = document.querySelector('.panel-seq');
+        const exportButton = document.querySelector('#mp3ExportOpen');
+        const addButton = document.querySelector('.track-add-section:not(#mp3ExportOpen)');
+        return {
+          scroll: panel.scrollWidth - panel.clientWidth,
+          exportWidth: exportButton.getBoundingClientRect().width,
+          addWidth: addButton.getBoundingClientRect().width,
+        };
+      });
+      assert(
+        detail.scroll <= 2 && near(detail.exportWidth, detail.addWidth),
+        JSON.stringify(detail),
+      );
+      await grip.dblclick();
+    }
+  }
+  await select('Métronome');
+}
 (async () => {
   const h = await start(),
     runs = [];
@@ -331,6 +466,7 @@ async function verifyWorkspaces(p, width, height, theme, capture) {
         assert.equal(result.overflow, false);
 
         await verifyWorkspaces(p, width, 900, theme, true);
+        if (width === 1440 && theme === 'dark') await verifyDesktopSplitter(p);
         assert.deepEqual(errors, []);
         runs.push({ width, theme, ...result, errors });
         await p.close();

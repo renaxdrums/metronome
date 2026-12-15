@@ -262,7 +262,9 @@
       const addSection=[...pane.querySelectorAll('button')].find(b=>b.textContent==='+ Ajouter une section');
       if(!addSection)return;
       button.className=addSection.className;
-      button.style.display='flex';button.style.marginTop='6px';button.style.width=getComputedStyle(addSection).width;
+      // The shared track-add-section class follows the panel width live.
+      // A one-time pixel measurement clips Export when the desktop splitter moves.
+      button.style.display='flex';button.style.marginTop='6px';
       addSection.after(button);
     }else actions.append(button);
   }

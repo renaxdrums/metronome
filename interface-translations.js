@@ -259,6 +259,8 @@ window.RENAX_TRANSLATIONS = Object.freeze({
     "Vue métronome circulaire": "Circular metronome view",
     "Vue partition": "Notation view",
     "Vue de visualisation": "Display mode",
+    "Redimensionner les panneaux": "Resize panels",
+    "Glisser pour redimensionner · double-clic pour réinitialiser": "Drag to resize · double-click to reset",
     "Mode de fonctionnement": "Mode",
     "Outils de partition": "Notation tools",
     "Durées : simples en haut, pointées en bas": "Note values: standard above, dotted below",

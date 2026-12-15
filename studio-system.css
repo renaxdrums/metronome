@@ -155,6 +155,34 @@ html#renaxApp body[data-studio=unified] .studio-deck #volumeSlider { width:100%;
 html#renaxApp body[data-studio=unified] .studio-deck #volumeValue { min-width:32px; text-align:right; color:var(--studio-muted); font:600 11px/1 var(--font); font-variant-numeric:tabular-nums; }
 html#renaxApp body[data-studio=unified] :is(.main-grid,.main-grid>.panel) { min-width:0; min-height:0; }
 html#renaxApp body[data-studio=unified] .main-grid { flex:1 1 0; --studio-columns:minmax(0,1.65fr) minmax(0,1fr); --studio-visu-column:1; --studio-side-column:2; }
+/* Desktop splitter occupies the existing gutter: no new grid track or layout shift. */
+.studio-splitter { display:none; }
+@media (min-width:1101px) and (any-pointer:fine) {
+  html#renaxApp body[data-studio=unified]:not([data-workspace=metronome]) .main-grid { position:relative; }
+  html#renaxApp body[data-studio=unified] .studio-splitter:not([hidden]) {
+    display:block; position:absolute; grid-column:1 / 2; grid-row:1;
+    inset-block:0; right:calc(var(--studio-grid-gap) / -2);
+    transform:translateX(50%); width:16px; z-index:3; border:0;
+    background:transparent; cursor:col-resize; touch-action:none; user-select:none;
+  }
+  html#renaxApp body[data-studio=unified] .studio-splitter::before {
+    content:""; position:absolute; left:50%; top:50%;
+    transform:translate(-50%,-50%); width:2px; height:36px;
+    background:var(--studio-line); border-radius:2px;
+    transition:background-color var(--studio-micro),height var(--studio-micro);
+    pointer-events:none;
+  }
+  html#renaxApp body[data-studio=unified] .studio-splitter:is(:hover,:focus-visible)::before,
+  html#renaxApp body[data-studio=unified] .main-grid[data-studio-resizing] .studio-splitter::before {
+    background:var(--studio-accent); height:52px;
+  }
+  html#renaxApp body[data-studio=unified] .studio-splitter:focus-visible { outline:none; }
+  html#renaxApp body[data-studio=unified] .studio-splitter:focus-visible::before { outline:2px solid var(--studio-accent); outline-offset:3px; }
+  html#renaxApp body[data-studio=unified] .main-grid[data-studio-resizing] { cursor:col-resize; user-select:none; }
+  @media (prefers-reduced-motion:reduce) {
+    html#renaxApp body[data-studio=unified] .studio-splitter::before { transition:none; }
+  }
+}
 html#renaxApp body[data-studio=unified] .main-grid>.panel-visu {
   display:flex; flex-direction:column; gap:4px; padding:8px; overflow:clip; scrollbar-gutter:auto;
   background:var(--studio-surface); border:1px solid var(--studio-line); border-radius:var(--studio-radius); box-shadow:none;
@@ -170,6 +198,13 @@ html#renaxApp body[data-studio=unified] .studio-stage-head {
   grid-template-columns:minmax(var(--studio-stage-wing),1fr) minmax(0,max-content) minmax(var(--studio-stage-wing),1fr);
   gap:4px; align-items:center; min-width:0; width:100%; max-width:860px;
   min-height:var(--studio-stage-button); margin:0 auto; padding:0;
+}
+@media (min-width:1101px) {
+  /* Native stage actions stay anchored to the instrument panel's own edges. */
+  html#renaxApp body[data-studio=unified] .studio-stage-head {
+    max-width:none; width:calc(100% - 16px);
+    grid-template-columns:minmax(var(--studio-stage-wing),1fr) minmax(0,1fr) minmax(var(--studio-stage-wing),1fr);
+  }
 }
 html#renaxApp body[data-studio=unified] .panel-visu.score-view .studio-stage-head { --studio-stage-wing:104px; }
 html#renaxApp body[data-studio=unified] .studio-stage-head #activeMeasureLabel {

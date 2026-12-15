@@ -17,6 +17,8 @@ Deviation from minus 50 to plus 50 cents|Desvío de menos 50 a más 50 cents|Abw
 Pitch drift indicator|Indicador de deriva de altura|Tonhöhendrift-Anzeige|Indicatore della deriva d’intonazione
 Target strings|Cuerdas objetivo|Zielsaiten|Corde di riferimento
 Home|Inicio|Startseite|Home
+Resize panels|Redimensionar paneles|Bereiche skalieren|Ridimensiona pannelli
+Drag to resize · double-click to reset|Arrastrar para redimensionar · doble clic para restablecer|Ziehen zum Skalieren · Doppelklick zum Zurücksetzen|Trascina per ridimensionare · doppio clic per ripristinare
 Tuner|Afinador|Stimmgerät|Accordatore
 RENAX · TOOLS FOR MUSICIANS|RENAX · HERRAMIENTAS PARA MÚSICOS|RENAX · WERKZEUGE FÜR MUSIKER|RENAX · STRUMENTI PER MUSICISTI
 Rhythm. In tune.|Ritmo. Afinación.|Rhythmus. Stimmung.|Ritmo. Intonazione.

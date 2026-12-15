@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "ec144720102449a0",
+  "revision": "7b301c064f7c85f5",
   "resources": [
     {
       "path": "accessibility.css",
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "c711e0788a7b05f14603d6729c0347978d95fb396e02ae64b123da81ee7782fb",
+      "sha256": "356284340fa81edc193b59eb6187945719535298f8c38bba7ae0e778916926d7",
       "text": true
     },
     {
@@ -309,12 +309,12 @@
     },
     {
       "path": "interface-locales.js",
-      "sha256": "afc452e856ed3dd75b1f71e72f214293c3e22d51cdc8d997f5963da1bbc6719a",
+      "sha256": "965c6b417e3c0702e4872e8b94825b43f3f31038f1a46e25df758bb488ffeb0c",
       "text": true
     },
     {
       "path": "interface-translations.js",
-      "sha256": "c611106c4797447f18b37dbadc345bb9fbc5853a6c7b78e54d05aacd56a4f580",
+      "sha256": "155103f84991557fe359677896acbbb56dc16ee8aaec78e7f9e9b21757d0a196",
       "text": true
     },
     {
@@ -529,7 +529,7 @@
     },
     {
       "path": "song-export.js",
-      "sha256": "6bccbd1e08d17a7a83b705f6faa264c8cedc950ac4f7efdffbf8d3c4d50b2a41",
+      "sha256": "83dec2ddb99e16ae3e66d4a9d664ad8f7c5b3907dd4e4d2405e9399726e3615e",
       "text": true
     },
     {
@@ -569,7 +569,7 @@
     },
     {
       "path": "studio-system.css",
-      "sha256": "fb87e2d33d508484a4abd514fc134d136ceeadcd44fe5fad3496a7d8b15f3dcb",
+      "sha256": "bf84d92c9ae5a79e0ba9c734b2a59703270920a8a320eca43ecab3c7d51c5739",
       "text": true
     },
     {
@@ -679,7 +679,7 @@
     },
     {
       "path": "workspace-layout.js",
-      "sha256": "e736b3bdc177623d98d1ffcb06f966ddfa523567b882fdce7b98a698323e44f2",
+      "sha256": "d90c97c5eb21e01e7c93f54ab61c3cc804fad8da019f73405b14c6b613cf2c79",
       "text": true
     }
   ]

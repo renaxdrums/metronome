@@ -6,7 +6,7 @@ def midi_summary(data):
     if len(data)<22 or data[:4]!=b'MThd' or struct.unpack('>I',data[4:8])[0]!=6:
         raise AssertionError('Invalid MIDI header')
     fmt,tracks,ppq=struct.unpack('>HHH',data[8:14])
-    if fmt!=0 or tracks!=1 or ppq!=960 or data[14:18]!=b'MTrk':
+    if fmt!=0 or tracks!=1 or ppq!=6720 or data[14:18]!=b'MTrk':
         raise AssertionError('Unexpected MIDI track structure')
     length=struct.unpack('>I',data[18:22])[0]
     if len(data)!=22+length:raise AssertionError('Truncated MIDI track')

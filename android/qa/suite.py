@@ -298,6 +298,7 @@ def import_invalid_json():
  rows=[]
  for kind,payload in [('syntax','{invalid'),('schema','{"version":1,"profiles":"invalid"}'),('oversize',' '*5000001)]:
   nav('tracks');js('RENAX_SONGS.restoreNavigation({pane:"songs",view:"profile",profile:RENAX_SONGS.library.activeProfile,song:null})')
+  if js('document.body.dataset.mobilePane!=="seq"'):tap('#workspaceMobileViews [data-pane=seq]')
   wait('!!document.querySelector("#backup-local .song-actions button")')
   if js('!!document.querySelector("#backupAccount [aria-controls=backup-local]")&&document.querySelector("#backup-local").style.display==="none"'):click('#backupAccount [aria-controls=backup-local]')
   original=js('JSON.stringify(RENAX_SONGS.library)');stored=js('RENAX_STORAGE.read()')

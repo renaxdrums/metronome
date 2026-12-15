@@ -343,7 +343,7 @@ def run_extended_checks(api, api_request, type_ascii):
         try:
             js('(()=>{const l=JSON.parse(JSON.stringify(RENAX_SONGS.library)),s=l.profiles.find(p=>p.id==="qa-first").songs[0];s.sections=[{id:"qa-block-A",label:"Intro",count:1,measure:createMeasure(4,4,120)},{id:"qa-block-B",label:"Refrain",count:1,measure:createMeasure(4,4,120)}];RENAX_SONGS.replaceLibrary(l,true);RENAX_SONGS.restoreNavigation({pane:"songs",view:"detail",profile:"qa-first",song:s.id});return true})()')
             if js('document.body.dataset.mobilePane!=="seq"'):tap('#workspaceMobileViews [data-pane=seq]')
-            api_request('dragCss',source='.song-section[data-section-id="qa-block-A"] .song-block-header',target='.song-section[data-section-id="qa-block-B"] .song-block-header')
+            api_request('dragCss',source='.song-section[data-section-id="qa-block-A"] .song-reorder-handle',target='.song-section[data-section-id="qa-block-B"] .song-reorder-handle')
             order=wait('RENAX_SONGS.library.profiles.find(p=>p.id==="qa-first").songs[0].sections.map(s=>s.id)',lambda x:x==['qa-block-B','qa-block-A'])
             return {'native_block_long_press_and_drag':True,'result_order':order}
         finally:restore_tracks(original)

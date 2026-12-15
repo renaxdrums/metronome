@@ -337,7 +337,8 @@ const { start, showMeasures, openControls, newTrack } = require('./audio-harness
       await action('.song-playlist-card .song-more-menu');
       await colour('.song-playlist-card .song-more-menu button', 'color', palette.lime);
       await capture('track-menu');
-      await p.locator('.song-playlist-card .song-more[aria-haspopup=menu]').first().click();
+      await p.keyboard.press('Escape');
+      await p.waitForFunction(() => document.querySelector('.song-playlist-card .song-more[aria-haspopup=menu]')?.getAttribute('aria-expanded') === 'false');
       await namingWindow(
         'rename-track',
         async () => {

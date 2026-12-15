@@ -1,6 +1,6 @@
 /* Workspace presentation: original musical controls and engines are reused. */
 (()=>{
- const nativeMode=document.getElementById('modeSwitch'),songTabs=document.querySelector('.song-tabs'),multiTabs=document.querySelector('.multi-mode-tabs'),visu=document.querySelector('.panel-visu'),footer=document.querySelector('footer'),params=document.querySelector('.panel-params'),trainPanel=document.querySelector('.panel-training'),trainHost=document.getElementById('mobileTrainingHost'),_seqPanel=document.querySelector('.panel-seq');
+ const nativeMode=document.getElementById('modeSwitch'),songTabs=document.querySelector('.song-tabs'),multiTabs=document.querySelector('.multi-mode-tabs'),visu=document.querySelector('.panel-visu'),footer=document.querySelector('footer'),params=document.querySelector('.panel-params'),trainHost=document.getElementById('mobileTrainingHost'),_seqPanel=document.querySelector('.panel-seq');
  const desktop=matchMedia('(min-width:1101px)'),shortLandscape=matchMedia('(orientation:landscape) and (max-width:1100px) and (max-height:600px)');
  const controls=document.createElement('details');controls.id='workspaceControls';controls.hidden=true;controls.inert=true;
  controls.innerHTML='<summary>Réglages musicaux</summary><div class="workspace-controls-grid"></div>';
@@ -414,7 +414,6 @@
  }
  content.append(chooser,name,actions,feedback);
  panel.append(caption,content);
- const controls=document.getElementById('workspaceControls');
  const compact=matchMedia('(max-width:1100px)');
  function placePresetPanel(){
   const host=document.querySelector('.studio-options');

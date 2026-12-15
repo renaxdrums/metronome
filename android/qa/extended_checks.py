@@ -103,8 +103,8 @@ def run_extended_checks(api, api_request, type_ascii):
         nav('sequence')
         if js('document.body.dataset.mobilePane!=="seq"'):tap('#workspaceMobileViews [data-pane=seq]')
         require(not js('document.querySelector(".silent-section").hidden'),'Silent measures are absent from Sequencer')
-        ensure_silent_controls()
         if not js('silentModeEnabled'):tap('#silentToggle')
+        ensure_silent_controls()
         rows=[]
         for selector,field,start in [('#clickMeasureCount','clickMeasures',1),('#silentMeasureCount','silentMeasures',0)]:
             for value in range(start,33):
@@ -286,6 +286,7 @@ def run_extended_checks(api, api_request, type_ascii):
         nav('tracks');original=seed_tracks()
         try:
             js('RENAX_SONGS.restoreNavigation({pane:"songs",view:"playlist",profile:"qa-first",song:null})')
+            if js('document.body.dataset.mobilePane!=="seq"'):tap('#workspaceMobileViews [data-pane=seq]')
             api_request('dragCss',source='.song-playlist-card[data-song-id="Track QA A"] .song-open',target='.song-playlist-card[data-song-id="Track QA B"] .song-open')
             order=wait('RENAX_SONGS.library.profiles.find(p=>p.id==="qa-first").songs.map(s=>s.id)',lambda x:x==['Track QA B','Track QA A'])
             return {'native_long_press_and_drag':True,'result_order':order}
@@ -320,9 +321,9 @@ def run_extended_checks(api, api_request, type_ascii):
     def silent_audio():
         nav('sequence')
         if js('document.body.dataset.mobilePane!=="seq"'):tap('#workspaceMobileViews [data-pane=seq]')
+        if not js('silentModeEnabled'):tap('#silentToggle')
         ensure_silent_controls()
         set_value('#measureCount',1);set_value('#activeNumerator',2);set_value('#activeDenominator',4);set_value('#bpmSlider',300,'input')
-        if not js('silentModeEnabled'):tap('#silentToggle')
         set_value('#clickMeasureCount',1);set_value('#silentMeasureCount',1);set_value('#soundBank','clic')
         js('(()=>{window.__qaSilentCalls=[];window.__qaSilentClick=playClick;playClick=function(...args){__qaSilentCalls.push(args[1]);return __qaSilentClick(...args)};return true})()')
         try:
@@ -341,6 +342,7 @@ def run_extended_checks(api, api_request, type_ascii):
         nav('tracks');original=seed_tracks()
         try:
             js('(()=>{const l=JSON.parse(JSON.stringify(RENAX_SONGS.library)),s=l.profiles.find(p=>p.id==="qa-first").songs[0];s.sections=[{id:"qa-block-A",label:"Intro",count:1,measure:createMeasure(4,4,120)},{id:"qa-block-B",label:"Refrain",count:1,measure:createMeasure(4,4,120)}];RENAX_SONGS.replaceLibrary(l,true);RENAX_SONGS.restoreNavigation({pane:"songs",view:"detail",profile:"qa-first",song:s.id});return true})()')
+            if js('document.body.dataset.mobilePane!=="seq"'):tap('#workspaceMobileViews [data-pane=seq]')
             api_request('dragCss',source='.song-section[data-section-id="qa-block-A"] .song-block-header',target='.song-section[data-section-id="qa-block-B"] .song-block-header')
             order=wait('RENAX_SONGS.library.profiles.find(p=>p.id==="qa-first").songs[0].sections.map(s=>s.id)',lambda x:x==['qa-block-B','qa-block-A'])
             return {'native_block_long_press_and_drag':True,'result_order':order}

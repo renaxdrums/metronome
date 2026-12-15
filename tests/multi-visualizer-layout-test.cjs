@@ -28,7 +28,6 @@ function normalizeReference(source, file) {
     return source +
       '\n@media(min-width:1101px){html#renaxApp[data-theme="avant"] body #workspaceNav{padding:0!important;}}';
   if (file !== 'renax-pulse-ivory.css') return source;
-  const current = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
   for (const [before, after] of approvedIvoryNavigation) {
     assert.equal(source.split(before).length, 2, `Reference navigation changed: ${before}`);
     source = source.replace(before, after);

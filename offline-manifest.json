@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "37ccec367e118c7c",
+  "revision": "f0280a14460a0e3b",
   "resources": [
     {
       "path": "accessibility.css",
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "2cac37e5f631d4c6afc8cee362dc5c39c9c9e0cffe284361adab04380863620e",
+      "sha256": "c8d94b49bdf67a23ae298ced9d5fb3cd4cca6450f0423df8908caa6cd8f05583",
       "text": true
     },
     {
@@ -679,7 +679,7 @@
     },
     {
       "path": "workspace-layout.js",
-      "sha256": "3ef111ded4653ed6e369370cb6c7092c3ef6502cd3b28290fd0e364824441da7",
+      "sha256": "4a1ee59d6c1c1b2d235dabb20c8be7a5f6ad14e4ff85dcf6973aedded4aafcac",
       "text": true
     }
   ]

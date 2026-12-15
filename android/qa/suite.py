@@ -34,6 +34,14 @@ def wait(expression,predicate=bool,timeout=20):
  raise AssertionError('Timed out: '+expression+'; last='+str(last)[:400])
 def tap(selector,scroll=True):
  dismiss_launcher_boot_dialog()
+ # On compact screens the editor is an explicit second view. Open it through
+ # the same visible tab a person uses before sending a native touch gesture.
+ state=js('(()=>{const e=document.querySelector('+json.dumps(selector)+');if(!e)return null;const pane=e.closest(".panel-visu")?"visu":e.closest(".panel-training")?"training":e.closest(".panel-seq,#songsRoot")?"seq":null;return {visible:e.getClientRects().length>0,pane:pane||(["sequence","multi","tracks"].includes(document.body.dataset.workspace)?"seq":null),current:document.body.dataset.mobilePane}})()')
+ if state and not state['visible'] and state['pane'] and state['pane']!=state['current']:
+  button='#workspaceMobileViews [data-pane='+state['pane']+']'
+  if js('document.querySelector('+json.dumps(button)+')?.getClientRects().length>0'):
+   request('tapCss',selector=button,scroll=False)
+   wait('document.body.dataset.mobilePane',lambda x:x==state['pane'])
  request('tapCss',selector=selector,scroll=scroll,ack=selector in ('#playBtn','#trainBtn','#trainingVisualBtn','#mp3ExportDownload','#panicBtn'))
 def click(selector):return js('(()=>{const e=document.querySelector('+json.dumps(selector)+');if(!e)throw Error("Missing control");e.click();return true})()')
 def set_value(selector,value,event='change'):

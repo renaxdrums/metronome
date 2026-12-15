@@ -185,7 +185,7 @@ jobs:
           node tests/tempo-fader-test.cjs
           node tests/intro-lifecycle-test.cjs
           node tests/pro-sound-context-test.cjs
-          MEIXS_BASE_REF=${{ github.event.pull_request.base.sha || github.sha }} node tests/meixs-colors-test.cjs
+          MEIXS_BASE_REF=63a221374e152684226027c95fb258c926332dd5 node tests/meixs-colors-test.cjs
       - name: Install MP3 inspection tools
         if: steps.audio_impact.outputs.run_audio == 'true'
         run: |

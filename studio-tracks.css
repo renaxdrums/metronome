@@ -60,6 +60,9 @@ body[data-workspace="tracks"] #songsRoot .playlist-heading {
   gap: 8px;
   margin: 0 0 8px;
 }
+body[data-workspace="tracks"] #songsRoot .playlist-heading > .song-back {
+  align-self: center;
+}
 body[data-workspace="tracks"] #songsRoot .playlist-heading-name {
   font: 650 15px/1.35 var(--font);
   overflow-wrap: anywhere;

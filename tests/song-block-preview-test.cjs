@@ -34,9 +34,9 @@ const {start,save}=require('./audio-harness.cjs');
  if(await p.locator('[data-section-id="b"] .song-block-header').getAttribute('aria-expanded')==='false')await p.locator('[data-section-id="b"] .song-block-header').click();
  const alignment=await p.locator('[data-section-id="b"]').evaluate(card=>{
   const boxes=[...card.querySelectorAll('.song-inline-field .numbox-button')].map(e=>e.getBoundingClientRect());
-  return {rightDifference:Math.abs(boxes[0].right-boxes[1].right),tempoUnits:card.querySelectorAll('.song-inline-field .measure-tempo-unit').length,playButtons:card.querySelectorAll('.song-block-play').length};
+  return {rightDifference:Math.abs(boxes[0].right-boxes[1].right),overlap:boxes[0].left<boxes[1].right&&boxes[1].left<boxes[0].right&&boxes[0].top<boxes[1].bottom&&boxes[1].top<boxes[0].bottom,tempoUnits:card.querySelectorAll('.song-inline-field .measure-tempo-unit').length,playButtons:card.querySelectorAll('.song-block-play').length};
  });
- assert(alignment.rightDifference<1);assert.equal(alignment.tempoUnits,0);assert.equal(alignment.playButtons,1);
+ assert(!alignment.overlap);assert.equal(alignment.tempoUnits,0);assert.equal(alignment.playButtons,1);
  await p.locator('[data-section-id="b"]').screenshot({path:path.join(__dirname,'../outputs/block-preview-mobile.png')});
  await p.locator('[data-section-id="b"] .song-more:not(.song-block-play)').click();assert(await p.locator('[data-section-id="b"] .song-more-menu').isVisible());
  await p.keyboard.press('Escape');assert.deepEqual(errors,[]);

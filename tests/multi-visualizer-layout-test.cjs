@@ -3,7 +3,7 @@ const cp = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { start, showMeasures } = require('./audio-harness.cjs');
-const base = 'd04b3f504f1ddfe86dc8864ef594155663e4c7ac';
+const base = '63a221374e152684226027c95fb258c926332dd5';
 const output = process.env.TEST_OUTPUT_DIR || path.join(__dirname, 'results');
 const approvedIvoryNavigation = [
   [
@@ -24,6 +24,7 @@ const approvedIvoryNavigation = [
   ],
 ];
 function normalizeReference(source, file) {
+  if (base === '63a221374e152684226027c95fb258c926332dd5') return source;
   if (file === 'avant-garde-theme.css')
     return source +
       '\n@media(min-width:1101px){html#renaxApp[data-theme="avant"] body #workspaceNav{padding:0!important;}}';

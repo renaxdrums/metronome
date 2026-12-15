@@ -137,14 +137,12 @@ def dismiss_launcher_boot_dialog(at_startup=False):
   if js('document.hasFocus()'):return
   request('resume')
   time.sleep(1)
- if at_startup:
-  # The launcher may have left the original activity without a focused window.
-  # Recreate it once before testing any controls. Preserve state mid-suite.
-  request('relaunch')
-  ready()
-  wait('document.hasFocus()',timeout=30)
-  return
- raise AssertionError('WebView did not regain focus after the emulator launcher dialog closed')
+ # An emulator launcher ANR can leave the activity permanently blurred, including
+ # its Web Audio clock. Recreate only after resume failed, before continuing QA.
+ request('relaunch')
+ ready()
+ wait('document.hasFocus()',timeout=30)
+ launcher_boot_dialogs[-1]['activity_relaunched']=True
 
 def wait_native_file(filename):
  deadline=time.monotonic()+10

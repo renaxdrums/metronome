@@ -8,7 +8,7 @@
  visu.querySelector('.visu-toolbar').after(controls);
  const musicGroups=[...controls.querySelector('.workspace-controls-grid').children];musicGroups.forEach((g,i)=>{g.classList.add('workspace-control-group');if(i===0)g.classList.add('workspace-tempo-group');});
  const volumeLabel=document.getElementById('volumeSlider').closest('.control-group').querySelector('label');volumeLabel.insertAdjacentHTML('afterbegin','<svg class="orange-ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m11 5-6 4H2v6h3l6 4V5Z M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/></svg>');
- const timerGroup=document.createElement('div');timerGroup.id='workspaceTimer';timerGroup.innerHTML='<span class="workspace-timer-label"><svg class="orange-ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="13" r="8"/><path d="M9 2h6M12 5V2M12 9v4l3 2"/></svg>Chronomètre</span>';const timer=document.getElementById('trainTimer');timer.before(timerGroup);timerGroup.append(timer);
+ const timerGroup=document.createElement('div');timerGroup.id='workspaceTimer';timerGroup.setAttribute('role','timer');timerGroup.setAttribute('aria-labelledby','workspaceTimerLabel');timerGroup.innerHTML='<span id="workspaceTimerLabel" class="workspace-timer-label"><svg class="orange-ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="13" r="8"/><path d="M9 2h6M12 5V2M12 9v4l3 2"/></svg>Chronomètre</span>';const timer=document.getElementById('trainTimer');timer.before(timerGroup);timerGroup.append(timer);
  const tempoShortcut=document.createElement('button');tempoShortcut.id='workspaceTempoShortcut';tempoShortcut.type='button';tempoShortcut.hidden=true;
  tempoShortcut.setAttribute('aria-controls','workspaceControls');tempoShortcut.innerHTML='<strong></strong><span> BPM</span>';
  timerGroup.before(tempoShortcut);
@@ -196,7 +196,11 @@
   else if(trainBtn.previousSibling!==trainingButtonHome)trainingButtonHome.after(trainBtn);
   syncTrainingTransport();
   if(group){
-   appendOnce(studioTransport,group);appendOnce(studioTransport,timerGroup);
+   appendOnce(studioTransport,group);
+   // Place the original live readout in the circular metronome, not a second counter.
+   // Return it to the transport whenever the notation or another workspace is shown.
+   const circularTimer=page==='metronome'&&!visu.classList.contains('score-view')&&(desktop.matches||document.body.dataset.mobilePane==='visu');
+   appendOnce(circularTimer?visu:studioTransport,timerGroup);
    appendOnce(playBtn.parentNode,chooseTrack);
    if(studioTransport.parentNode!==footer)footer.insertBefore(studioTransport,footer.querySelector('.footer-right'));
   }
@@ -221,7 +225,7 @@
   if(!desktop.matches)switchTab('visu');
  }finally{changing=false;sync();requestAnimationFrame(()=>{resizeCanvas();updateRingRadius();});}}
  const observer=new MutationObserver(sync);observer.observe(songTabs,{subtree:true,attributes:true,attributeFilter:['aria-selected']});observer.observe(multiTabs,{subtree:true,attributes:true,attributeFilter:['aria-selected']});observer.observe(nativeMode,{subtree:true,attributes:true,attributeFilter:['class']});
- new MutationObserver(place).observe(visu,{childList:true});window.addEventListener('resize',place);desktop.addEventListener('change',()=>{const settingsPanel=document.getElementById('index2SettingsPanel'),settingsBackdrop=document.getElementById('index2SettingsBackdrop');const settingsOpen=settingsPanel.classList.contains('open')||settingsPanel.classList.contains('mobile-active');if(!wasDesktop&&shownWorkspace!==null)rememberControls();wasDesktop=desktop.matches;restoreControls(page);place();if(!desktop.matches)switchTab(settingsOpen?'settings':'visu');if(settingsOpen){settingsPanel.classList.toggle('open',desktop.matches);settingsBackdrop.classList.toggle('open',desktop.matches);if(desktop.matches)settingsPanel.classList.remove('mobile-active');}requestAnimationFrame(()=>{resizeCanvas();updateRingRadius();});});
+ new MutationObserver(place).observe(visu,{childList:true,attributes:true,attributeFilter:['class']});window.addEventListener('resize',place);desktop.addEventListener('change',()=>{const settingsPanel=document.getElementById('index2SettingsPanel'),settingsBackdrop=document.getElementById('index2SettingsBackdrop');const settingsOpen=settingsPanel.classList.contains('open')||settingsPanel.classList.contains('mobile-active');if(!wasDesktop&&shownWorkspace!==null)rememberControls();wasDesktop=desktop.matches;restoreControls(page);place();if(!desktop.matches)switchTab(settingsOpen?'settings':'visu');if(settingsOpen){settingsPanel.classList.toggle('open',desktop.matches);settingsBackdrop.classList.toggle('open',desktop.matches);if(desktop.matches)settingsPanel.classList.remove('mobile-active');}requestAnimationFrame(()=>{resizeCanvas();updateRingRadius();});});
  controls.addEventListener('toggle',()=>{rememberControls();syncTempoShortcut();requestAnimationFrame(()=>{resizeCanvas();updateRingRadius();});});
  new MutationObserver(()=>{place();requestAnimationFrame(()=>{resizeCanvas();updateRingRadius();});}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
  shortLandscape.addEventListener('change',()=>{rememberControls();restoreControls(page);place();requestAnimationFrame(()=>{resizeCanvas();updateRingRadius();});});

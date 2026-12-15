@@ -49,7 +49,7 @@ input:not([type=range]):not([type=checkbox]),select,.numbox-button{background:#2
 .silent-section{border-color:#30343c}.silent-section button{border-radius:6px}
 .view-toggle button,.reset-undo-tools button{background:transparent!important;border-color:#30343c!important;border-radius:6px!important}
 .view-toggle button.active,.view-toggle button[aria-pressed=true]{background:#272c33!important;border-color:#46515c!important}
-.index2-header-btn,.console-intro-replay{background:transparent!important;border-color:#33373e!important;border-radius:6px!important;color:var(--text-muted)!important}
+.index2-header-btn,.console-intro-replay{background:var(--studio-header-action-bg,transparent)!important;border-color:var(--studio-header-action-border,#33373e)!important;border-radius:6px!important;color:var(--text-muted)!important}
 .console-intro-replay{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:7px;cursor:pointer}
 .console-intro-replay svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 @media(min-width:1101px){
@@ -150,8 +150,8 @@ header{border-bottom:1px solid #ffffff0c}
 #workspaceNav button{background:#272d35;border:1px solid #414a56;border-bottom:2px solid #414a56;border-radius:7px}
 #workspaceNav button:hover{background:#323a44;border-color:#627080}
 #workspaceNav button[aria-selected=true],#workspaceNav button[aria-selected=true]:hover{background:#28424b;border-color:#4b7884;border-bottom-color:var(--cyan)}
-#workspaceNav button svg{stroke:var(--orange)!important;color:var(--orange)}
-#workspaceNav button[aria-selected=true] svg{stroke:var(--cyan)!important;color:var(--cyan)}
+#workspaceNav button svg{stroke:var(--studio-nav-icon-color,var(--orange))!important;color:var(--orange)}
+#workspaceNav button[aria-selected=true] svg{stroke:var(--studio-nav-active-color,var(--cyan))!important;color:var(--cyan)}
 .panel-visu .visu-toolbar,#workspaceControls{background:var(--console-settings-bg,#2b313a)!important;border-color:var(--console-settings-border,#48525e)!important}
 .panel-visu .sequencer-wrapper{background:radial-gradient(ellipse at center,#303b43 0,#232a32 72%);border-radius:9px}
 .panel-visu.score-view .sequencer-wrapper{background:transparent}
@@ -286,7 +286,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline
 #index2SettingsPanel button:disabled{background:#343b45!important}
 
 /* Compact numeric selectors reserve room for both digits and their chevron. */
-.visu-measure-info .numbox-button{position:relative;padding:4px 15px 4px 4px!important;gap:0!important}
+.visu-measure-info .numbox-button{position:relative;padding:var(--studio-metric-button-padding,4px 15px 4px 4px)!important;gap:0!important}
 .visu-measure-info .numbox-button::after{position:absolute;right:5px;top:50%;margin:0;transform:translateY(-70%) rotate(45deg)}
 .visu-measure-info .numbox-button>span{overflow:visible;text-overflow:clip}
 

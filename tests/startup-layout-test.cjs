@@ -12,6 +12,24 @@ async function geometry(p) {
         ? r.toJSON()
         : null;
     };
+    const union = (selectors) => {
+      const boxes = selectors.map(box).filter(Boolean);
+      if (!boxes.length) return null;
+      const left = Math.min(...boxes.map((r) => r.left));
+      const top = Math.min(...boxes.map((r) => r.top));
+      const right = Math.max(...boxes.map((r) => r.right));
+      const bottom = Math.max(...boxes.map((r) => r.bottom));
+      return {
+        x: left,
+        y: top,
+        left,
+        top,
+        right,
+        bottom,
+        width: right - left,
+        height: bottom - top,
+      };
+    };
     return {
       title: document.querySelector('#studioWorkspaceTitle').textContent,
       selected: document.querySelector('#workspaceNav [aria-selected=true] span').textContent,
@@ -27,15 +45,26 @@ async function geometry(p) {
       viewSwitch: box('#scoreViewSwitch'),
       editTools: box('.reset-undo-tools'),
       workbar: box('.studio-workbar'),
-      measureInStage: document.querySelector('.panel-visu').contains(document.getElementById('activeMeasureLabel')),
+      measureInStage: document
+        .querySelector('.panel-visu')
+        .contains(document.getElementById('activeMeasureLabel')),
       settings: box('#workspaceControls>summary'),
-      tempo: box('.workspace-tempo-group'),
-      metric: box('.studio-metric'),
+      tempo:
+        box('.workspace-tempo-group') ||
+        union(['.workspace-tempo-group>label', '#bpmDisplay', '#tapBtn', '.tempo-slider-row']),
+      metric: box('.studio-metric') || union(['.studio-metric-label', '#metroSigGroup']),
       bank: box('.studio-deck .control-group:has(#soundBank) .numbox-button'),
       volume: box('.studio-deck .volume-row'),
       transport: box('.studio-transport'),
       play: box('#playBtn') || box('#trainBtn') || box('#studioChooseTrack'),
       timer: box('#workspaceTimer'),
+      timerInStage: document
+        .querySelector('.panel-visu')
+        .contains(document.getElementById('workspaceTimer')),
+      timerCount: document.querySelectorAll('#trainTimer').length,
+      pulseBoxes: [...document.querySelectorAll('#sequencerContainer .step')].map((e) =>
+        e.getBoundingClientRect().toJSON(),
+      ),
       figure: box('.console-signal-figure'),
       timerLabel: box('.workspace-timer-label'),
       timerValue: box('#trainTimer'),
@@ -60,6 +89,7 @@ async function geometry(p) {
 async function verifyWorkspaces(p, width, height, theme, capture) {
   let ref;
   const mobile = width <= 1100;
+  const refined = theme === 'dark' && width <= 720 && height >= width;
   for (const name of names) {
     await p.getByRole('tab', { name, exact: true }).click();
     await p.waitForFunction(
@@ -79,7 +109,9 @@ async function verifyWorkspaces(p, width, height, theme, capture) {
       g.audioBelowNav && g.nav.bottom <= g.deck.top + 1 && g.deck.bottom <= g.main.top + 1,
       where,
     );
-    assert(g.stage && g.circle && g.play && g.timer && g.figure && g.settings, where);
+    assert(g.stage && g.circle && g.play && g.timer && g.settings, where);
+    assert.equal(g.figure, null, 'No decorative transport illustration: ' + where);
+    assert.equal(g.timerCount, 1, 'Only the native counter: ' + where);
     assert(g.stage.height >= 219, where);
     assert(
       g.circle.width >= 160 && g.circle.height >= 160 && near(g.circle.width, g.circle.height, 2),
@@ -97,24 +129,39 @@ async function verifyWorkspaces(p, width, height, theme, capture) {
     assert(near(g.caption.left + g.caption.width / 2, g.stage.left + g.stage.width / 2), where);
     assert(near(g.circle.left + g.circle.width / 2, g.stage.left + g.stage.width / 2), where);
     assert(g.viewSwitch.right <= g.caption.left && g.caption.right <= g.editTools.left, where);
-    assert(near(g.viewSwitch.top, g.editTools.top) && near(g.viewSwitch.height, g.editTools.height), where);
+    assert(
+      near(g.viewSwitch.top, g.editTools.top) && near(g.viewSwitch.height, g.editTools.height),
+      where,
+    );
     assert(
       g.play.height >= 40 &&
         g.play.bottom <= height + 1 &&
         near(g.play.left + g.play.width / 2, width / 2),
       where,
     );
-    assert(
-      g.timer.left >= g.play.right - 1 &&
-        g.timerLabel.right <= g.transport.right + 1 &&
-        g.timerValue.right <= g.transport.right + 1,
-      where,
-    );
-    assert(
-      near(g.play.top + g.play.height / 2, g.timer.top + g.timer.height / 2, 2) &&
-        near(g.play.top + g.play.height / 2, g.figure.top + g.figure.height / 2, 2),
-      where,
-    );
+    if (name === 'Métronome') {
+      assert(g.timerInStage && !g.timerLabel, 'Numeric timer in circular stage: ' + where);
+      assert(g.stage.right - g.timer.right <= 14 && g.stage.right >= g.timer.right, where);
+      assert(g.stage.bottom - g.timer.bottom <= 14 && g.stage.bottom >= g.timer.bottom, where);
+      for (const pulse of g.pulseBoxes)
+        assert(
+          g.timer.right <= pulse.left ||
+            g.timer.left >= pulse.right ||
+            g.timer.bottom <= pulse.top ||
+            g.timer.top >= pulse.bottom,
+          'Timer cannot cover a beat: ' + where,
+        );
+    } else {
+      assert(
+        !g.timerInStage &&
+          g.timerLabel &&
+          g.timer.left >= g.play.right - 1 &&
+          g.timerLabel.right <= g.transport.right + 1 &&
+          g.timerValue.right <= g.transport.right + 1,
+        where,
+      );
+      assert(near(g.play.top + g.play.height / 2, g.timer.top + g.timer.height / 2, 2), where);
+    }
     assert.equal(g.transportRows.trim().split(/\s+/).length, 1, where);
     assert(g.transport.height <= 62 && g.settings.height >= 30 && g.settings.height <= 34, where);
     assert.equal(g.tabs.length, 6);
@@ -127,7 +174,10 @@ async function verifyWorkspaces(p, width, height, theme, capture) {
       );
       if (mobile) {
         assert(t.width >= 44 && t.height >= 44, where);
-        assert(near(g.icons[i].width, 22) && near(g.icons[i].height, 22), where);
+        const iconSize = refined ? 19 : 22;
+        assert(near(g.icons[i].width, iconSize) && near(g.icons[i].height, iconSize), where);
+        if (refined)
+          assert(near(g.icons[i].left + g.icons[i].width / 2, t.left + t.width / 2), where);
       }
       if (i) assert(near(t.left, g.tabs[i - 1].right + 4), where);
     }
@@ -147,12 +197,17 @@ async function verifyWorkspaces(p, width, height, theme, capture) {
     }
     if (ref) {
       for (const k of ['nav', 'deck', 'play', 'transport'])
-        for (const axis of ['x', 'y', 'width', 'height'])
-          assert(near(g[k][axis], ref[k][axis]), 'Shared position ' + k + ' ' + where);
+        for (const axis of ['x', 'y', 'width', 'height']) {
+          const difference = refined && k === 'deck' && axis === 'height' ? 5 : 0;
+          assert(near(g[k][axis], ref[k][axis] + difference), 'Shared position ' + k + ' ' + where);
+        }
       for (const axis of ['x', 'width', 'bottom'])
         assert(near(g.main[axis], ref.main[axis]), 'Shared instrument bounds ' + where);
       if (mobile) {
-        assert(near(g.main.top - ref.main.top, g.workbar.height + 4, 2), 'Only the editor selector uses extra height ' + where);
+        assert(
+          near(g.main.top - ref.main.top, g.workbar.height + 4 + (refined ? 5 : 0), 2),
+          'Only the editor selector uses extra height ' + where,
+        );
       } else assert(near(g.main.top, ref.main.top), where);
     } else ref = g;
     if (capture)

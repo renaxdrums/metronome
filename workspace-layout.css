@@ -121,7 +121,7 @@
  .visu-toolbar #workspaceControls{display:none}
  .visu-toolbar .visu-measure-info,.visu-toolbar .workspace-control-group,.visu-toolbar #workspaceTimer{min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:7px!important}
  .visu-toolbar .workspace-control-group,.visu-toolbar #workspaceTimer{padding-left:14px;margin-left:var(--workspace-group-margin,14px)!important;border-left:1px solid #ffffff0b}
- .visu-toolbar .measure-label,.visu-toolbar .control-group>label,.workspace-timer-label{display:flex!important;align-items:center;gap:5px;font:600 9px/13px var(--font)!important;letter-spacing:.4px;color:var(--text-muted);text-transform:uppercase;min-height:13px;margin:0;padding:0;white-space:nowrap}
+ .visu-toolbar .measure-label,.visu-toolbar .control-group>label,.workspace-timer-label{display:var(--studio-timer-label-display,flex)!important;align-items:center;gap:5px;font:600 9px/13px var(--font)!important;letter-spacing:.4px;color:var(--text-muted);text-transform:uppercase;min-height:13px;margin:0;padding:0;white-space:nowrap}
  .visu-toolbar .measure-label{max-width:126px;overflow:hidden;text-overflow:ellipsis}
  .visu-toolbar .control-group>label svg{width:12px;height:12px;flex:0 0 12px;margin:0}
  .visu-toolbar .sig-group{display:flex;align-items:center;height:38px;gap:5px}

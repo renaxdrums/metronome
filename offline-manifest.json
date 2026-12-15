@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "3c46123673172051",
+  "revision": "f8051b67ef74d389",
   "resources": [
     {
       "path": "accessibility.css",
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "0927451991eade77df44a54513c45b91d0819cc21d676d42376986e16f47d067",
+      "sha256": "ea0e24b3c7ff16e9ef9a18c96d2d71df25f46907b3dfe8d3fd0f6adba8eb2158",
       "text": true
     },
     {
@@ -569,7 +569,7 @@
     },
     {
       "path": "studio-system.css",
-      "sha256": "a0457554960455f48d5c0c5be0fbe6b5b767e3f22840f3c38971dabedeb08ec3",
+      "sha256": "5d721de778a2e665709c03d3be5f8a1703ed82d44c925db8872304e71ebfdbdd",
       "text": true
     },
     {

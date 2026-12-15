@@ -339,6 +339,10 @@ const { start, showMeasures, openControls, newTrack } = require('./audio-harness
       await capture('track-menu');
       await p.keyboard.press('Escape');
       await p.waitForFunction(() => document.querySelector('.song-playlist-card .song-more[aria-haspopup=menu]')?.getAttribute('aria-expanded') === 'false');
+      if (width <= 1100) {
+        await p.locator('#workspaceMobileViews [data-pane=seq]').click();
+        await p.waitForFunction(() => document.body.dataset.mobilePane === 'seq');
+      }
       await namingWindow(
         'rename-track',
         async () => {

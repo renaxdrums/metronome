@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "bee6b1d3cb251b06",
+  "revision": "6dc667d022ef3e3c",
   "resources": [
     {
       "path": "accessibility.css",
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "7c5dfdfb9ceeec7081661c97a4fae55342bb3b3fc30f730c666fe8981c50d3cf",
+      "sha256": "d69c7ddc11caa298526f3f72120b9b581cc0bde1821906b718fae8f72505de5a",
       "text": true
     },
     {
@@ -414,7 +414,7 @@
     },
     {
       "path": "musician-tools.mjs",
-      "sha256": "1bf68c756af801574d6cf5ba71564b67eac15fae1a7a1d04354d009e961a178a",
+      "sha256": "78971960685a8004fd4532e792abdf36a7e2fd6b1839ac7e7e838bc141efa3e6",
       "text": true
     },
     {

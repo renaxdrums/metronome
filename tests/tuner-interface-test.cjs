@@ -237,6 +237,7 @@ fs.writeFileSync(wav, data);
             tuner = style('#tunerListen');
           return {
             headerWave: style('#renaxHeaderWave').visibility,
+            title: document.querySelector('.header-center h2').textContent,
             titleAccent: document.querySelector('.header-center h2 .title-orange')?.textContent,
             font: tuner.fontFamily === primary.fontFamily,
             primary: ['backgroundColor', 'borderTopColor', 'color'].map((key) => [
@@ -251,7 +252,8 @@ fs.writeFileSync(wav, data);
           };
         });
         assert.equal(shared.headerWave, 'visible');
-        assert.equal(shared.titleAccent, 'DEUR');
+        assert.equal(shared.title, 'Accordeur');
+        assert.equal(shared.titleAccent, 'deur');
         assert(shared.font);
         for (const [key, reference, actual] of shared.primary)
           assert.equal(actual, reference, theme + ': primary ' + key);

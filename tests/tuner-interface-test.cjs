@@ -103,6 +103,12 @@ fs.writeFileSync(wav, data);
     const strobe = p.locator('#tunerStrobe > div');
     const tunedStrobe = await strobe.getAttribute('style');
     const measured = await p.locator('#tunerFrequency').textContent();
+    assert.equal(await p.locator('.tuner-meter').getAttribute('viewBox'), '0 0 360 330');
+    assert.equal(await p.locator('#tunerToleranceReadout').textContent(), '±2 cents');
+    await p.locator('#tunerReferenceQuick').click();
+    assert.equal(await p.evaluate(() => document.activeElement.id), 'tunerA4');
+    await p.keyboard.press('Escape');
+    assert.equal(await p.evaluate(() => document.activeElement.id), 'tunerReferenceQuick');
     await p.locator('#tunerSettingsOpen').click();
     assert.equal(await p.locator('#tunerSettingsDialog').evaluate((node) => node.open), true);
     assert.equal(await p.evaluate(() => document.activeElement.id), 'tunerSettingsClose');
@@ -254,6 +260,15 @@ fs.writeFileSync(wav, data);
         assert.equal(shared.headerWave, 'visible');
         assert.equal(shared.title, 'Accordeur');
         assert.equal(shared.titleAccent, 'deur');
+        if (theme === 'dark') {
+          const surfaces = await p.evaluate(() => ({
+            tuner: getComputedStyle(document.querySelector('.tuner-measurement')).backgroundColor,
+            deck: getComputedStyle(document.querySelector('.studio-deck')).backgroundColor,
+            tunerDeck: getComputedStyle(document.querySelector('.tuner-controls')).backgroundColor,
+          }));
+          assert.equal(surfaces.tuner, surfaces.deck, 'Tuner and metronome must share dark surface');
+          assert.equal(surfaces.tunerDeck, surfaces.deck, 'Tuner controls must share dark surface');
+        }
         assert(shared.font);
         for (const [key, reference, actual] of shared.primary)
           assert.equal(actual, reference, theme + ': primary ' + key);
@@ -429,3 +444,4 @@ fs.writeFileSync(wav, data);
   console.error(error);
   process.exitCode = 1;
 });
+

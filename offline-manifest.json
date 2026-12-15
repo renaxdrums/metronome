@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "6dc667d022ef3e3c",
+  "revision": "880f6291be6ffac8",
   "resources": [
     {
       "path": "accessibility.css",
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "d69c7ddc11caa298526f3f72120b9b581cc0bde1821906b718fae8f72505de5a",
+      "sha256": "f1972532510493dd217b141da956f94322a030c3a35162010d94b68a9e4493ed",
       "text": true
     },
     {
@@ -609,7 +609,7 @@
     },
     {
       "path": "tuner-fit.css",
-      "sha256": "595254bcedb6db86cc0e1955bee0dd5392cf773e6997a8f871afabf589dc9939",
+      "sha256": "e14bb96bf5b606a3f0061dea094907931e77e63fc76c66a06f89215d3f08115c",
       "text": true
     },
     {
@@ -619,7 +619,7 @@
     },
     {
       "path": "tuner-ui.mjs",
-      "sha256": "1deab4d013e141171155e1dc4c1aa44a286b234f309c88f9776763d2d90acbb3",
+      "sha256": "72881a32140389fbe447ce423b8616f51e98fe3c1714d65e8c7428624a357beb",
       "text": true
     },
     {

@@ -419,7 +419,7 @@ html#renaxApp body[data-studio=unified] :is(#workspaceNav button,.btn,.numbox-bu
     align-content:center; gap:4px; padding:4px;
   }
   html#renaxApp body[data-studio=unified] .studio-deck .workspace-tempo-group { grid-template-columns:auto minmax(0,1fr); grid-template-rows:12px 30px 26px; gap:2px; }
-  html#renaxApp body[data-studio=unified] .studio-deck #tapBtn { grid-column:2; grid-row:2; font-size:9px; letter-spacing:0; gap:0; padding:2px; }
+  html#renaxApp body[data-studio=unified] .studio-deck #tapBtn { grid-column:2; grid-row:2; height:30px; min-height:30px; font-size:9px; letter-spacing:0; gap:0; padding:2px; }
   html#renaxApp body[data-studio=unified] .studio-deck #tapBtn svg { display:none; }
   html#renaxApp body[data-studio=unified] .studio-deck .tempo-slider-row { grid-column:1/-1; grid-row:3; }
   html#renaxApp body[data-studio=unified] .studio-workbar { grid-area:view; justify-content:center; }

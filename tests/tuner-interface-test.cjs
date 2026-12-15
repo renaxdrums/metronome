@@ -257,6 +257,7 @@ fs.writeFileSync(wav, data);
             title: document.querySelector('.header-center h2').textContent,
             titleAccent: document.querySelector('.header-center h2 .title-orange')?.textContent,
             font: tuner.fontFamily === primary.fontFamily,
+            listening: document.getElementById('tunerListen').getAttribute('aria-pressed') === 'true',
             primary: ['backgroundColor', 'borderTopColor', 'color'].map((key) => [
               key,
               primary[key],
@@ -281,8 +282,13 @@ fs.writeFileSync(wav, data);
           assert.equal(surfaces.tunerDeck, surfaces.deck, 'Tuner controls must share dark surface');
         }
         assert(shared.font);
-        for (const [key, reference, actual] of shared.primary)
-          assert.equal(actual, reference, theme + ': primary ' + key);
+        for (const [key, reference, actual] of shared.primary) {
+          const expected = theme === 'dark' && shared.listening &&
+            ['backgroundColor', 'borderTopColor'].includes(key)
+            ? 'rgb(245, 162, 108)' // The approved active microphone uses studio warm.
+            : reference;
+          assert.equal(actual, expected, theme + ': primary ' + key);
+        }
         assert.deepEqual(shared.selectable, [], 'All interface text must disable selection');
         assert(await p.locator('#tunerListen').isVisible());
         const b = await p.locator('#tunerRoot').boundingBox();

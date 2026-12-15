@@ -17,6 +17,7 @@ const { start, save } = require('./audio-harness.cjs');
       [834, 1112],
       [1440, 900],
       [844, 390],
+      [858, 600],
     ]) {
       const portrait = width <= 1100 && height > width;
       const p = await h.browser.newPage({
@@ -98,6 +99,11 @@ const { start, save } = require('./audio-harness.cjs');
           });
           const where = JSON.stringify({ width, height, theme, tempo, g });
           assert.equal(g.overflow, false, where);
+          assert(
+            g.tap.right <= g.range.x + 1 || g.range.right <= g.tap.x + 1 ||
+            g.tap.bottom <= g.range.y + 1 || g.range.bottom <= g.tap.y + 1,
+            'Tap Tempo must not overlap the BPM range: ' + where,
+          );
           assert(g.bpmText.startsWith(String(tempo)), where);
           assert(g.bpmTextRight <= g.tap.x + 1, where);
           assert.equal(g.master, 1, where);

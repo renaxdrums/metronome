@@ -177,8 +177,8 @@ html#renaxApp body[data-studio=unified] .studio-stage-head #activeMeasureLabel {
   color:var(--studio-ink); font:650 13px/1.2 var(--font); letter-spacing:0; text-align:center;
   font-variant-numeric:tabular-nums; white-space:nowrap; overflow:clip; text-overflow:ellipsis; max-width:100%;
 }
-/* Keep the validated stage geometry while removing the redundant metronome caption. */
-html#renaxApp body[data-studio=unified][data-workspace=metronome] .studio-stage-head #activeMeasureLabel { visibility:hidden; }
+/* The redundant stage caption is hidden in every workspace without changing the validated geometry. */
+html#renaxApp body[data-studio=unified] .studio-stage-head #activeMeasureLabel { visibility:hidden; }
 html#renaxApp body[data-studio=unified] .studio-stage-head :is(#scoreViewSwitch,.reset-undo-tools) {
   grid-row:1; position:static; flex-direction:row; align-items:center; align-self:center;
   gap:4px; margin:0; padding:0; min-width:0; width:max-content;

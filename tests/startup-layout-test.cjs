@@ -126,11 +126,7 @@ async function verifyWorkspaces(p, width, height, theme, capture) {
       where,
     );
     assert(g.measureInStage && g.measure && g.caption && g.viewSwitch && g.editTools, where);
-    assert.equal(
-      g.captionVisible,
-      name !== 'Métronome',
-      'Measure caption only outside metronome: ' + where,
-    );
+    assert.equal(g.captionVisible, false, 'Measure caption hidden in every workspace: ' + where);
     assert(g.caption.width > 0 && g.caption.height > 0, 'Stage geometry preserved: ' + where);
     assert(g.measure.top >= g.stage.top && g.measure.bottom <= g.circle.top + 1, where);
     assert(near(g.caption.left + g.caption.width / 2, g.stage.left + g.stage.width / 2), where);

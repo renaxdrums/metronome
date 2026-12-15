@@ -45,6 +45,17 @@ fs.writeFileSync(wav, data);
     assert.equal(await p.locator('#toolHome').count(), 0);
     assert.equal(await p.locator('#toolHomeLink').count(), 0);
     assert(await p.locator('#workspaceNav').isVisible());
+    const tapLayout = await p.evaluate(() => {
+      const tap = document.querySelector('#tapBtn');
+      const sound = document.querySelector('.control-group:has(#soundBank)');
+      const a = tap.getBoundingClientRect(), b = sound.getBoundingClientRect();
+      return { unique: document.querySelectorAll('#tapBtn').length, right: a.left >= b.right,
+        height: a.height, width: a.width, fieldHeight: sound.querySelector('.numbox-button').getBoundingClientRect().height };
+    });
+    assert.equal(tapLayout.unique, 1);
+    assert(tapLayout.right && tapLayout.height > tapLayout.fieldHeight && tapLayout.width >= 128,
+      JSON.stringify(tapLayout));
+
     for (const theme of ['dark', 'light', 'ivory', 'avant']) {
       await p.evaluate(
         (value) => document.querySelector('[data-appearance="' + value + '"]').click(),
@@ -291,6 +302,32 @@ fs.writeFileSync(wav, data);
           );
           assert(header.height <= 140, 'Shared phone header must leave the instrument usable');
         }
+        if (viewport.width <= 760 && viewport.height > viewport.width) {
+          const deck = await p.evaluate(() => {
+            const box = (s) => document.querySelector(s).getBoundingClientRect();
+            const a = box('.tuner-instrument-control .numbox-button');
+            const b = box('.tuner-target .numbox-button');
+            const ref = box('#tunerReferenceQuick'), tone = box('#tunerTone'), settings = box('#tunerSettingsOpen');
+            return { widths: Math.abs(a.width - b.width), tops: Math.abs(a.top - b.top),
+              gap: tone.left - ref.right, aligned: Math.abs(ref.bottom - tone.bottom) <= 1 &&
+                Math.abs(tone.bottom - settings.bottom) <= 1, tools: Math.abs(tone.width - settings.width) <= 1 };
+          });
+          assert(deck.widths <= 1 && deck.tops <= 1 && deck.gap >= 0 && deck.gap <= 12 && deck.aligned && deck.tools,
+            JSON.stringify({ viewport, theme, deck }));
+        }
+        const instrument = p.locator('.numbox-custom:has(#tunerInstrument)');
+        await instrument.locator('.numbox-button').click();
+        const custom = instrument.locator('.numbox-option[data-value="custom"]');
+        await custom.scrollIntoViewIfNeeded();
+        const containment = await custom.evaluate((node) => {
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          const box = node.getBoundingClientRect();
+          return [...range.getClientRects()].every(r => r.top >= box.top - 1 &&
+            r.bottom <= box.bottom + 1 && r.left >= box.left - 1 && r.right <= box.right + 1);
+        });
+        assert(containment, 'The entire instrument label must fit in its own option');
+        await p.keyboard.press('Escape');
         await p.locator('#tunerSettingsOpen').click();
         const sheet = await p.locator('#tunerSettingsDialog').boundingBox();
         assert(

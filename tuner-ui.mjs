@@ -347,12 +347,8 @@ export function createTuner(root) {
     el('Offsets').querySelector('input').focus({ preventScroll: true });
   });
   function updateSummary() {
-    text(
-      el('Summary'),
-      format(settings.a4) +
-        ' Hz · ' +
-        t(TEMPERAMENTS[settings.temperament].name),
-    );
+    text(el('Summary'), format(settings.a4) + ' Hz');
+    text(el('TemperamentSummary'), t(TEMPERAMENTS[settings.temperament].name));
     text(el('ToleranceReadout'), '±' + settings.tolerance + ' cents');
     el('Tonic').disabled = ['equal', 'custom'].includes(settings.temperament);
     el('Offsets').disabled = settings.temperament !== 'custom';

@@ -43,6 +43,9 @@ html#renaxApp[data-tool='tuner'] #tunerRoot .tuner-controls {
   padding: 8px;
   gap: 8px 12px;
 }
+#tunerRoot .tuner-secondary-controls {
+  display: contents;
+}
 #tunerRoot .tuner-controls :is(.tuner-instrument-control, .tuner-target, .tuner-context) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -76,11 +79,37 @@ html#renaxApp[data-tool='tuner'] #tunerRoot .tuner-controls {
   color: var(--tune-ink);
   text-align: left;
 }
+#tunerRoot .tuner-reference-values {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  min-width: 0;
+  line-height: 1.15;
+}
 #tunerRoot #tunerSummary {
   color: inherit;
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+#tunerRoot #tunerTemperamentSummary {
+  color: var(--tune-muted);
+  font-size: 10px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+#tunerRoot .numbox-menu .numbox-option {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 44px;
+  max-height: none;
+  padding: 8px 10px;
   line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 #tunerRoot .tuner-reference-chevron {
   flex: none;
@@ -251,8 +280,24 @@ html#renaxApp[data-theme='dark'] #tunerRoot #tunerListen[aria-pressed='true'] {
     gap: 5px 8px;
     padding: 7px;
   }
+  #tunerRoot .tuner-secondary-controls {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 8px;
+    min-width: 0;
+  }
   #tunerRoot .tuner-controls .numbox-button {
     font-size: 12px;
+  }
+  #tunerRoot #tunerReferenceQuick {
+    height: auto;
+    min-height: 44px;
+  }
+  #tunerRoot .tuner-reference-values {
+    flex-direction: column;
+    align-items: flex-start;
   }
   #tunerRoot .tuner-panel-tools button,
   #tunerRoot .tuner-panel-tools #tunerTone {
@@ -276,6 +321,9 @@ html#renaxApp[data-theme='dark'] #tunerRoot #tunerListen[aria-pressed='true'] {
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
     overflow-y: auto;
+  }
+  #tunerRoot .tuner-secondary-controls {
+    display: contents;
   }
   #tunerRoot .tuner-panel-tools {
     justify-content: flex-start;

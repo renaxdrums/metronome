@@ -79,6 +79,16 @@
  stageHead.append(document.getElementById('scoreViewSwitch'),document.getElementById('activeMeasureLabel'),dialWrapper.querySelector('.reset-undo-tools'));
  visu.insertBefore(stageHead,dialWrapper);
  studioDeck.prepend(musicGroups[0]);studioDeck.append(musicGroups[1]);
+ // Keep the original Tap Tempo button and handler; only its position changes on PC.
+ const tapControl=document.getElementById('tapBtn');
+ function placeTapControl(){
+  const target=desktop.matches?studioDeck:musicGroups[0];
+  if(tapControl.parentNode===target)return;
+  const focused=document.activeElement===tapControl;
+  target.append(tapControl);
+  if(focused)tapControl.focus({preventScroll:true});
+ }
+ placeTapControl();desktop.addEventListener('change',placeTapControl);
  params.append(musicGroups[2]);
  controls.open=false;
  controls.querySelector('summary').textContent='Réglages musicaux';
@@ -654,3 +664,4 @@
  new MutationObserver(invalidate).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','lang']});
  window.addEventListener('resize',invalidate);document.fonts?.ready.then(invalidate);queue();
 })();
+

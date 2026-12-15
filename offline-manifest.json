@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "880f6291be6ffac8",
+  "revision": "2d51ad1b1edfe470",
   "resources": [
     {
       "path": "accessibility.css",
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "f1972532510493dd217b141da956f94322a030c3a35162010d94b68a9e4493ed",
+      "sha256": "e8651637133a030912ae3339d9c55b7a545f831217409c4394e3ba50c9756f76",
       "text": true
     },
     {
@@ -569,7 +569,7 @@
     },
     {
       "path": "studio-system.css",
-      "sha256": "944d02d6865bd4e9248396a0fc6461d4e1c54383d2dcd5eef5cbc63b8b6d449c",
+      "sha256": "546132ecd4b7ce3efbb0eb4f45325d983cebe176305858953aa58c21b2d43684",
       "text": true
     },
     {
@@ -609,7 +609,7 @@
     },
     {
       "path": "tuner-fit.css",
-      "sha256": "e14bb96bf5b606a3f0061dea094907931e77e63fc76c66a06f89215d3f08115c",
+      "sha256": "773eda70a9e456c736787fe9fbd41731f53b4d9fe28792d6923cab780f0edb67",
       "text": true
     },
     {
@@ -619,7 +619,7 @@
     },
     {
       "path": "tuner-ui.mjs",
-      "sha256": "72881a32140389fbe447ce423b8616f51e98fe3c1714d65e8c7428624a357beb",
+      "sha256": "8bb32de62124e79c0418b6ae7e1810f4aadb261db9c6b121c26b8711fecbffcb",
       "text": true
     },
     {
@@ -679,7 +679,7 @@
     },
     {
       "path": "workspace-layout.js",
-      "sha256": "0a768c2e679e96d02dee1079836bbb19c750fc1b9915ed02426cb6ff88e4bd96",
+      "sha256": "3ef111ded4653ed6e369370cb6c7092c3ef6502cd3b28290fd0e364824441da7",
       "text": true
     }
   ]

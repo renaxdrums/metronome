@@ -707,3 +707,26 @@ html#renaxApp body[data-studio=unified][data-workspace=metronome] .panel-visu>#w
  html#renaxApp body[data-studio=unified][data-workspace=metronome] .panel-visu>#workspaceTimer { inset:auto 9px 8px auto; }
  html#renaxApp body[data-studio=unified][data-workspace=metronome] .panel-visu>#workspaceTimer #trainTimer { font-size:17px; }
 }
+
+
+/* PC: the repeatedly tapped control deserves the only enlarged target. */
+@media (min-width:1101px) {
+  html#renaxApp body[data-studio=unified] .studio-deck {
+    grid-template-columns:minmax(0,1fr) clamp(136px,12vw,164px) minmax(180px,30%) clamp(128px,10vw,168px);
+    grid-template-areas:'tempo metric sound tap';
+  }
+  html#renaxApp body[data-studio=unified] .studio-deck .workspace-tempo-group {
+    grid-template-columns:116px minmax(0,1fr);
+  }
+  html#renaxApp body[data-studio=unified] .studio-deck > #tapBtn {
+    grid-area:tap;
+    align-self:stretch;
+    width:100%;
+    max-width:none;
+    min-height:64px;
+    height:100%;
+    font-size:13px;
+    font-weight:650;
+    padding:8px;
+  }
+}

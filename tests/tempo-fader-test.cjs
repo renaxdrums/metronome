@@ -15,10 +15,6 @@ const { start, save } = require('./audio-harness.cjs');
       await page.goto(h.url);
       await page.waitForFunction(() => window.RENAX_SONGS);
       await page.evaluate(() => document.fonts.ready);
-      if (width < 1100)
-        await page.locator('#workspaceControls').evaluate((node) => {
-          node.open = true;
-        });
       const fader = page.locator('#tempoFader');
       async function setBpm(bpm) {
         await page.evaluate((bpm) => {
@@ -48,9 +44,29 @@ const { start, save } = require('./audio-harness.cjs');
         document.documentElement.dataset.theme = 'dark';
       });
       const range = page.locator('#tempoRangeExtend');
-      assert.equal(await range.getAttribute('aria-pressed'), 'true', 'A typed 999 BPM enables the extended range');
+      // The shared layout keeps musical options collapsed on every viewport.
+      // Exercise the real disclosure and range button, then restore the panel.
+      async function toggleRange() {
+        const summary = page.locator('#workspaceControls > summary');
+        const wasOpen = await page.locator('#workspaceControls').evaluate((node) => node.open);
+        if (!wasOpen) await summary.click();
+        await range.click();
+        assert(
+          await fader.evaluate((node) => document.activeElement === node),
+          'Range toggle returns keyboard focus to the fader',
+        );
+        if (!wasOpen) {
+          await summary.click();
+          await fader.focus();
+        }
+      }
+      assert.equal(
+        await range.getAttribute('aria-pressed'),
+        'true',
+        'A typed 999 BPM enables the extended range',
+      );
       await setBpm(120);
-      await range.click();
+      await toggleRange();
       assert.equal(await range.getAttribute('aria-pressed'), 'false', 'Normal range is available');
       await setBpm(250);
       assert.equal(await fader.inputValue(), '10000', '250 BPM uses the entire normal fader');
@@ -154,12 +170,24 @@ const { start, save } = require('./audio-harness.cjs');
       await page.keyboard.press('Home');
       assert.equal(await page.evaluate(() => Number(bpmSlider.value)), 2);
       await page.keyboard.press('End');
-      assert.equal(await page.evaluate(() => Number(bpmSlider.value)), 250, 'Normal End key is 250 BPM');
-      await range.click();
+      assert.equal(
+        await page.evaluate(() => Number(bpmSlider.value)),
+        250,
+        'Normal End key is 250 BPM',
+      );
+      await toggleRange();
       await page.keyboard.press('End');
-      assert.equal(await page.evaluate(() => Number(bpmSlider.value)), 999, 'Extended End key is 999 BPM');
-      await range.click();
-      assert.equal(await page.evaluate(() => Number(bpmSlider.value)), 250, 'Returning to normal range clamps an advanced tempo');
+      assert.equal(
+        await page.evaluate(() => Number(bpmSlider.value)),
+        999,
+        'Extended End key is 999 BPM',
+      );
+      await toggleRange();
+      assert.equal(
+        await page.evaluate(() => Number(bpmSlider.value)),
+        250,
+        'Returning to normal range clamps an advanced tempo',
+      );
       await setBpm(120);
       await page.locator('#tempoIncrease').click();
       assert.equal(await fader.getAttribute('aria-valuetext'), '121 BPM');

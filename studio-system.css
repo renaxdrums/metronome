@@ -116,7 +116,8 @@ html#renaxApp body[data-studio=unified] .studio-deck :is(.control-group>label,.s
 }
 html#renaxApp body[data-studio=unified] .studio-deck .control-group>label svg { width:14px; height:14px; flex:0 0 14px; margin:0; }
 html#renaxApp body[data-studio=unified] .studio-deck .workspace-tempo-group {
-  grid-area:tempo; display:grid; grid-template-columns:auto minmax(0,1fr) 92px;
+  /* Reserve three BPM digits plus the unit so the fader never shifts during a tempo change. */
+  grid-area:tempo; display:grid; grid-template-columns:116px minmax(0,1fr) 92px;
   grid-template-rows:16px 44px; align-items:center; gap:4px 8px;
 }
 html#renaxApp body[data-studio=unified] .studio-deck .workspace-tempo-group>label { grid-column:1/-1; grid-row:1; }

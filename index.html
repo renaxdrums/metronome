@@ -98,7 +98,7 @@
 <link rel="stylesheet" href="studio-sequence.css?v=6c3c84d1f7e9">
 <link rel="stylesheet" href="studio-multi.css?v=2ddca5953486">
 <link rel="stylesheet" href="studio-tracks.css?v=8e523c063af6">
-<link rel="stylesheet" href="studio-system.css?v=bf84d92c9ae5">
+<link rel="stylesheet" href="studio-system.css?v=944d02d6865b">
 </head>
 <body>
 <div id="renaxArrival" aria-hidden="true" data-no-translate>
@@ -143,8 +143,7 @@
       <div class="control-group">
         <label><svg class="orange-ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 20h10L14 4h-4L7 20Z M12 16l6-9 M9 20v-3h6v3"/></svg>Tempo (noire)</label>
         <div class="tempo-display" id="bpmDisplay">120 <span>BPM</span></div>
-        <div class="tempo-slider-row"><button type="button" id="tempoDecrease" class="tempo-step-button" aria-label="Diminuer le tempo de 1 BPM"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><input type="range" id="bpmSlider" min="2" max="999" value="120" hidden><input type="range" id="tempoFader" min="0" max="10000" step="1" value="4400" aria-label="Tempo" aria-valuetext="120 BPM"><button type="button" id="tempoIncrease" class="tempo-step-button" aria-label="Augmenter le tempo de 1 BPM"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button></div>
-        <button type="button" id="tempoRangeExtend" class="tempo-range-extend" aria-pressed="false" aria-label="Étendre la plage du fader de 2 à 999 BPM" title="Plage habituelle : 2 à 250 BPM">Étendre à 999 BPM</button>
+        <div class="tempo-slider-row"><button type="button" id="tempoDecrease" class="tempo-step-button" aria-label="Diminuer le tempo de 1 BPM"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><input type="range" id="bpmSlider" min="2" max="999" value="120" hidden><input type="range" id="tempoFader" min="0" max="10000" step="1" value="4400" aria-label="Tempo" aria-valuetext="120 BPM"><button type="button" id="tempoIncrease" class="tempo-step-button" aria-label="Augmenter le tempo de 1 BPM"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button><div class="tempo-range-anchor"><button type="button" id="tempoRangeTrigger" aria-controls="tempoRangePopup" aria-expanded="false" aria-label="Plage du fader : 2 à 250 BPM" title="Modifier la plage du fader"><span>250</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg></button><div id="tempoRangePopup" hidden><button type="button" id="tempoRangeExtend" class="tempo-range-extend" aria-pressed="false">Étendre à 999 BPM</button></div></div></div>
         <button class="tap-tempo-btn notranslate" translate="no" data-no-translate id="tapBtn" type="button">
           <span><svg class="orange-ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 13V5a2 2 0 0 1 4 0v7l3-1 4 3-2 7H9l-5-7a2 2 0 0 1 3-2l2 1Z"/></svg>TAP TEMPO</span>
           <span class="key-hint">T / NUM 0</span>
@@ -164,11 +163,11 @@
         </select>
       </div>
 
-      <div class="control-group">
+      <div class="control-group" hidden inert>
         <label for="volumeSlider">Volume</label>
         <div class="volume-row">
-          <input type="range" id="volumeSlider" aria-label="Volume" min="0" max="100" value="80">
-          <span class="volume-value" id="volumeValue">80%</span>
+          <input type="range" id="volumeSlider" aria-label="Volume" min="0" max="100" value="100" disabled>
+          <span class="volume-value" id="volumeValue">100%</span>
         </div>
       </div>
 
@@ -466,12 +465,12 @@
 
   <script src="ui-feedback.js?v=eae7d41e1fb6"></script>
 <script src="numbox-controls.js?v=f8254cc747d7"></script>
-  <script src="metronome-audio.js?v=8d81b23038ca"></script>
+  <script src="metronome-audio.js?v=120ff52d3cfb"></script>
   <script src="sequence-parallel.js?v=b1f30a8b0ef6"></script>
   <script src="metronome-core.js?v=a64cffa6f8e7"></script>
   <link rel="stylesheet" href="playback-support.css?v=87b2fe9d2986">
   <script src="playback-support.js?v=906fd4c12e7e"></script>
-  <script src="metronome-transport.js?v=3c05600ae166"></script>
+  <script src="metronome-transport.js?v=db6f65549e36"></script>
   <script src="pro-sound-bank.js?v=e61a6f72dcfe"></script>
 <script>/* Start with Metroclic on a fresh load; saved sound order is restored separately. */
 (()=>{const menu=document.getElementById("soundBank"),first=menu.querySelector('option[value="userMetroclic"]');if(first){menu.prepend(first);menu.value="userMetroclic";currentBank="userMetroclic";numboxWidgets.get(menu)?.rebuild();}})();
@@ -560,7 +559,7 @@
   <script src="compact-controls.js?v=7546f0285644"></script>
   <script src="navigation-history.js?v=157c31114aa0"></script>
   <script src="rhythm-score.js?v=e3f571b1fa5a"></script>
-  <script src="edit-history.js?v=68b0e9c797a6"></script>
+  <script src="edit-history.js?v=5fd6b11e7d99"></script>
 <script>
 (()=>{const sync=()=>{const playing=playBtn.classList.contains('btn-cyan');const raw=playBtn.textContent.trim();const label=playing?'Stop':(!raw||/^(start|play)$/i.test(raw)?'Play':raw);if(/^(start|play)$/i.test(raw)&&raw!==label)playBtn.textContent=label;playBtn.dataset.transportLabel=label;playBtn.setAttribute('aria-label',label);playBtn.title=label;playBtn.setAttribute('aria-pressed',String(playing));};sync();new MutationObserver(sync).observe(playBtn,{childList:true,attributes:true,attributeFilter:['class']});})();
 </script>
@@ -572,7 +571,14 @@ decrease.addEventListener('click',()=>adjust(-1));increase.addEventListener('cli
 new MutationObserver(sync).observe(bpmDisplay,{childList:true});new MutationObserver(sync).observe(bpmSlider,{attributes:true,attributeFilter:['disabled']});new MutationObserver(sync).observe(trainBtn,{attributes:true,attributeFilter:['aria-pressed','class']});sync();
 })();</script><script>(()=>{
 const fader=document.getElementById('tempoFader'),rangeButton=document.getElementById('tempoRangeExtend');
+const rangeTrigger=document.getElementById('tempoRangeTrigger'),rangePopup=document.getElementById('tempoRangePopup');
 let activePointer=null,extended=false;
+function showRange(open){rangePopup.hidden=!open;rangeTrigger.setAttribute('aria-expanded',String(open));}
+function offerExtension(){if(!extended&&!fader.disabled&&Number(bpmSlider.value)===250)showRange(true);}
+rangeTrigger.addEventListener('click',()=>showRange(rangePopup.hidden));
+document.addEventListener('pointerdown',event=>{if(!event.target.closest('.tempo-range-anchor,#tempoFader'))showRange(false);},true);
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!rangePopup.hidden){event.preventDefault();showRange(false);rangeTrigger.focus({preventScroll:true});}},true);
+new MutationObserver(()=>showRange(false)).observe(document.body,{attributes:true,attributeFilter:['data-workspace','data-mobile-pane']});
 const maxFaderTempo=()=>extended?999:250;
 function positionToTempo(position){const p=Math.max(0,Math.min(10000,Number(position)));return Math.round(2+p/10000*(maxFaderTempo()-2));}
 function tempoToPosition(bpm){const t=Math.max(2,Math.min(maxFaderTempo(),Number(bpm)));return Math.round((t-2)/(maxFaderTempo()-2)*10000);}
@@ -582,7 +588,10 @@ function sync(){
  if(locked)activePointer=null;
  if(activePointer===null)fader.value=String(tempoToPosition(bpm));
  fader.disabled=locked;
- rangeButton.disabled=locked;
+ rangeButton.disabled=locked;rangeTrigger.disabled=locked;
+ if(locked)showRange(false);
+ rangeTrigger.querySelector('span').textContent=String(maxFaderTempo());
+ rangeTrigger.setAttribute('aria-label','Plage du fader : 2 à '+maxFaderTempo()+' BPM');
  rangeButton.setAttribute('aria-pressed',String(extended));
  rangeButton.textContent=extended?'Réduire à 250 BPM':'Étendre à 999 BPM';
  rangeButton.setAttribute('aria-label',rangeButton.textContent);
@@ -598,6 +607,7 @@ function setTempo(bpm){
 rangeButton.addEventListener('click',()=>{
  if(training.engaged||bpmSlider.disabled)return;
  activePointer=null;
+ showRange(false);
  extended=!extended;
  if(!extended&&Number(bpmSlider.value)>250)setTempo(250);
  sync();
@@ -607,9 +617,9 @@ rangeButton.addEventListener('click',()=>{
 fader.addEventListener('input',()=>setTempo(positionToTempo(fader.value)));
 // Preserve the native thumb position during drags, even between integer BPM values.
 fader.addEventListener('pointerdown',event=>{if(event.isPrimary&&event.button===0&&!fader.disabled)activePointer=event.pointerId;});
-function finishDrag(event){if(activePointer!==null&&(!event||event.pointerId===activePointer)){activePointer=null;sync();}}
+function finishDrag(event){if(activePointer!==null&&(!event||event.pointerId===activePointer)){activePointer=null;sync();if(event?.type==='pointerup')offerExtension();}}
 window.addEventListener('pointerup',finishDrag);window.addEventListener('pointercancel',finishDrag);window.addEventListener('blur',()=>finishDrag());
-fader.addEventListener('keydown',event=>{const delta={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageDown:-10,PageUp:10}[event.key];if(delta!==undefined||event.key==='Home'||event.key==='End'){event.preventDefault();setTempo(event.key==='Home'?2:event.key==='End'?maxFaderTempo():Number(bpmSlider.value)+delta);}});
+fader.addEventListener('keydown',event=>{const delta={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageDown:-10,PageUp:10}[event.key];if(delta!==undefined||event.key==='Home'||event.key==='End'){event.preventDefault();setTempo(event.key==='Home'?2:event.key==='End'?maxFaderTempo():Math.min(maxFaderTempo(),Number(bpmSlider.value)+delta));offerExtension();}});
 bpmSlider.addEventListener('input',sync);bpmSlider.addEventListener('change',sync);
 new MutationObserver(sync).observe(bpmDisplay,{childList:true});new MutationObserver(sync).observe(bpmSlider,{attributes:true,attributeFilter:['disabled']});sync();
 })();</script>
@@ -621,7 +631,7 @@ new MutationObserver(sync).observe(bpmDisplay,{childList:true});new MutationObse
 <script src="interface-locales.js?v=965c6b417e3c"></script>
 <link rel="stylesheet" href="interface-language.css?v=3995c298df9e">
 <script src="interface-language.js?v=291439ae445e"></script>
-<script src="workspace-layout.js?v=d90c97c5eb21"></script>
+<script src="workspace-layout.js?v=0a768c2e679e"></script>
 <script src="header-pro-layout.js?v=846f55f40f2c"></script>
 <script type="module" src="musician-tools.mjs?v=1bf68c756af8"></script>
 <script src="avant-garde-motion.js?v=502d1d826916"></script>

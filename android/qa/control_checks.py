@@ -58,8 +58,8 @@ def run_control_checks(api):
 
     def volume():
         nav('metronome');rows=[]
-        rows=js('(()=>{const rows=[];for(let value=0;value<=100;value++){volumeSlider.value=String(value);volumeSlider.dispatchEvent(new Event("input",{bubbles:true}));if(Math.abs(masterVolume-value/100)>1e-8)throw Error("Volume mismatch "+value);rows.push({slider:value,gain:masterVolume})}return rows})()')
-        set_value('#volumeSlider',80,'input')
+        rows=js('(()=>{const rows=[];for(let value=0;value<=100;value++){volumeSlider.value=String(value);volumeSlider.dispatchEvent(new Event("input",{bubbles:true}));if(masterVolume!==1||volumeSlider.value!=="100"||!volumeSlider.disabled||volumeSlider.getBoundingClientRect().width!==0)throw Error("Master gain not fixed at 100%: "+value);rows.push({requested:value,gain:masterVolume})}return rows})()')
+        set_value('#volumeSlider',100,'input')
         return rows
 
     def polyrhythms():

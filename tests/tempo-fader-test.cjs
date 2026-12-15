@@ -44,21 +44,16 @@ const { start, save } = require('./audio-harness.cjs');
         document.documentElement.dataset.theme = 'dark';
       });
       const range = page.locator('#tempoRangeExtend');
-      // The shared layout keeps musical options collapsed on every viewport.
-      // Exercise the real disclosure and range button, then restore the panel.
+      const trigger = page.locator('#tempoRangeTrigger');
+      const popup = page.locator('#tempoRangePopup');
       async function toggleRange() {
-        const summary = page.locator('#workspaceControls > summary');
-        const wasOpen = await page.locator('#workspaceControls').evaluate((node) => node.open);
-        if (!wasOpen) await summary.click();
+        if (!(await popup.isVisible())) await trigger.click();
         await range.click();
+        assert(!(await popup.isVisible()), 'Range action dismisses contextual popup');
         assert(
           await fader.evaluate((node) => document.activeElement === node),
           'Range toggle returns keyboard focus to the fader',
         );
-        if (!wasOpen) {
-          await summary.click();
-          await fader.focus();
-        }
       }
       assert.equal(
         await range.getAttribute('aria-pressed'),
@@ -175,7 +170,13 @@ const { start, save } = require('./audio-harness.cjs');
         250,
         'Normal End key is 250 BPM',
       );
+      assert(await popup.isVisible(), 'Normal endpoint offers the extended range');
       await toggleRange();
+      assert.equal(
+        await page.evaluate(() => Number(bpmSlider.value)),
+        250,
+        'Extending preserves the current tempo',
+      );
       await page.keyboard.press('End');
       assert.equal(
         await page.evaluate(() => Number(bpmSlider.value)),

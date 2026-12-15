@@ -100,8 +100,8 @@ html#renaxApp body[data-studio=unified] #workspaceMobileViews button[aria-presse
 /* Common deck: independent of the instrument, editor, theme, or selected pane. */
 html#renaxApp body[data-studio=unified] .studio-deck {
   flex:none; align-items:stretch; display:grid;
-  grid-template-columns:minmax(0,1.85fr) minmax(120px,.8fr) minmax(140px,1fr) minmax(120px,.85fr);
-  grid-template-areas:'tempo metric sound volume'; gap:8px; padding:8px;
+  grid-template-columns:minmax(0,1fr) clamp(136px,12vw,164px) minmax(180px,30%);
+  grid-template-areas:'tempo metric sound'; gap:clamp(10px,1.2vw,20px); padding:8px;
   border:1px solid var(--studio-line); border-radius:var(--studio-radius);
   background:var(--studio-surface); min-width:0; margin:0;
 }
@@ -251,10 +251,11 @@ html#renaxApp body[data-studio=unified] .main-grid > :is(.panel-seq,.panel-train
 html#renaxApp body[data-studio=unified] :is(.panel-title,.measure-label,.workspace-timer-label,.control-group>label) { text-transform:none; letter-spacing:0; font-variant-numeric:tabular-nums; }
 html#renaxApp body[data-studio=unified] .panel-title { font-size:14px; font-weight:650; }
 html#renaxApp body[data-studio=unified] .studio-options {
-  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; flex:none; min-width:0; align-items:end;
+  display:grid; grid-template-columns:minmax(0,1fr); gap:4px; flex:none; min-width:0; align-items:end;
 }
-html#renaxApp body[data-studio=unified] .studio-options:has(#workspacePresetBar[hidden]),
-html#renaxApp body[data-studio=unified][data-experience=essential] .studio-options { grid-template-columns:minmax(0,1fr); }
+html#renaxApp body[data-studio=unified] .studio-options:not(:has(#workspacePresetBar:not([hidden]))),
+html#renaxApp body[data-studio=unified][data-experience=essential] .studio-options,
+html#renaxApp body[data-studio=unified] #workspaceControls[hidden] { display:none; }
 html#renaxApp body[data-studio=unified] .studio-options :is(#workspaceControls,#workspacePresetBar) {
   grid-area:auto; margin:0; padding:0; min-width:0; flex:none; background:var(--studio-surface); color:var(--studio-ink);
   border:1px solid var(--studio-line); border-radius:var(--studio-control-radius); box-shadow:none;
@@ -341,8 +342,8 @@ html#renaxApp body[data-studio=unified] :is(#workspaceNav button,.btn,.numbox-bu
   html#renaxApp body[data-studio=unified][data-experience=pro] #workspaceNav button svg { width:22px; height:22px; flex:0 0 22px; }
   html#renaxApp body[data-studio=unified][data-experience=pro] #workspaceNav button span { position:absolute; width:1px; height:1px; overflow:clip; clip-path:inset(50%); white-space:nowrap; }
   html#renaxApp body[data-studio=unified] .studio-deck {
-    grid-template-columns:minmax(0,5fr) minmax(0,1fr) minmax(0,1fr) minmax(0,5fr);
-    grid-template-areas:'sound sound volume volume' 'tempo tempo tempo metric'; gap:4px; padding:2px 8px;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:'sound metric' 'tempo tempo'; gap:4px 10px; padding:4px 8px;
   }
   html#renaxApp body[data-studio=unified] .studio-deck :is(.control-group:has(#soundBank),.control-group:has(#volumeSlider)) { display:grid; align-items:center; grid-template-columns:16px minmax(0,1fr); gap:4px; }
   html#renaxApp body[data-studio=unified] .studio-deck :is(.control-group:has(#soundBank),.control-group:has(#volumeSlider))>label { font-size:0; justify-content:center; }
@@ -391,7 +392,7 @@ html#renaxApp body[data-studio=unified] :is(#workspaceNav button,.btn,.numbox-bu
   html#renaxApp.renax-header-ready body[data-studio=unified] > header #studioWorkspaceTitle { font-size:16px; }
   html#renaxApp body[data-studio=unified][data-experience=pro] #workspaceNav { grid-auto-rows:32px; padding:0; }
   html#renaxApp body[data-studio=unified][data-experience=pro] #workspaceNav button { height:32px; min-height:32px; font-size:10px; }
-  html#renaxApp body[data-studio=unified] .studio-deck { grid-template-columns:minmax(0,1.9fr) minmax(72px,.8fr) minmax(92px,1fr) minmax(80px,.8fr); gap:4px; padding:4px; }
+  html#renaxApp body[data-studio=unified] .studio-deck { grid-template-columns:minmax(0,1fr) minmax(94px,.36fr) minmax(125px,.6fr); gap:4px; padding:4px; }
   html#renaxApp body[data-studio=unified] .studio-deck .workspace-tempo-group { grid-template-columns:auto minmax(0,1fr) 72px; grid-template-rows:12px 32px; gap:2px 4px; }
   html#renaxApp body[data-studio=unified] .studio-deck :is(.control-group>label,.studio-metric-label) { min-height:12px; font-size:10px; }
   html#renaxApp body[data-studio=unified] .studio-deck #bpmDisplay { font-size:24px; }
@@ -408,13 +409,13 @@ html#renaxApp body[data-studio=unified] :is(#workspaceNav button,.btn,.numbox-bu
     html#renaxApp body[data-studio=unified] {
     --studio-body-display:grid; --studio-header-min:36px; --studio-header-padding:0; --studio-panel-pad:4px; --studio-metro-panel-padding:4px;
     display:grid; grid-template-columns:minmax(220px,39%) minmax(0,1fr);
-    grid-template-rows:36px 32px 28px minmax(0,1fr) 30px 40px;
+    grid-template-rows:36px 32px 28px minmax(0,1fr) auto 40px;
     grid-template-areas:'head head' 'nav nav' 'deck view' 'deck stage' 'options stage' 'transport stage';
   }
   html#renaxApp body[data-studio=unified] > header { grid-area:head; }
   html#renaxApp body[data-studio=unified] > #workspaceNav { grid-area:nav; }
   html#renaxApp body[data-studio=unified] > .studio-deck {
-    grid-area:deck; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-areas:'sound volume' 'tempo metric';
+    grid-area:deck; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-areas:'sound metric' 'tempo tempo';
     align-content:center; gap:4px; padding:4px;
   }
   html#renaxApp body[data-studio=unified] .studio-deck .workspace-tempo-group { grid-template-columns:auto minmax(0,1fr); grid-template-rows:12px 30px 26px; gap:2px; }
@@ -474,291 +475,74 @@ html#renaxApp[data-theme=ivory] body[data-studio=unified] .studio-transport #wor
  html#renaxApp[data-theme=ivory] body[data-studio=unified] .studio-transport #workspaceTimer { align-items:flex-end; }
 }
 
-/* Renax approved: aligned musical controls and fine-bordered mobile navigation. */
-/* Hallmark: component refinement, original RENAX material and tokens. */
-/* Critique: inconsistent anchors; oversized nested controls; tempo and metric split into mismatched rows. */
-@media (max-width: 720px) and (orientation: portrait) {
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck {
-    --deck-gap: 8px;
-    --deck-line: color-mix(in srgb,var(--studio-line) 75%,transparent);
-    --deck-control: var(--studio-surface);
-    --deck-control-hover: var(--studio-raised);
-    --console-tap-bg:transparent;
-    --console-tap-border:var(--deck-line);
-    --studio-metric-button-padding:0 12px 0 2px;
-    --deck-size: 34px;
-    display: grid;
-    grid-template-columns: repeat(6,minmax(0,1fr));
-    grid-template-areas:
-      "sound sound sound volume volume volume"
-      "tempoLabel tempoLabel metricLabel metricLabel tap tap"
-      "bpm bpm metric metric tap tap"
-      "fader fader fader fader fader fader";
-    grid-template-rows: 36px 14px 32px 32px;
-    gap: 0 var(--deck-gap);
-    padding: 2px 10px 4px;
-    background: var(--studio-surface);
-    border: 1px solid var(--deck-line);
-    border-radius: 9px;
-    align-items:center;
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck .workspace-tempo-group,
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck .studio-metric {
-    display: contents;
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck .workspace-tempo-group>label {
-    grid-area: tempoLabel;
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck .studio-metric-label {
-    grid-area: metricLabel;
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck :is(.workspace-tempo-group>label,.studio-metric-label) {
-    display: flex;
-    align-items: center;
-    font: 500 10px/14px var(--font);
-    color: var(--studio-muted);
-    margin: 0;
-    padding: 0;
-    gap: 4px;
-    align-self: end;
-    min-height: 0;
-    white-space: nowrap;
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck .workspace-tempo-group>label svg {
-    display: none;
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck #bpmDisplay {
-    grid-area: bpm;
-    display: block;
-    font: 600 30px/32px var(--font);
-    letter-spacing: -.035em;
-    font-variant-numeric: tabular-nums;
-    color:var(--studio-accent);
-    white-space: nowrap;
-    min-width: 0;
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck #bpmDisplay span {
-    font: 500 9px/1 var(--font);
-    letter-spacing:0;
-    margin-left: 1px;
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck #metroSigGroup {
-    grid-area: metric;
-    display: flex;
-    flex-wrap: nowrap;
-    align-items:center;
-    width: 100%;
-    max-width: none;
-    min-height:32px;
-    height:32px;
-    gap: 3px;
-    margin:0;
-    padding:0;
-    border: 0;
-    background: transparent;
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck #metroSigGroup .numbox-custom {
-    flex:1 1 0;
-    min-width:0;
-    max-width: none;
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck #metroSigGroup .numbox-button {
-    height:32px;
-    min-height:32px;
-    font: 600 19px/1 var(--font);
-    font-variant-numeric: tabular-nums;
-    border:0;
-    border-bottom:1px solid var(--deck-line);
-    border-radius:0;
-    background:transparent;
-    padding:0 2px;
-    gap:2px;
-    box-shadow:none;
-    justify-content:space-between;
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck #metroSigGroup .slash {
-    font: 400 15px/1 var(--font);
-    color:var(--studio-muted);
-    margin:0;
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck #tapBtn {
-    grid-area: tap;
-    justify-self:stretch;
-    align-self:center;
-    width:100%;
-    max-width:none;
-    height:34px;
-    min-height:34px;
-    border:1px solid var(--deck-line);
-    background:transparent;
-    border-radius:5px;
-    padding:0 3px;
-    box-shadow:none;
-    font: 600 10px/1 var(--font);
-    letter-spacing:0;
-    color:var(--studio-ink);
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck #tapBtn svg { display:none; }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck .tempo-slider-row {
-    grid-area:fader;
-    width:100%;
-    gap:6px;
-    height:32px;
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck .tempo-step-button {
-    flex:0 0 32px;
-    width:32px;
-    min-width:32px;
-    height:32px;
-    min-height:32px;
-    background:transparent;
-    border:0;
-    border-radius:4px;
-    box-shadow:none;
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck .tempo-step-button svg {
-    width:14px;
-    height:14px;
-    stroke-width:1.6;
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck :is(.control-group:has(#soundBank),.control-group:has(#volumeSlider)) {
-    display:grid;
-    grid-template-columns:16px minmax(0,1fr);
-    gap:6px;
-    height:34px;
-    margin:0;
-    padding:0;
-    align-items:center;
-    border-bottom:1px solid var(--deck-line);
-    align-self:start;
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck :is(.control-group:has(#soundBank),.control-group:has(#volumeSlider))>label {
-    margin:0; padding:0; height:32px;
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck :is(.control-group:has(#soundBank) .numbox-button,.volume-row) {
-    height:32px;
-    min-height:32px;
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck .control-group:has(#soundBank) .numbox-button {
-    border:0;
-    border-radius:4px;
-    background:transparent;
-    box-shadow:none;
-    font: 550 12px/1 var(--font);
-    padding:0 2px 0 0;
-    color:var(--studio-ink);
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck .numbox-button::after {
-    width:5px; height:5px; border-right-width:1px; border-bottom-width:1px;
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck #volumeValue {
-    font:500 11px/1 var(--font);
-    min-width:30px;
-    color:var(--studio-muted);
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck :is(#volumeSlider,#tempoFader) {
-    appearance:none;
-    height:32px;
-    background:transparent;
-    border:0;
-    box-shadow:none;
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck :is(#volumeSlider,#tempoFader)::-webkit-slider-runnable-track {
-    height:2px;
-    border:0;
-    border-radius:1px;
-    background:var(--studio-line);
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck :is(#volumeSlider,#tempoFader)::-webkit-slider-thumb {
-    appearance:none;
-    width:12px;
-    height:12px;
-    margin-top:-5px;
-    border:0;
-    border-radius:50%;
-    background:var(--studio-warm);
-    box-shadow:none;
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck #volumeSlider::-webkit-slider-thumb {
-    height:10px; width:10px; margin-top:-4px;
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck :is(button,input):focus-visible {
-    outline:2px solid var(--studio-accent); outline-offset:1px;
-  }
+/* Compact command deck: master gain is controlled by the listening device.
+   Musical controls stay native, with a contextual range action at the fader. */
+html#renaxApp body[data-studio=unified] .studio-deck .tempo-range-anchor { position:relative; flex:none; }
+html#renaxApp body[data-studio=unified] .studio-deck #tempoRangeTrigger {
+  display:flex; align-items:center; justify-content:center; gap:3px; min-width:42px;
+  height:30px; padding:2px 5px; background:transparent; color:var(--studio-muted);
+  border:1px solid var(--studio-line); border-radius:4px; font:550 10px/1 var(--font);
+  font-variant-numeric:tabular-nums; cursor:pointer;
 }
-@media (max-width: 350px) and (orientation:portrait) {
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck {
-    --deck-gap: 6px;
-    padding-inline:8px;
-    grid-template-columns:repeat(6,minmax(0,1fr));
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck #bpmDisplay { font-size:26px; }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck #metroSigGroup .numbox-button { font-size:16px; }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck #tapBtn { font-size:9px; }
+html#renaxApp body[data-studio=unified] .studio-deck #tempoRangeTrigger svg {
+  width:9px; height:9px; fill:none; stroke:currentColor; stroke-width:1.4;
 }
-@media (max-width:720px) and (orientation:portrait) {
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck {
-    position:relative;
-    grid-template-areas:
-      "sound sound sound volume volume volume"
-      "tempoLabel tempoLabel metricLabel metricLabel . ."
-      "bpm bpm metric metric tap tap"
-      "fader fader fader fader fader fader";
-    grid-template-rows:34px 14px 32px 28px;
-    padding-block:2px 3px;
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck::before {
-    content:"";
-    position:absolute;
-    inset-inline:10px;
-    top:34px;
-    height:1px;
-    background:var(--deck-line);
-    pointer-events:none;
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck :is(.control-group:has(#soundBank),.control-group:has(#volumeSlider)) {
-    border-bottom:0;
-    height:32px;
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck #tapBtn {
-    height:32px;
-    min-height:32px;
-    background:transparent;
-    border:1px solid var(--deck-line);
-    align-self:center;
-    justify-self:stretch;
-    border-radius:4px;
-    font-weight:550;
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck #metroSigGroup {
-    border-bottom:1px solid var(--deck-line);
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck #metroSigGroup .numbox-button {
-    border-bottom:0;
-    padding-inline:1px;
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck .tempo-slider-row { height:28px; }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck .tempo-step-button {height:28px;min-height:28px;}
+html#renaxApp body[data-studio=unified] .studio-deck #tempoRangeTrigger[aria-expanded=true],
+html#renaxApp body[data-studio=unified] .studio-deck #tempoRangeTrigger:hover { color:var(--studio-accent); border-color:var(--studio-accent); }
+html#renaxApp body[data-studio=unified] .studio-deck #tempoRangePopup {
+  position:absolute; z-index:40; right:0; top:calc(100% + 5px); padding:5px;
+  background:var(--studio-surface); border:1px solid var(--studio-line); border-radius:6px; box-shadow:0 6px 20px #0005;
+  white-space:nowrap;
 }
-@media (max-width:350px) and (orientation:portrait) {
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck #metroSigGroup .numbox-button { font-size:15px; }
+html#renaxApp body[data-studio=unified] .studio-deck #tempoRangePopup[hidden] { display:none; }
+html#renaxApp body[data-studio=unified] .studio-deck #tempoRangeExtend {
+  min-height:36px; padding:6px 12px; font-size:11px; color:var(--studio-ink);
 }
-@media (max-width:720px) and (orientation:portrait) {
-  /* Local preview: older theme overrides apply  to these controls. */
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck #tapBtn {
-    background-color:transparent;
-    box-shadow:none;
-    border:1px solid var(--deck-line);
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck #tapBtn:is(:active,:focus-visible) {
-    --console-tap-bg:var(--deck-control-hover);
-    background-color:var(--deck-control-hover);
-  }
-  html#renaxApp[data-theme=dark] body[data-studio=unified][data-workspace=metronome] .studio-deck #metroSigGroup .numbox-button {
-    padding:0 12px 0 2px;
-  }
+@media(min-width:1101px) {
+  html#renaxApp body[data-studio=unified] .studio-deck .studio-metric #metroSigGroup .numbox-custom { max-width:none; }
 }
-
+@media(max-width:1100px) and (orientation:portrait), (max-width:1100px) and (orientation:landscape) and (max-height:420px) {
+  html#renaxApp body[data-studio=unified] .studio-deck .studio-metric {
+    flex-direction:row; align-items:center; gap:5px;
+  }
+  html#renaxApp body[data-studio=unified] .studio-deck .studio-metric-label { font-size:10px; }
+  html#renaxApp body[data-studio=unified] .studio-deck .studio-metric .sig-group { flex:1; min-height:32px; justify-content:flex-start; }
+  html#renaxApp body[data-studio=unified] .studio-deck .studio-metric .numbox-button { height:32px; min-height:32px; font-size:14px; --studio-metric-button-padding:0 12px 0 3px; }
+  html#renaxApp body[data-studio=unified] .studio-deck .workspace-tempo-group {
+    grid-template-columns:minmax(0,1fr) minmax(85px,31%); grid-template-rows:12px 30px 28px; gap:2px 8px;
+  }
+  html#renaxApp body[data-studio=unified] .studio-deck .workspace-tempo-group>label { grid-column:1; }
+  html#renaxApp body[data-studio=unified] .studio-deck #tapBtn { grid-column:2; grid-row:2; width:100%; max-width:none; height:30px; min-height:30px; font-size:10px; }
+  html#renaxApp body[data-studio=unified] .studio-deck .tempo-slider-row { grid-column:1/-1; grid-row:3; gap:5px; }
+  html#renaxApp body[data-studio=unified] .studio-deck #tempoRangeTrigger { height:28px; }
+  html#renaxApp body[data-studio=unified] .studio-deck .tempo-step-button { width:28px; min-width:28px; height:28px; min-height:28px; flex:0 0 28px; }
+  html#renaxApp body[data-studio=unified] .studio-deck #bpmDisplay { font-size:32px; }
+  html#renaxApp body[data-studio=unified] .studio-deck .control-group:has(#soundBank) .numbox-button { height:32px; min-height:32px; }
+}
+@media(max-width:720px) and (orientation:portrait) {
+  html#renaxApp[data-theme=dark] body[data-studio=unified] .studio-deck {
+    --deck-line:color-mix(in srgb,var(--studio-line) 75%,transparent);
+    --console-tap-bg:transparent; --console-tap-border:var(--deck-line);
+    position:relative; padding:3px 8px; border-color:var(--deck-line); border-radius:9px;
+  }
+  html#renaxApp[data-theme=dark] body[data-studio=unified] .studio-deck::before {
+    content:""; position:absolute; inset-inline:8px; top:36px; height:1px; background:var(--deck-line); pointer-events:none;
+  }
+  html#renaxApp[data-theme=dark] body[data-studio=unified] .studio-deck :is(#tapBtn,.tempo-step-button,#tempoRangeTrigger) {
+    background:transparent; box-shadow:none; border-color:var(--deck-line);
+  }
+  html#renaxApp[data-theme=dark] body[data-studio=unified] .studio-deck .tempo-step-button { border:0; }
+  html#renaxApp[data-theme=dark] body[data-studio=unified] .studio-deck .tempo-step-button svg { width:14px; height:14px; stroke-width:1.6; }
+  html#renaxApp[data-theme=dark] body[data-studio=unified] .studio-deck .control-group:has(#soundBank) .numbox-button {
+    border:0; border-radius:4px; background:transparent; box-shadow:none; font:550 12px/1 var(--font);
+    padding:0 2px 0 0; color:var(--studio-ink);
+  }
+  html#renaxApp[data-theme=dark] body[data-studio=unified] .studio-deck .numbox-button::after { width:5px; height:5px; border-right-width:1px; border-bottom-width:1px; }
+  html#renaxApp[data-theme=dark] body[data-studio=unified] .studio-deck #tempoFader { appearance:none; height:28px; background:transparent; border:0; box-shadow:none; }
+  html#renaxApp[data-theme=dark] body[data-studio=unified] .studio-deck #tempoFader::-webkit-slider-runnable-track { height:2px; border:0; border-radius:1px; background:var(--studio-line); }
+  html#renaxApp[data-theme=dark] body[data-studio=unified] .studio-deck #tempoFader::-webkit-slider-thumb { appearance:none; width:12px; height:12px; margin-top:-5px; border:0; border-radius:50%; background:var(--studio-warm); box-shadow:none; }
+  html#renaxApp[data-theme=dark] body[data-studio=unified] .studio-deck :is(button,input):focus-visible { outline:2px solid var(--studio-accent); outline-offset:1px; }
+}
 /* Hallmark: RENAX mobile navigation refinement. Preserve the existing actions,
    switch, title, layout and theme. Remove repeated boxes, use a single active cue. */
 @media (max-width:720px) and (orientation:portrait) {

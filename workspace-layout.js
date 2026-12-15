@@ -2,12 +2,12 @@
 (()=>{
  const nativeMode=document.getElementById('modeSwitch'),songTabs=document.querySelector('.song-tabs'),multiTabs=document.querySelector('.multi-mode-tabs'),visu=document.querySelector('.panel-visu'),footer=document.querySelector('footer'),params=document.querySelector('.panel-params'),trainPanel=document.querySelector('.panel-training'),trainHost=document.getElementById('mobileTrainingHost'),_seqPanel=document.querySelector('.panel-seq');
  const desktop=matchMedia('(min-width:1101px)'),shortLandscape=matchMedia('(orientation:landscape) and (max-width:1100px) and (max-height:600px)');
- const controls=document.createElement('details');controls.id='workspaceControls';controls.open=desktop.matches;
+ const controls=document.createElement('details');controls.id='workspaceControls';controls.hidden=true;controls.inert=true;
  controls.innerHTML='<summary>Réglages musicaux</summary><div class="workspace-controls-grid"></div>';
  controls.querySelector('div').append(...params.querySelectorAll(':scope > .control-group'));
  visu.querySelector('.visu-toolbar').after(controls);
  const musicGroups=[...controls.querySelector('.workspace-controls-grid').children];musicGroups.forEach((g,i)=>{g.classList.add('workspace-control-group');if(i===0)g.classList.add('workspace-tempo-group');});
- const volumeLabel=document.getElementById('volumeSlider').closest('.control-group').querySelector('label');volumeLabel.insertAdjacentHTML('afterbegin','<svg class="orange-ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m11 5-6 4H2v6h3l6 4V5Z M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/></svg>');
+
  const timerGroup=document.createElement('div');timerGroup.id='workspaceTimer';timerGroup.setAttribute('role','timer');timerGroup.setAttribute('aria-labelledby','workspaceTimerLabel');timerGroup.innerHTML='<span id="workspaceTimerLabel" class="workspace-timer-label"><svg class="orange-ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="13" r="8"/><path d="M9 2h6M12 5V2M12 9v4l3 2"/></svg>Chronomètre</span>';const timer=document.getElementById('trainTimer');timer.before(timerGroup);timerGroup.append(timer);
  const tempoShortcut=document.createElement('button');tempoShortcut.id='workspaceTempoShortcut';tempoShortcut.type='button';tempoShortcut.hidden=true;
  tempoShortcut.setAttribute('aria-controls','workspaceControls');tempoShortcut.innerHTML='<strong></strong><span> BPM</span>';
@@ -65,7 +65,7 @@
 
  // One composition, every workspace. Rehome native nodes once; no workspace-specific
  // transport or deck, no copies of controls or handlers. The context panel alone changes.
- const legacyToolbar=visu.querySelector('.visu-toolbar'),legacyGrid=controls.querySelector('.workspace-controls-grid');
+ const legacyToolbar=visu.querySelector('.visu-toolbar');
  const dialWrapper=visu.querySelector('.sequencer-wrapper'),measureInfo=legacyToolbar.querySelector('.visu-measure-info');
  const make=(className)=>{const element=document.createElement('div');element.className=className;return element;};
  const appendOnce=(parent,node)=>{if(node&&node.parentNode!==parent)parent.append(node);};
@@ -78,8 +78,8 @@
  // Reuse the original view and edit tools; the notation editor stays in the dial wrapper.
  stageHead.append(document.getElementById('scoreViewSwitch'),document.getElementById('activeMeasureLabel'),dialWrapper.querySelector('.reset-undo-tools'));
  visu.insertBefore(stageHead,dialWrapper);
- studioDeck.prepend(musicGroups[0]);studioDeck.append(musicGroups[1],musicGroups[2]);
- const range=document.getElementById('tempoRangeExtend');legacyGrid.append(range);
+ studioDeck.prepend(musicGroups[0]);studioDeck.append(musicGroups[1]);
+ params.append(musicGroups[2]);
  controls.open=false;
  controls.querySelector('summary').textContent='Réglages musicaux';
  studioOptions.append(controls);footer.before(studioOptions);
@@ -214,7 +214,7 @@
  // Keep the labels and disclosed settings stable per workspace, without changing its model.
  const controlOpenByWorkspace=new Map();let shownWorkspace=null,wasDesktop=desktop.matches;
  function rememberControls(){if(shownWorkspace!==null)controlOpenByWorkspace.set(shownWorkspace,controls.open);}
- function restoreControls(workspace){shownWorkspace=workspace;controls.open=controlOpenByWorkspace.get(workspace)??false;}
+ function restoreControls(workspace){shownWorkspace=workspace;controls.open=false;}
  let titleQueued=false;
  function syncStudioTitle(){
   if(titleQueued)return;titleQueued=true;
@@ -275,7 +275,7 @@
  const mobileViews=document.createElement('div');mobileViews.id='workspaceMobileViews';mobileViews.setAttribute('role','group');mobileViews.setAttribute('aria-label','Vue de travail');
  mobileViews.innerHTML='<button type="button" data-pane="visu">Visualisation</button><button type="button" data-pane="seq">Mesures</button>';nav.after(studioDeck);studioDeck.after(studioWorkbar);studioWorkbar.append(mobileViews);
  const nativeSwitchTab=switchTab;
- switchTab=function(name){nativeSwitchTab(name);document.body.dataset.mobilePane=name==='params'?'visu':name;if(name==='params'){controls.open=true;visu.classList.add('mobile-active');}for(const b of mobileViews.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.pane===document.body.dataset.mobilePane));place();};
+ switchTab=function(name){nativeSwitchTab(name);document.body.dataset.mobilePane=name==='params'?'visu':name;if(name==='params'){visu.classList.add('mobile-active');}for(const b of mobileViews.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.pane===document.body.dataset.mobilePane));place();};
  for(const b of mobileViews.querySelectorAll('button'))b.onclick=()=>switchTab(b.dataset.pane);
  const countRow=document.getElementById('measureCount').closest('.seq-count-row');countRow.classList.add('sequence-count-row');
  const add=document.createElement('button');add.id='sequenceAddMeasure';add.type='button';add.className='multi-add sequence-add';add.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Nouvelle mesure</span>';countRow.before(add);

@@ -51,7 +51,7 @@
     }
 
     let audioCtx = null;
-    let masterVolume = 0.8;
+    let masterVolume = 1;
     let currentBank = 'userMetroclic';
 
     function reportAudioFailure(error){

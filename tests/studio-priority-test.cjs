@@ -88,6 +88,9 @@ const { start, save } = require('./audio-harness.cjs');
               bank: query('.studio-deck .control-group:has(#soundBank) .numbox-button'),
               volume: query('#volumeValue'),
               volumeRow: query('.volume-row'),
+              fader: query('#tempoFader'),
+              range: query('#tempoRangeTrigger'),
+              master: masterVolume,
               stage: query('.panel-visu'),
               deck: query('.studio-deck'),
               overflow: document.documentElement.scrollWidth > innerWidth,
@@ -97,27 +100,30 @@ const { start, save } = require('./audio-harness.cjs');
           assert.equal(g.overflow, false, where);
           assert(g.bpmText.startsWith(String(tempo)), where);
           assert(g.bpmTextRight <= g.tap.x + 1, where);
-          assert(g.bpm.font >= g.volume.font * 2, where);
+          assert.equal(g.master, 1, where);
+          assert.equal(g.volume.w, 0, where);
+          assert(g.bpm.font >= g.bank.font * 2, where);
           assert.deepEqual(
             g.signature.map((b) => b.text),
             ['20', '32'],
             where,
           );
           assert(
-            g.signature.every((b) => b.scroll <= b.client + 1 && b.font > g.volume.font),
+            g.signature.every((b) => b.scroll <= b.client + 1 && b.font > g.bank.font),
             where,
           );
           if (portrait) {
             assert(g.tempo.w > g.metric.w * 1.25, where);
-            assert(g.tap.w <= 76 && g.tap.h >= 32, where);
-            assert(g.bank.h < g.signature[0].h && g.bank.font < g.signature[0].font, where);
-            assert(Math.abs(g.bank.y - g.volumeRow.y) <= 1, where);
-            assert(g.bank.bottom <= g.tempo.y + 1 && g.volumeRow.bottom <= g.tempo.y + 1, where);
+            assert(g.tap.w <= g.tempo.w * 0.34 && g.tap.h >= 30, where);
+            assert(g.bank.h === g.signature[0].h && g.bank.font < g.signature[0].font, where);
+            assert(Math.abs(g.bank.y - g.signature[0].y) <= 1, where);
+            assert(g.bank.bottom <= g.tempo.y + 1 && g.metric.bottom <= g.tempo.y + 1, where);
             assert(
               g.signature.every((b) => b.x >= g.metric.x - 1 && b.right <= g.metric.right + 1),
               where,
             );
             assert(g.stage.h > g.deck.h, where);
+            assert(g.fader.w >= 150 && g.range.x >= g.fader.right, where);
           }
           results.push({ width, height, theme, tempo });
         }

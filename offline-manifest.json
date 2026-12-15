@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "7b301c064f7c85f5",
+  "revision": "bee6b1d3cb251b06",
   "resources": [
     {
       "path": "accessibility.css",
@@ -164,7 +164,7 @@
     },
     {
       "path": "edit-history.js",
-      "sha256": "68b0e9c797a6107547d2da8658ee86b447a81a3a9b91ce883b2b419e159e1ec6",
+      "sha256": "5fd6b11e7d99c123f77ba527d29eb9a1d4417185ea256f59cb8668efd7b89894",
       "text": true
     },
     {
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "356284340fa81edc193b59eb6187945719535298f8c38bba7ae0e778916926d7",
+      "sha256": "7c5dfdfb9ceeec7081661c97a4fae55342bb3b3fc30f730c666fe8981c50d3cf",
       "text": true
     },
     {
@@ -344,7 +344,7 @@
     },
     {
       "path": "metronome-audio.js",
-      "sha256": "8d81b23038cad432d9bb05b6a52dbcabe6baed831b24422133f84c974edbf214",
+      "sha256": "120ff52d3cfbda02a5485fd9cf679ca4e0f7b6a308b2e6778961796ea8122623",
       "text": true
     },
     {
@@ -354,7 +354,7 @@
     },
     {
       "path": "metronome-transport.js",
-      "sha256": "3c05600ae166f4b560f7d2c913112637923fc2d0f9490eb5ce02b6807d23c0fa",
+      "sha256": "db6f65549e36c30c62f3bbf12135938a57252578e0058812a118166feac51cda",
       "text": true
     },
     {
@@ -569,7 +569,7 @@
     },
     {
       "path": "studio-system.css",
-      "sha256": "bf84d92c9ae5a79e0ba9c734b2a59703270920a8a320eca43ecab3c7d51c5739",
+      "sha256": "944d02d6865bd4e9248396a0fc6461d4e1c54383d2dcd5eef5cbc63b8b6d449c",
       "text": true
     },
     {
@@ -679,7 +679,7 @@
     },
     {
       "path": "workspace-layout.js",
-      "sha256": "d90c97c5eb21e01e7c93f54ab61c3cc804fad8da019f73405b14c6b613cf2c79",
+      "sha256": "0a768c2e679e96d02dee1079836bbb19c750fc1b9915ed02426cb6ff88e4bd96",
       "text": true
     }
   ]

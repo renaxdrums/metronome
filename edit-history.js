@@ -9,7 +9,7 @@
  function resetIcon(){const label=training.engaged?"Arrêter l'entraînement":document.body.dataset.workspace==='sequence'?'Effacer les subdivisions du bloc':'Réinitialiser';panicBtn.title=label;panicBtn.setAttribute('aria-label',label);if(panicBtn.querySelector('svg'))return;panicBtn.innerHTML=training.engaged?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>':eraser;}
  resetIcon();new MutationObserver(resetIcon).observe(panicBtn,{childList:true});new MutationObserver(resetIcon).observe(document.body,{attributes:true,attributeFilter:['data-workspace']});
  const settings=['trainStart','trainEnd','trainDuration','trainDurationUnit','trainStep','trainInterval','trainIntervalUnit'];
- function snapshot(){const songs=window.RENAX_SONGS;return {mode:appMode,metro:clone(songs?.loaded?songs.loaded.previous:metronomeMeasures),poly:clone(polyrhythmMeasures),active:activeMeasureIndex,tempo,bank:currentBank,volume:masterVolume,silent:silentModeEnabled,clickMeasures,silentMeasures,direction:training.direction,training:window.RENAX_TRAINING?.editState,fields:Object.fromEntries(settings.map(id=>[id,document.getElementById(id)?.value])),library:songs?clone(songs.library):null,navigation:songs?.navigation};}
+ function snapshot(){const songs=window.RENAX_SONGS;return {mode:appMode,metro:clone(songs?.loaded?songs.loaded.previous:metronomeMeasures),poly:clone(polyrhythmMeasures),active:activeMeasureIndex,tempo,bank:currentBank,silent:silentModeEnabled,clickMeasures,silentMeasures,direction:training.direction,training:window.RENAX_TRAINING?.editState,fields:Object.fromEntries(settings.map(id=>[id,document.getElementById(id)?.value])),library:songs?clone(songs.library):null,navigation:songs?.navigation};}
  function signature(s){const {active,navigation,tempo,...edit}=s;return JSON.stringify(edit);}
  let restoring=false,pending=null,baseline=snapshot(),history=[],trackTempoGroup=false;
  const workspaceHistories=new Map();let workspace='metronome';
@@ -33,7 +33,7 @@
  function commit(){clearTimeout(pending);pending=null;resetIdentity();if(restoring||trackTempoGroup)return;const next=snapshot();if(signature(next)!==signature(baseline)){history.push({before:baseline,after:next,identity});if(history.length>100)history.shift();}baseline=next;sync();}
  function queue(){if(restoring||trackTempoGroup)return;clearTimeout(pending);pending=setTimeout(commit,200);}
  document.addEventListener('change',queue,true);
- document.addEventListener('input',e=>{if(e.target.matches('#volumeSlider,#bpmSlider,.measure-tempo-input,.training-fields input'))queue();},true);
+ document.addEventListener('input',e=>{if(e.target.matches('#bpmSlider,.measure-tempo-input,.training-fields input'))queue();},true);
  document.addEventListener('click',e=>{if(!e.target.closest('#undoBtn,#playBtn,#trainBtn'))queue();},true);
  window.addEventListener('renax-library-edited',queue);
  document.addEventListener('pointerup',()=>{if(pending)queue();});
@@ -53,7 +53,6 @@
    activeMeasureIndex=Math.max(0,Math.min(revert('active')?s.active:activeMeasureIndex,measures.length-1));
    if(revert('tempo'))tempo=s.tempo;
    if(revert('bank')){currentBank=s.bank;soundBankSel.value=s.bank;syncNumbox(soundBankSel);}
-   if(revert('volume')){masterVolume=s.volume;volumeSlider.value=Math.round(s.volume*100);volumeValue.textContent=volumeSlider.value+'%';}
    if(revert('clickMeasures')){clickMeasures=s.clickMeasures;clickMeasureCountSel.value=String(clickMeasures);syncNumbox(clickMeasureCountSel);}
    if(revert('silentMeasures')){silentMeasures=s.silentMeasures;silentMeasureCountSel.value=String(silentMeasures);syncNumbox(silentMeasureCountSel);}
    if(revert('silent'))setSilentMode(s.silent);

@@ -189,7 +189,6 @@ def mode_play_stop(mode):
 
 def tempo_and_metric():
  nav('metronome')
- if not js('document.querySelector("#workspaceControls").open'):tap('#workspaceControls summary')
  set_value('#bpmSlider',137,'input');wait('Number(bpmSlider.value)',lambda x:x==137)
  tap('#tempoIncrease');wait('Number(bpmSlider.value)',lambda x:x==138)
  tap('#tempoDecrease');wait('Number(bpmSlider.value)',lambda x:x==137)
@@ -207,7 +206,7 @@ def banks():
  choices=[{'value':o['value'],'text':o['text']} for o in options if o['value']!='addLocalSamples']
  require(bool(choices),'No playable sound bank available')
  tested=[]
- set_value('#volumeSlider',80,'input')
+ set_value('#volumeSlider',100,'input')
  tap('#playBtn');wait('isPlaying')
  js('(()=>{window.__qaBankAnalyser=audioCtx.createAnalyser();__qaBankAnalyser.fftSize=4096;getAudioMixDestination(audioCtx).connect(__qaBankAnalyser);window.__qaBankCalls=[];window.__qaOriginalPlayClick=playClick;playClick=function(...args){__qaBankCalls.push(currentBank);return __qaOriginalPlayClick(...args)};return true})()')
  try:
@@ -343,7 +342,7 @@ def export_midi():
 
 def export_mp3():
  nav('tracks');js('RENAX_SONGS.restoreNavigation({pane:"songs",view:"playlist",profile:RENAX_SONGS.library.activeProfile,song:null})')
- set_value('#volumeSlider',80,'input')
+ set_value('#volumeSlider',100,'input')
  tap('#mp3ExportOpen');tap('#mp3ExportSave');wait_mp3_download(timeout=120)
  name=js('document.querySelector("#mp3ExportDownload").download');tap('#mp3ExportDownload');data=save_picker(name)
  require(len(data)>100 and (data.startswith(b'ID3') or data[0]==255),'Invalid MP3 output')

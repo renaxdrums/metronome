@@ -57,6 +57,10 @@ async function geometry(p) {
         .querySelector('.panel-visu')
         .contains(document.getElementById('activeMeasureLabel')),
       settings: box('#workspaceControls>summary'),
+      presets: box('#workspacePresetBar>summary'),
+      fader: box('#tempoFader'),
+      range: box('#tempoRangeTrigger'),
+      metricControl: box('#metroSigGroup') || box('#polyControls'),
       tempo:
         box('.workspace-tempo-group') ||
         union(['.workspace-tempo-group>label', '#bpmDisplay', '#tapBtn', '.tempo-slider-row']),
@@ -123,7 +127,7 @@ async function verifyWorkspaces(p, width, height, theme, capture) {
       g.audioBelowNav && g.nav.bottom <= g.deck.top + 1 && g.deck.bottom <= g.main.top + 1,
       where,
     );
-    assert(g.stage && g.circle && g.play && g.timer && g.settings, where);
+    assert(g.stage && g.circle && g.play && g.timer && g.fader && g.range, where);
     assert.equal(g.figure, null, 'No decorative transport illustration: ' + where);
     assert.equal(g.timerCount, 1, 'Only the native counter: ' + where);
     assert(g.stage.height >= 219, where);
@@ -197,7 +201,9 @@ async function verifyWorkspaces(p, width, height, theme, capture) {
       assert(near(g.play.top + g.play.height / 2, g.timer.top + g.timer.height / 2, 2), where);
     }
     assert.equal(g.transportRows.trim().split(/\s+/).length, 1, where);
-    assert(g.transport.height <= 62 && g.settings.height >= 30 && g.settings.height <= 34, where);
+    assert(g.transport.height <= 62 && !g.settings, where);
+    if (['Multipiste', 'Track'].includes(name)) assert.equal(g.presets, null, where);
+    else assert(g.presets && g.presets.height >= 30 && g.presets.height <= 34, where);
     assert.equal(g.tabs.length, 6);
     for (const [i, t] of g.tabs.entries()) {
       assert(
@@ -215,7 +221,8 @@ async function verifyWorkspaces(p, width, height, theme, capture) {
       }
       if (i) assert(near(t.left, g.tabs[i - 1].right + 4), where);
     }
-    assert(g.bank && g.volume && near(g.bank.top, g.volume.top), where);
+    assert(g.bank && !g.volume && g.metricControl, where);
+    assert(near(g.bank.top, g.metricControl.top, 2), where);
     if (mobile) {
       assert.equal(g.pane, 'visu', where);
       assert(g.tempo.height <= 106, where);
@@ -224,22 +231,23 @@ async function verifyWorkspaces(p, width, height, theme, capture) {
           icon && near(icon.top, g.tools[0].top) && near(icon.width, 44) && near(icon.height, 44),
           where,
         );
-      assert(g.bank.bottom <= g.tempo.top + 1 && g.volume.bottom <= g.tempo.top + 1, where);
-      assert(g.stage.bottom <= g.settings.top + 1, where);
+      assert(g.bank.bottom <= g.tempo.top + 1 && g.metricControl.bottom <= g.tempo.top + 1, where);
+      assert(g.stage.bottom <= (g.presets?.top ?? g.transport.top) + 1, where);
       if (name === 'Métronome') assert.equal(g.workbar, null, where);
       else assert(g.workbar && g.workbar.bottom <= g.stage.top + 1, where);
     }
     if (ref) {
       for (const k of ['nav', 'deck', 'play', 'transport'])
         for (const axis of ['x', 'y', 'width', 'height']) {
-          const difference = refined && k === 'deck' && axis === 'height' ? 5 : 0;
+          const difference = 0;
           assert(near(g[k][axis], ref[k][axis] + difference), 'Shared position ' + k + ' ' + where);
         }
-      for (const axis of ['x', 'width', 'bottom'])
+      for (const axis of ['x', 'width'])
         assert(near(g.main[axis], ref.main[axis]), 'Shared instrument bounds ' + where);
+      assert(g.main.bottom >= ref.main.bottom - 1, 'No empty advanced controls row ' + where);
       if (mobile) {
         assert(
-          near(g.main.top - ref.main.top, g.workbar.height + 4 + (refined ? 5 : 0), 2),
+          near(g.main.top - ref.main.top, g.workbar.height + 4, 2),
           'Only the editor selector uses extra height ' + where,
         );
       } else assert(near(g.main.top, ref.main.top), where);
@@ -281,12 +289,12 @@ async function verifyWorkspaces(p, width, height, theme, capture) {
     }
   }
   await p.getByRole('tab', { name: 'Métronome', exact: true }).click();
-  const summary = p.locator('#workspaceControls>summary');
+  const summary = p.locator('#tempoRangeTrigger');
   const initial = await geometry(p);
   assert.equal(initial.open, false);
   await summary.click();
   const open = await geometry(p);
-  assert.equal(open.open, true);
+  assert.equal(open.open, false);
   assert(await p.locator('#tempoRangeExtend').isVisible());
   assert(
     open.circle.width >= 160 &&
@@ -303,7 +311,7 @@ async function verifyWorkspaces(p, width, height, theme, capture) {
   for (const k of ['play', 'timer', 'figure', 'transport', 'stage', 'circle'])
     assert.deepEqual(moved[k], open[k], 'Stable transport after child reorder');
   await summary.click();
-  assert.equal((await geometry(p)).open, false);
+  assert(!(await p.locator('#tempoRangePopup').isVisible()));
 }
 async function verifyDesktopSplitter(p) {
   const grip = p.locator('.studio-splitter');

@@ -23,6 +23,7 @@ jobs:
             target: default # AOSP image, as on API 35/36; release does not require Play services.
             gpu: swiftshader
             cores: 2
+            ram: 4096
           - api: 35
             target: default
           - api: 36
@@ -63,9 +64,9 @@ jobs:
           arch: x86_64
           cores: ${{ matrix.cores || 2 }}
           emulator-build: ${{ matrix.emulator_build }}
-          ram-size: 6144
+          ram-size: ${{ matrix.ram || 6144 }}
           # Use the same headless audio setup across all API levels.
-          emulator-options: -no-window -gpu ${{ matrix.gpu || 'swiftshader' }} -feature -Vulkan -noaudio -no-boot-anim -camera-back none -no-snapshot -skin 1080x2340 -memory 6144 -show-kernel -verbose
+          emulator-options: -no-window -gpu ${{ matrix.gpu || 'swiftshader' }} -feature -Vulkan -noaudio -no-boot-anim -camera-back none -no-snapshot -skin 1080x2340 -memory ${{ matrix.ram || 6144 }}
           disable-animations: true
           script: python3 android/qa/suite.py
       - name: Preserve host diagnostics after native testing

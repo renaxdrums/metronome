@@ -53,8 +53,11 @@ async function inspect(p, language, view) {
         if (e.closest('.console-arrival-replica')) continue;
         // The narrow Pro navigation presents icons; its text is intentionally
         // clipped visually while remaining the accessible button name.
-        if (e.matches('#workspaceNav button') &&
-            getComputedStyle(e.querySelector('span') || e).clipPath === 'inset(50%)') continue;
+        if (
+          e.matches('#workspaceNav button') &&
+          getComputedStyle(e.querySelector('span') || e).clipPath === 'inset(50%)'
+        )
+          continue;
         const r = e.getBoundingClientRect(),
           s = getComputedStyle(e);
         if (

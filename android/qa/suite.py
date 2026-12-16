@@ -59,7 +59,11 @@ def save_report():
  by_name={t['name']:t for t in results}
  for feature in matrix:
   expected=feature.get('required_tests',[])
-  if expected:feature['status']='pending' if any(name not in by_name for name in expected) else 'passed' if all(by_name[name]['status']=='passed' for name in expected) else 'failed'
+  if expected:
+   if any(name not in by_name for name in expected):feature['status']='pending'
+   elif all(by_name[name]['status']=='passed' for name in expected):feature['status']='passed'
+   elif api=='36' and all(by_name[name]['status'] in ['passed','unsupported'] for name in expected):feature['status']='not_testable_headless'
+   else:feature['status']='failed'
  report={'android_api':api,'instrumentation_separate_from_release_apk':True,'physical_device_tested':False,'audible_output_and_bluetooth_tested':False,'all_expected_functions_validated':all(x['status'] in ['passed','not_offered_on_current_site'] for x in matrix),'function_matrix':matrix,'external_launcher_boot_dialogs':launcher_boot_dialogs,'tests':results}
  (out/'native-report.json').write_text(json.dumps(report,indent=2,ensure_ascii=False))
  return report
@@ -423,7 +427,7 @@ try:
  api=adb('shell','getprop','ro.build.version.sdk').stdout.decode().strip()
  # 1080 physical pixels at 480 dpi: a 360-CSS-pixel Android phone, not mdpi desktop geometry.
  meminfo=adb('shell','cat','/proc/meminfo').stdout.decode();memtotal=int(re.search(r'MemTotal:\s+(\d+)',meminfo).group(1))
- requested_mb=3072 if api=='34' else 6144
+ requested_mb=4096 if api=='34' else 6144
  (out/'device-memory.json').write_text(json.dumps({'MemTotal_kB':memtotal,'requested_MB':requested_mb}))
  require(memtotal>(requested_mb-1024)*1024,'Emulator did not allocate the intended '+str(requested_mb)+' MB RAM: '+str(memtotal)+' kB')
  adb('shell','wm','density','480')
@@ -440,7 +444,7 @@ try:
  request('rotate',landscape=False);wait('innerWidth<innerHeight')
  check('tempo_and_7_8_metric',tempo_and_metric)
  voice_api=(js,wait,tap,nav,set_value,check,require)
- run_control_checks(voice_api)
+ run_control_checks(voice_api,api)
  run_extended_checks(voice_api,request,type_ascii)
  run_voice_checks(voice_api)
  check('every_sound_bank_scheduled_and_output_signal',banks)
@@ -448,6 +452,8 @@ try:
  for mode in ['polyrhythm','training','sequence','multi']:
   check('native_play_stop_'+mode,lambda mode=mode:mode_play_stop(mode))
  check('three_themes_five_languages',preferences)
+ if api=='34':
+  stop_probe();start_probe('middle')
  check('sequence_add_remove_measure',add_sequence)
  check('multitrack_add_track',add_multitrack)
  check('track_create_add_section',create_track)
@@ -460,6 +466,8 @@ try:
  check('native_mp3_export_and_signature',export_mp3)
  check('native_midi_export',export_midi)
  run_export_checks(voice_api,save_picker,out,wait_mp3_download)
+ if api=='34':
+  stop_probe();start_probe('late')
  check('native_export_cancel_and_cleanup',export_cancel)
  check('native_export_above_20_MiB_bytes',export_large)
  check('screen_awake_only_during_playback',screen_policy)

@@ -2,8 +2,16 @@
 import json
 
 
-def run_control_checks(api):
+def run_control_checks(api, android_sdk=None):
     js, wait, tap, nav, set_value, check, require = api
+
+    def anchor_training_clock():
+        if android_sdk=='36':
+            js('(()=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();g.gain.value=0.000001;o.connect(g);g.connect(audioCtx.destination);o.start();window.__qaTrainingClock={o,g};return true})()')
+
+    def release_training_clock():
+        if android_sdk=='36':
+            js('(()=>{const a=window.__qaTrainingClock;if(a){a.o.stop();a.o.disconnect();a.g.disconnect();delete window.__qaTrainingClock}return true})()')
 
     def tempos():
         nav('metronome')
@@ -96,7 +104,9 @@ def run_control_checks(api):
             require(values[1]['bpm']==midpoints[curve],'Curve midpoint mismatch '+curve)
             rows.append({'curve':curve,'trajectory':values})
         tap('.training-curve-select > summary');tap('[data-curve="linear-up"]')
-        tap('#trainBtn');wait('isPlaying&&training.active');wait('({done:!isPlaying&&!training.engaged,clock:audioCtx?.currentTime,state:audioCtx?.state,start:training.audioStartTime})',lambda x:x['done'],timeout=30)
+        tap('#trainBtn');wait('isPlaying&&training.active');anchor_training_clock()
+        try: wait('({done:!isPlaying&&!training.engaged,clock:audioCtx?.currentTime,state:audioCtx?.state,start:training.audioStartTime})',lambda x:x['done'],timeout=30)
+        finally: release_training_clock()
         return {'curves':rows,'real_two_second_training_completed':True}
 
     def training_steps():
@@ -106,8 +116,9 @@ def run_control_checks(api):
             if js('document.body.dataset.mobilePane!=="training"&&document.querySelector("#workspaceMobileViews [data-pane=training]")?.getBoundingClientRect().height>0'):tap('#workspaceMobileViews [data-pane=training]')
             tap('#trainingMode-steps');tap('#dirToggle [data-dir='+json.dumps(direction)+']')
             for selector,value in [('#trainStart',80),('#trainStep',4),('#trainInterval',1),('#trainIntervalUnit','seconds')]:set_value(selector,value)
-            tap('#trainBtn');wait('isPlaying&&training.active')
-            observed=wait('({tempo,clock:audioCtx?.currentTime,state:audioCtx?.state,start:training.audioStartTime})',lambda x:(x['tempo']>=target if direction=='up' else x['tempo']<=target) and abs(x['tempo']-80)%4==0,timeout=30)
+            tap('#trainBtn');wait('isPlaying&&training.active');anchor_training_clock()
+            try: observed=wait('({tempo,clock:audioCtx?.currentTime,state:audioCtx?.state,start:training.audioStartTime})',lambda x:(x['tempo']>=target if direction=='up' else x['tempo']<=target) and abs(x['tempo']-80)%4==0,timeout=30)
+            finally: release_training_clock()
             selector=js('(()=>{for(const id of ["trainBtn","trainingVisualBtn"]){const e=document.getElementById(id);if(e&&e.getBoundingClientRect().height>0)return "#"+id}throw Error("Training stop unavailable")})()')
             tap(selector);wait('!isPlaying&&!training.engaged')
             rows.append({'direction':direction,'first_step_bpm':target,'observed_bpm':observed['tempo'],'step':4,'interval_seconds':1,'stopped':True})

@@ -107,8 +107,8 @@ const { start, showMeasures, openControls, newTrack } = require('./audio-harness
           const reference = await p.evaluateHandle((css) => {
             const style = document.createElement('style');
             style.textContent = css;
-            document.head.append(style);
             const link = document.querySelector('link[href^="avant-garde-theme.css"]');
+            link.before(style);
             style.dataset.previousMedia = link.media;
             link.media = 'not all';
             return style;

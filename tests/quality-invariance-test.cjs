@@ -200,7 +200,7 @@ async function baselineRoute(page, url, ref = baseline) {
     }
     let body = cache.get(cacheKey);
     if (!body) return route.fulfill({ status: 404, body: 'Not found' });
-    if (ref === visualBaseline) {
+    if (ref === visualBaseline || referenceAgainstNew) {
       const contentType = /\.html$/.test(file)
         ? 'text/html'
         : /\.(js|mjs)$/.test(file)

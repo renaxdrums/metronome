@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "89706da2caa4f606",
+  "revision": "92c6c02d4cd5dcce",
   "resources": [
     {
       "path": "accessibility.css",
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "34c50291566007448253f5d8ed4964443b8a7faff051bb18b2f12624d5f36d7b",
+      "sha256": "97efd4a339ee90fc822694bd4a42171094c3dcefb34ed840ff1e69d9a3f99f07",
       "text": true
     },
     {
@@ -309,12 +309,12 @@
     },
     {
       "path": "interface-locales.js",
-      "sha256": "965c6b417e3c0702e4872e8b94825b43f3f31038f1a46e25df758bb488ffeb0c",
+      "sha256": "ee62ed85cdca30987a516c3d92a6283ef374f5e71cecd3d481195bf1090a15b1",
       "text": true
     },
     {
       "path": "interface-translations.js",
-      "sha256": "155103f84991557fe359677896acbbb56dc16ee8aaec78e7f9e9b21757d0a196",
+      "sha256": "9ad0b48d77f451aaaaee6ae997f52198c14250de80b74184aff863022221b10c",
       "text": true
     },
     {
@@ -539,7 +539,7 @@
     },
     {
       "path": "songs-index2.js",
-      "sha256": "4b5010b3c30e4a9137213fd47181524fd0986160fccb8485bf8bf775be74df86",
+      "sha256": "2110814c8be47d463c16a504debf8a549631f80e1784ab5f1155f04ab46c4e78",
       "text": true
     },
     {

@@ -1,6 +1,7 @@
 /* Offline French/English interface resources. */
 window.RENAX_TRANSLATIONS = Object.freeze({
   "legacy": {
+"Choisir un track":"Choose a track",
 "Utiliser cet accordage":"Use this tuning",
 "Utiliser le tempérament personnalisé":"Use custom temperament",
 "Jouez une note à la fois, près du microphone. L’analyse reste sur cet appareil. Le microphone est coupé en quittant cet espace.":"Play one note at a time near the microphone. Analysis stays on this device. The microphone stops when you leave this workspace.",

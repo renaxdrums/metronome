@@ -6,7 +6,7 @@ const cp = require('node:child_process');
 const approvedCSS = process.env.MEIXS_BASE_REF
   ? cp.execFileSync('git', ['show', process.env.MEIXS_BASE_REF + ':avant-garde-theme.css'], {
       encoding: 'utf8',
-    }) +
+    }) + (process.env.MEIXS_BASE_REF === '63a221374e152684226027c95fb258c926332dd5' ? '' :
     '\n@media(max-width:1100px){html#renaxApp[data-theme="avant"] body #workspaceNav{gap:5px!important}}' +
     // The approved Citron markers are circular; keep every other geometry check.
     '\nhtml#renaxApp[data-theme="avant"] body:not(.poly-mode) #sequencerContainer .step,html#renaxApp[data-theme="avant"] body:not(.poly-mode) .visu-bottom .legend-color{border-radius:50%;}' +
@@ -15,7 +15,7 @@ const approvedCSS = process.env.MEIXS_BASE_REF
     '\n@media(min-width:1101px){html#renaxApp[data-theme="avant"] body:not(.poly-mode) .panel-visu:not(.score-view) #beatDisplay{text-box-trim:trim-both;text-box-edge:cap alphabetic;padding-inline-end:.05em;}}' +
     // Six desktop tabs now touch both navigation edges in every theme.
     // Mirror only that approved Citron padding removal in the reference.
-    '\n@media(min-width:1101px){html#renaxApp[data-theme="avant"] body #workspaceNav{padding:0!important;}}'
+    '\n@media(min-width:1101px){html#renaxApp[data-theme="avant"] body #workspaceNav{padding:0!important;}}')
   : null;
 const { start, showMeasures, openControls, newTrack } = require('./audio-harness.cjs');
 (async () => {
@@ -107,8 +107,8 @@ const { start, showMeasures, openControls, newTrack } = require('./audio-harness
           const reference = await p.evaluateHandle((css) => {
             const style = document.createElement('style');
             style.textContent = css;
-            document.head.append(style);
             const link = document.querySelector('link[href^="avant-garde-theme.css"]');
+            link.before(style);
             style.dataset.previousMedia = link.media;
             link.media = 'not all';
             return style;
@@ -337,7 +337,12 @@ const { start, showMeasures, openControls, newTrack } = require('./audio-harness
       await action('.song-playlist-card .song-more-menu');
       await colour('.song-playlist-card .song-more-menu button', 'color', palette.lime);
       await capture('track-menu');
-      await p.locator('.song-playlist-card .song-more[aria-haspopup=menu]').first().click();
+      await p.keyboard.press('Escape');
+      await p.waitForFunction(() => document.querySelector('.song-playlist-card .song-more[aria-haspopup=menu]')?.getAttribute('aria-expanded') === 'false');
+      if (width <= 1100) {
+        await p.locator('#workspaceMobileViews [data-pane=seq]').click();
+        await p.waitForFunction(() => document.body.dataset.mobilePane === 'seq');
+      }
       await namingWindow(
         'rename-track',
         async () => {

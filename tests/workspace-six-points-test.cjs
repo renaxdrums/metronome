@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-const { start } = require('./audio-harness.cjs');
+const { start, showMeasures } = require('./audio-harness.cjs');
 
 function wavOneShot() {
   const rate = 16000, frames = 4000, pcm = Buffer.alloc(frames * 2);
@@ -129,6 +129,7 @@ function wavOneShot() {
 
       // A multipiste fader stores a value for the individual track.
       await nav('multi').click();
+      await showMeasures(page);
       if (!await page.locator('.multi-volume-row input').count())
         await page.locator('#multiPresetLibrary').getByRole('button', { name: 'Nouveau preset' }).click();
       await page.waitForFunction(() => !!document.querySelector('.multi-volume-row input'));

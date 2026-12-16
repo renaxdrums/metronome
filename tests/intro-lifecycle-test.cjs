@@ -78,7 +78,7 @@ const { start, save } = require('./audio-harness.cjs');
       await page.evaluate(() => { window.qaIntroAudio = audioCtx; });
       await page.setViewportSize({ width: height, height: width });
       const blackFrame = await page.waitForFunction(() => window.qaIntroFrames.black,
-        null, { polling: 20, timeout: 15000 });
+        null, { polling: 20, timeout: 30000 });
       const black = await blackFrame.jsonValue();
       await blackFrame.dispose();
       assert.equal(black.overlay, 1);

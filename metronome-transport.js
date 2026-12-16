@@ -1099,10 +1099,11 @@
       refreshTempoFields();
     });
 
-    volumeSlider.addEventListener('input', (e) => {
-      const v = parseInt(e.target.value);
-      masterVolume = Math.max(0, Math.min(1, v / 100));
-      volumeValue.textContent = `${v}%`;
+    // Master output follows the device; keep the native compatibility field fixed.
+    volumeSlider.addEventListener('input', () => {
+      masterVolume = 1;
+      volumeSlider.value = '100';
+      volumeValue.textContent = '100%';
     });
 
     soundBankSel.addEventListener('change', async (e) => {
@@ -1324,7 +1325,8 @@
     renderSequencerList();
     renderActiveMeasure();
     bpmDisplay.innerHTML = `${tempo} <span>BPM</span>`; updateMobileTrainingBpm(tempo);
-    volumeValue.textContent = '80%';
+    volumeSlider.value = '100';
+    volumeValue.textContent = '100%';
     soundBankSel.value = currentBank;
     setSilentMode(false);
     syncTempoUI(measures[0]);

@@ -78,6 +78,7 @@ const { start, newTrack, save } = require('./audio-harness.cjs');
         await p.goto(h.url);await p.waitForFunction(()=>window.RENAX_WORKSPACE&&window.RENAX_SONGS);
         await p.evaluate(workspace=>RENAX_WORKSPACE.go(workspace),workspace);
         if(workspace==='multi'){
+          if(viewport.width<1101 && await p.locator('#workspaceMobileViews [data-pane=seq]').isVisible())await p.locator('#workspaceMobileViews [data-pane=seq]').click();
           await p.getByRole('button',{name:'Nouveau preset',exact:true}).click();
           await p.locator('#multiControls .multi-add').click();
           await p.locator('.multi-track-name').first().click();

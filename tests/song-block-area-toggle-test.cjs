@@ -4,7 +4,7 @@ const {start,save}=require('./audio-harness.cjs');const assert=require('assert')
  const cards=p.locator('#songPane [data-section-id]'),card=cards.nth(1);const opened=()=>card.locator('.song-block-header').getAttribute('aria-expanded');
  for(const selector of ['.song-block-summary','.measure-preview','.song-block-controls']){
   assert.strictEqual(await opened(),'true');
-  const target=card.locator(selector);await target.scrollIntoViewIfNeeded();const bounds=await target.boundingBox();await p.mouse.click(bounds.x+bounds.width-2,bounds.y+bounds.height/2);
+  const target=card.locator(selector);await target.scrollIntoViewIfNeeded();const bounds=await target.boundingBox();let point={x:bounds.x+bounds.width-2,y:bounds.y+bounds.height/2};if(selector==='.song-block-controls'){point=await target.evaluate(container=>{const a=[...container.children].map(e=>e.getBoundingClientRect());const r=container.getBoundingClientRect();for(let x=2;x<r.width-2;x+=2)for(let y=2;y<r.height-2;y+=2){const px=r.left+x,py=r.top+y;if(a.every(b=>px<b.left||px>b.right||py<b.top||py>b.bottom))return {x:px,y:py};}return null;});assert(point,'free space in song controls');}await p.mouse.click(point.x,point.y);
   assert.strictEqual(await opened(),'false',selector+' did not collapse');assert(!await card.getByLabel('Libellé',{exact:true}).isVisible());
   await card.locator('.song-block-header').click();assert.strictEqual(await opened(),'true');
  }

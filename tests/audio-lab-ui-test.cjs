@@ -13,8 +13,11 @@ const { start, save } = require('./audio-harness.cjs');
       await page.waitForFunction(() => window.RENAX_WORKSPACE?.current === 'metronome');
       assert.equal(await page.locator('#audioLabRoot').isVisible(),false,'Audio Lab hidden by default');
       assert.equal(await page.locator('#workspaceNav [data-workspace]').count(),7,'seven workspaces');
-      const navRows=await page.locator('#workspaceNav [data-workspace]').evaluateAll(buttons=>new Set(buttons.map(button=>Math.round(button.getBoundingClientRect().top))).size);
-      assert.equal(navRows,1,'all seven global tabs stay on one row');
+      const navLayout=await page.locator('#workspaceNav [data-workspace]').evaluateAll(buttons=>buttons.map(button=>{const r=button.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom};}));
+      for(let i=0;i<navLayout.length;i++)for(let j=i+1;j<navLayout.length;j++){
+        const a=navLayout[i],b=navLayout[j];
+        assert(a.right<=b.left || b.right<=a.left || a.bottom<=b.top || b.bottom<=a.top,'global tabs must never overlap');
+      }
       const selectedBefore = await page.locator('#workspaceNav [aria-selected=true]').count();
       assert.equal(selectedBefore,1);
       await page.locator('#workspaceNav [data-workspace=audio-lab]').click();
@@ -67,15 +70,16 @@ const { start, save } = require('./audio-harness.cjs');
         const original=app.dataset.theme, result={};
         for(const theme of ['dark','light','ivory','avant']){
           app.dataset.theme=theme;
-          const rows=new Set([...document.querySelectorAll('#workspaceNav [data-workspace]')].map(button=>Math.round(button.getBoundingClientRect().top))).size;
-          result[theme]={wave:getComputedStyle(lab).getPropertyValue('--al-wave-primary').trim(),background:getComputedStyle(lab).backgroundColor,rows};
+          const boxes=[...document.querySelectorAll('#workspaceNav [data-workspace]')].map(button=>button.getBoundingClientRect());
+          const overlap=boxes.some((a,i)=>boxes.some((b,j)=>j>i&&a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom));
+          result[theme]={wave:getComputedStyle(lab).getPropertyValue('--al-wave-primary').trim(),background:getComputedStyle(lab).backgroundColor,overlap};
         }
         app.dataset.theme=original;
         return result;
       });
       assert.equal(new Set(Object.values(themes).map(theme=>theme.wave)).size,4,'waveform palette responds to four themes');
       assert.notEqual(themes.dark.background,themes.light.background,'light theme has its own editor surface');
-      assert(Object.values(themes).every(theme=>theme.rows===1),'all four themes keep seven tabs on one row');
+      assert(Object.values(themes).every(theme=>!theme.overlap),'all four themes keep seven tabs separate');
       if(size.width<1101){
         const transportFits=await page.locator('.al-transport').evaluate(node=>{
           const edge=node.getBoundingClientRect().right;
@@ -310,14 +314,15 @@ const { start, save } = require('./audio-harness.cjs');
           app.dataset.theme=theme;
           const nav=document.querySelector('#workspaceNav'),buttons=[...nav.querySelectorAll('[data-workspace]')];
           const bounds=buttons.map(button=>button.getBoundingClientRect()),container=nav.getBoundingClientRect();
+          const deck=document.querySelector('.studio-deck')?.getBoundingClientRect();
           result[theme]={rows:new Set(bounds.map(rect=>Math.round(rect.top))).size,
-            overlap:bounds.some((rect,index)=>index>0&&rect.left<bounds[index-1].right-1),
-            overflow:bounds.at(-1).right>container.right+1};
+            overlap:bounds.some((a,i)=>bounds.some((b,j)=>j>i&&a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1)),
+            overflow:bounds.some(rect=>rect.right>container.right+1||rect.bottom>container.bottom+1)||!!deck&&container.bottom>deck.top+1};
         }
         app.dataset.theme=original;return result;
       });
-      assert(Object.values(fit).every(theme=>theme.rows===1&&!theme.overlap&&!theme.overflow),
-        'seven tabs fit at '+width+' px in all four themes: '+JSON.stringify(fit));
+      assert(Object.values(fit).every(theme=>!theme.overlap&&!theme.overflow),
+        'seven tabs remain separate and contained at '+width+' px in all four themes: '+JSON.stringify(fit));
       report['nav-'+width]=fit;
       await page.close();
     }

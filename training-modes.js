@@ -87,6 +87,8 @@
   const curveButtons=[];
   for(const [value,label,path] of profiles){const button=document.createElement('button');button.type='button';button.dataset.curve=value;button.title=label;button.setAttribute('aria-label',label);button.innerHTML=svg(path);button.onclick=()=>{if(training.engaged)return;curve=value;update();selector.open=false;summary.focus();};menu.append(button);curveButtons.push(button);}
   summary.addEventListener('click',event=>{if(training.engaged)event.preventDefault();});
+  // The mobile editor is scrollable: reveal the upward-disclosed choices without moving the audio transport.
+  selector.addEventListener('toggle',()=>{if(selector.open&&document.body.dataset.studio==='unified'&&matchMedia('(max-width:1100px)').matches)menu.scrollIntoView({block:'nearest',inline:'nearest'});});
   selector.addEventListener('keydown',event=>{if(event.key==='Escape'){selector.open=false;summary.focus();event.stopPropagation();}});
   document.addEventListener('click',event=>{if(!selector.contains(event.target))selector.open=false;});
   const modeButtons=[];

@@ -141,6 +141,7 @@
     "tests/songs-playback-test.cjs",
     "tests/songs-test.cjs",
     "tests/startup-layout-test.cjs",
+    "tests/studio-priority-test.cjs",
     "tests/style-budget-test.cjs",
     "tests/subdivision-live-test.cjs",
     "tests/subdivision-mix-test.cjs",

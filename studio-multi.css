@@ -1,0 +1,295 @@
+/* Hallmark · redesign: full · scope: app · brand: Renax Drums · screen: Multipiste, instrument mixer · signature: per-track faders and rhythmic steps */
+/* Critique: the former preset pane uses a third of the screen and stacks
+   unnecessary vertical gaps; give the mixer its own work surface instead. */
+html#renaxApp body[data-workspace="multi"] {
+  --studio-columns:minmax(0,1.25fr) minmax(0,1fr);
+  --studio-multi-action-size:36px;
+  --multi-track-control:40px;
+  --multi-track-corner:8px;
+  --multi-track-spacing:8px;
+}
+html#renaxApp body[data-workspace="multi"] .panel-seq {
+  min-width:0;min-height:0;
+  scrollbar-color:var(--studio-line,var(--border)) var(--studio-surface,var(--panel));
+  overflow-y:auto;
+}
+html#renaxApp body[data-workspace="multi"] #sequencePane {
+  min-width:0;
+  gap:12px;
+}
+html#renaxApp body[data-workspace="multi"] #multiPresetLibrary {
+  min-width:0;
+  color:var(--studio-ink,var(--text));
+}
+html#renaxApp body[data-workspace="multi"] #multiPresetLibrary>h3 {
+  display:block;margin:0 0 12px;
+  font:650 16px/1.35 var(--font);letter-spacing:0;
+  overflow-wrap:break-word;
+}
+html#renaxApp body[data-workspace="multi"] #multiPresetLibrary>.btn {
+  min-height:44px;
+  margin-bottom:12px;
+  font:650 13px/1.25 var(--font);
+  text-transform:none;letter-spacing:0;
+}
+html#renaxApp body[data-workspace="multi"] #multiPresetLibrary .multi-preset-card {
+  padding:12px;
+  margin-bottom:8px;
+}
+html#renaxApp body[data-workspace="multi"] #multiPresetLibrary .multi-track-head {
+  margin:0;
+}
+html#renaxApp body[data-workspace="multi"] :is(.multi-track,.multi-preset-card) {
+  border-radius:var(--multi-track-corner);
+  box-sizing:border-box;
+  transition:border-color 150ms ease,background-color 150ms ease,transform 150ms ease;
+}
+html#renaxApp body[data-workspace="multi"] :is(.multi-track,.multi-preset-card):focus-visible {
+  outline:2px solid var(--studio-accent,var(--cyan));
+  outline-offset:2px;
+}
+html#renaxApp body[data-workspace="multi"] :is(.multi-track,.multi-preset-card).active {
+  box-shadow:inset 3px 0 var(--studio-accent,var(--cyan));
+}
+html#renaxApp body[data-workspace="multi"] #multiPresetLibrary .sequence-preview-play,
+html#renaxApp body[data-workspace="multi"] #multiPresetLibrary .multi-more summary {
+  box-sizing:border-box;
+  width:var(--studio-multi-action-size);
+  min-width:var(--studio-multi-action-size);
+  height:var(--studio-multi-action-size);
+  padding:8px;flex-shrink:0;
+  border-radius:var(--multi-track-corner);
+}
+html#renaxApp body[data-workspace="multi"] #multiControls {
+  display:grid;
+  grid-template-columns:var(--studio-multi-action-size) minmax(0,1fr);
+  align-items:center;
+  gap:8px;
+  margin:0;
+}
+html#renaxApp body[data-workspace="multi"] #multiControls > button.song-back {
+  grid-column:1;grid-row:1;
+  align-self:center;
+  margin:0;
+}
+html#renaxApp body[data-workspace="multi"] #multiControls > .multi-preset-name {
+  grid-column:2;grid-row:1;
+  min-width:0; min-height:var(--multi-track-control);
+  font-size:14px;font-weight:600;
+  color:var(--studio-ink,var(--text));
+  text-overflow:ellipsis;
+  border:1px solid var(--studio-line,var(--border));
+  border-radius:var(--multi-track-corner);
+  background:var(--studio-raised,var(--panel));
+}
+html#renaxApp body[data-workspace="multi"] #multiControls > :is(.multi-add,.multi-preset-status) {
+  grid-column:1/-1;
+}
+html#renaxApp body[data-workspace="multi"] #multiControls > .multi-add {
+  min-height:44px;
+  font-size:13px;font-weight:650;
+  letter-spacing:0;text-transform:none;
+  padding:8px 12px;
+}
+html#renaxApp body[data-workspace="multi"] #multiControls > .multi-preset-status {
+  min-width:0;margin:0;
+  font-size:11px;line-height:1.35;
+}
+html#renaxApp body[data-workspace="multi"] #multiTracks {
+  gap:8px;
+  min-width:0;
+  padding-bottom:4px;
+}
+html#renaxApp body[data-workspace="multi"] #multiTracks .multi-track {
+  padding:12px;
+  gap:8px;
+  flex-shrink:0;
+}
+html#renaxApp body[data-workspace="multi"] .multi-track-head {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) max-content repeat(2,var(--studio-multi-action-size));
+  gap:var(--multi-track-spacing);
+  margin:0;
+  align-items:center;
+}
+html#renaxApp body[data-workspace="multi"] #multiPresetLibrary .multi-track-head {
+  display:flex;
+  align-items:center;
+  gap:var(--multi-track-spacing);
+}
+html#renaxApp body[data-workspace="multi"] .multi-track-name {
+  min-width:0;
+  font-weight:650;
+  font-size:13px;
+  white-space:nowrap;overflow:clip;text-overflow:ellipsis;
+}
+html#renaxApp body[data-workspace="multi"] .multi-track-head .measure-sig {
+  color:var(--studio-muted,var(--text-muted));
+  font-size:12px;font-variant-numeric:tabular-nums;
+  text-align:right;
+}
+html#renaxApp body[data-workspace="multi"] .multi-track-body:not([hidden]) {
+  display:grid;grid-template-columns:minmax(0,1fr);
+  gap:8px;align-items:center;
+  min-width:0;
+}
+html#renaxApp body[data-workspace="multi"] .multi-bank-row {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) repeat(2,var(--studio-multi-action-size));
+  margin:0;gap:8px;
+  align-items:center;min-width:0;
+}
+html#renaxApp body[data-workspace="multi"] .multi-bank-row label {
+  display:grid;grid-template-columns:auto minmax(0,1fr);
+  min-width:0;gap:8px;
+  font-size:12px;line-height:1.2;
+}
+html#renaxApp body[data-workspace="multi"] .multi-bank-row :is(.numbox-custom,.numbox-button,select) {
+  width:100%;min-width:0;max-width:100%;
+}
+html#renaxApp body[data-workspace="multi"] .multi-bank-row :is(.numbox-button,select) {
+  min-height:var(--multi-track-control);
+  height:var(--multi-track-control);
+  font-size:12px;
+}
+html#renaxApp body[data-workspace="multi"] .multi-volume-row {
+  min-width:0;min-height:var(--multi-track-control);
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(40px,auto);
+  gap:8px;margin:0;
+}
+html#renaxApp body[data-workspace="multi"] .multi-volume-row label {
+  display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+  align-items:center;gap:8px;
+  font-size:11px;line-height:1.2;
+  overflow-wrap:anywhere;
+  min-width:0;
+}
+html#renaxApp body[data-workspace="multi"] .multi-volume-row output {
+  color:var(--studio-ink,var(--text));
+  font-size:12px;font-variant-numeric:tabular-nums;
+}
+html#renaxApp body[data-workspace="multi"] .multi-volume-row input[type=range] {
+  width:100%;min-width:0;
+  margin:0;cursor:ew-resize;
+}
+html#renaxApp body[data-workspace="multi"] .multi-track .measure-preview {
+  gap:8px;margin:0;
+  align-items:center;
+  min-height:12px;
+  padding:0 0 2px;
+}
+html#renaxApp body[data-workspace="multi"] .multi-track .preview-beat {
+  gap:4px;
+  padding:0 4px 0 0;
+  border-inline-end:1px solid var(--studio-line,var(--border));
+}
+html#renaxApp body[data-workspace="multi"] .multi-track .preview-dot {
+  width:7px;height:7px;border-radius:2px;
+}
+html#renaxApp body[data-workspace="multi"] .multi-more {
+  position:relative;
+  flex:0 0 var(--studio-multi-action-size);
+}
+html#renaxApp body[data-workspace="multi"] .multi-more[open] .multi-actions {
+  top:calc(var(--studio-multi-action-size) + 4px);
+  min-width:150px;gap:4px;padding:4px;
+  transform-origin:top right;
+}
+html#renaxApp body[data-workspace="multi"] .multi-track:has(.multi-more[open]),
+html#renaxApp body[data-workspace="multi"] .multi-preset-card:has(.multi-more[open]) {
+  z-index:12;
+}
+html#renaxApp body[data-workspace="multi"] .multi-actions button {
+  min-height:40px;padding-inline:12px;
+  font-size:12px;
+}
+html#renaxApp body[data-workspace="multi"] .multi-modal {
+  padding:16px;max-height:calc(100dvh - 32px);overflow-y:auto;
+  border-radius:var(--studio-radius,12px);
+}
+html#renaxApp body[data-workspace="multi"] .multi-modal-actions button {
+  min-height:44px;
+}
+html#renaxApp body[data-workspace="multi"] :is(#multiControls,#multiTracks,#multiPresetLibrary,.multi-modal) :is(button,input,summary,.numbox-button):focus-visible {
+  outline:2px solid var(--studio-accent,var(--cyan));
+  outline-offset:2px;
+}
+@media(min-width:1250px) {
+  html#renaxApp body[data-workspace="multi"] .multi-track-body:not([hidden]) {
+    grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+  }
+  html#renaxApp body[data-workspace="multi"] .multi-track .measure-preview {
+    grid-column:1/-1;
+  }
+}
+@media(max-width:1100px) {
+  html#renaxApp body[data-workspace="multi"] {
+    --studio-multi-action-size:44px;
+    --multi-track-control:44px;
+  }
+  html#renaxApp body[data-workspace="multi"] #sequencePane {
+    gap:8px;
+  }
+  html#renaxApp body[data-workspace="multi"] #multiTracks .multi-track {
+    padding:8px;
+  }
+  html#renaxApp body[data-workspace="multi"] .multi-actions button {
+    min-height:44px;
+  }
+}
+@media(max-width:350px) {
+  html#renaxApp body[data-workspace="multi"] {
+    --multi-track-spacing:4px;
+  }
+  html#renaxApp body[data-workspace="multi"] #multiPresetLibrary .multi-preset-card {
+    padding:8px;
+  }
+  html#renaxApp body[data-workspace="multi"] #multiPresetLibrary .multi-track-head {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) repeat(3,var(--studio-multi-action-size));
+  }
+  html#renaxApp body[data-workspace="multi"] #multiPresetLibrary .multi-track-name {
+    grid-column:1/-1;
+  }
+  html#renaxApp body[data-workspace="multi"] #multiPresetLibrary .measure-sig {
+    grid-column:1;
+    text-align:left;
+  }
+  html#renaxApp body[data-workspace="multi"] #multiPresetLibrary .multi-preset-open {grid-column:2;}
+  html#renaxApp body[data-workspace="multi"] #multiPresetLibrary .multi-preset-play {grid-column:3;}
+  html#renaxApp body[data-workspace="multi"] #multiPresetLibrary .multi-more {grid-column:4;}
+  html#renaxApp body[data-workspace="multi"] .multi-bank-row {
+    gap:4px;
+  }
+  html#renaxApp body[data-workspace="multi"] .multi-bank-row label {
+    gap:4px;
+  }
+}
+@media(max-width:1100px) and (max-height:600px) and (orientation:landscape) {
+  html#renaxApp body[data-workspace="multi"] {
+    /* A short landscape stage already reserves a full selector row. Fit
+       the dial in the remaining height rather than hiding its lower edge. */
+    --ivory-poly-min-height:0px;
+    --ivory-poly-gap:0px;
+    --ivory-dial-clearance:44px;
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html#renaxApp body[data-workspace="multi"] .multi-more[open] .multi-actions {
+    animation:studio-multi-menu 140ms ease-out both;
+  }
+  html#renaxApp body[data-workspace="multi"] :is(.multi-add,.multi-preset-play,.multi-preset-open,.multi-solo,.multi-mute,.sequence-preview-play,button.song-back):active {
+    transform:scale(.97);
+  }
+  @keyframes studio-multi-menu {
+    from { opacity:0;transform:translateY(-4px) scale(.98); }
+    to { opacity:1;transform:translateY(0) scale(1); }
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  html#renaxApp body[data-workspace="multi"] :is(.multi-track,.multi-preset-card,.multi-add,.multi-preset-play,.multi-more [class],.multi-solo,.multi-mute) {
+    transition:none;
+    animation:none;
+  }
+}

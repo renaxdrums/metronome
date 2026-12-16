@@ -1,0 +1,468 @@
+/* Hallmark · redesign: full · scope: app · brand: Renax Drums · signature: symmetric instrument workstation */
+/* Critique: the wide control strip consumed the height needed by the rhythmic instrument; on short landscape screens the dial disappeared below the fold. */
+/* Astryx control grouping + the existing Hairline signal. Native IDs and musical handlers are unchanged. */
+html#renaxApp[data-theme] body[data-workspace="metronome"] {
+  --studio-metro-surface:var(--studio-surface,var(--panel));
+  --studio-metro-raised:var(--studio-raised,var(--panel));
+  --studio-metro-line:var(--studio-line,var(--border));
+  --studio-metro-ink:var(--studio-ink,var(--text));
+  --studio-metro-muted:var(--studio-muted,var(--text-muted));
+  --studio-metro-accent:var(--studio-accent,var(--cyan));
+  --studio-metro-warm:var(--studio-warm,var(--orange));
+  --studio-metro-radius:var(--studio-radius,12px);
+  --studio-mobile-views:none;
+  --console-settings-bg:var(--studio-metro-surface);
+  --console-settings-border:var(--studio-metro-line);
+  --console-tap-bg:var(--studio-metro-raised);
+  --console-tap-border:var(--studio-metro-line);
+}
+html#renaxApp[data-theme] body[data-workspace="metronome"] :is(.console-quick,.v6-audio-controls,.v6-stage,#workspaceControls) :is(button,input,summary,[role=button]):focus-visible {
+  outline:2px solid var(--studio-metro-accent);
+  outline-offset:2px;
+}
+html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .main-grid>.panel-visu {
+  --console-workspace-bg:transparent;
+  --studio-metro-panel-padding:0px;
+  --studio-metro-panel-bg:transparent;
+  --studio-metro-settings-padding:0 12px;
+  --console-panel-inset:0px;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+}
+html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout :is(.console-quick,.v6-audio-controls,.v6-stage,.v6-audio,#workspaceControls.v6-music) {
+  color:var(--studio-metro-ink);
+  background:var(--studio-metro-surface);
+  border:1px solid var(--studio-metro-line);
+  border-radius:var(--studio-metro-radius);
+  box-shadow:none;
+  min-width:0;
+}
+html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-stage {
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+}
+html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-stage-head {
+  position:static;
+  transform:none;
+  flex:0 0 28px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-stage-head .measure-label {
+  font-size:12px;
+  font-weight:650;
+  text-wrap:balance;
+  letter-spacing:0;
+  font-variant-numeric:tabular-nums;
+}
+html#renaxApp[data-theme] body[data-workspace="metronome"] .panel-visu:not(.score-view) .sequencer-container {isolation:isolate;}
+html#renaxApp[data-theme] body[data-workspace="metronome"] .panel-visu:not(.score-view) .sequencer-wrapper:not(:has(.rhythm-editor:not([hidden]))) #sequencerContainer {max-width:100%;}
+html#renaxApp[data-theme]:not([data-theme=ivory]) body[data-workspace="metronome"] .panel-visu:not(.score-view) .sequencer-container::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:10%;
+  border-radius:50%;
+  border:1px solid var(--studio-metro-line);
+  box-shadow:0 0 0 12px color-mix(in srgb,var(--studio-metro-line) 26%,transparent);
+  pointer-events:none;
+}
+html#renaxApp[data-theme] body[data-workspace="metronome"] .console-quick {
+  display:grid;
+  min-width:0;
+  padding:12px;
+  gap:12px;
+}
+html#renaxApp[data-theme] body[data-workspace="metronome"] .console-quick .workspace-tempo-group {
+  grid-area:tempo;
+  display:grid;
+  min-width:0;
+  margin:0;
+  padding:0;
+  gap:8px;
+  align-items:center;
+}
+html#renaxApp[data-theme] body[data-workspace="metronome"] .console-quick :is(label,.v6-signature-label),
+html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-audio-controls label {
+  color:var(--studio-metro-muted);
+  font-size:12px;
+  font-weight:550;
+  line-height:1.3;
+  text-transform:none;
+  letter-spacing:0;
+  margin:0;
+}
+html#renaxApp[data-theme] body[data-workspace="metronome"] .console-quick #bpmDisplay {
+  color:var(--studio-metro-accent);
+  font-size:clamp(36px,4vw,56px);
+  font-weight:700;
+  letter-spacing:-.04em;
+  font-variant-numeric:tabular-nums;
+  line-height:1;
+  text-align:left;
+  white-space:nowrap;
+}
+html#renaxApp[data-theme] body[data-workspace="metronome"] .console-quick #bpmDisplay span {
+  color:var(--studio-metro-muted);
+  font-size:11px;
+  letter-spacing:0;
+}
+html#renaxApp[data-theme] body[data-workspace="metronome"] .console-quick .tempo-slider-row {
+  display:flex;
+  min-width:0;
+  width:100%;
+  gap:4px;
+  margin:0;
+  align-items:center;
+}
+html#renaxApp[data-theme] body[data-workspace="metronome"] .console-quick #tempoFader {flex:1;min-width:0;width:100%;}
+html#renaxApp[data-theme] body[data-workspace="metronome"] .console-quick .tempo-step-button {
+  flex:0 0 40px;
+  width:40px;
+  min-width:40px;
+  height:40px;
+  min-height:40px;
+  color:var(--studio-metro-accent);
+  background:var(--studio-metro-raised);
+  border:1px solid var(--studio-metro-line);
+  border-radius:8px;
+}
+html#renaxApp[data-theme] body[data-workspace="metronome"] .console-quick .v6-signature {
+  grid-area:signature;
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  gap:8px;
+}
+html#renaxApp[data-theme] body[data-workspace="metronome"] .console-quick :is(#tapBtn,.numbox-button),
+html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-audio-controls .numbox-button {
+  background:var(--studio-metro-raised);
+  border-color:var(--studio-metro-line);
+  border-radius:8px;
+  min-height:44px;
+  height:44px;
+  padding-inline:8px;
+}
+html#renaxApp[data-theme] body[data-workspace="metronome"] .console-quick #tapBtn {
+  grid-area:tap;
+  position:static;
+  width:100%;
+  min-width:0;
+  margin:0;
+  font-size:12px;
+  letter-spacing:0;
+}
+html#renaxApp[data-theme] body[data-workspace="metronome"] .console-quick #tapBtn .key-hint {display:none;}
+html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-audio-controls {padding:12px;gap:12px;}
+html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-audio-controls .control-group {min-width:0;gap:8px;}
+html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-audio-controls .volume-row {min-height:44px;}
+html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout #workspaceControls.v6-music {padding:0 12px;}
+html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout #workspaceControls.v6-music>summary {
+  color:var(--studio-metro-ink);
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  min-height:36px;
+  gap:8px;
+  padding:4px 0;
+  font-size:12px;
+  background:transparent;
+  border:0;
+}
+html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout #workspaceControls.v6-music .v6-settings-label {writing-mode:horizontal-tb;transform:none;}
+html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout #workspaceControls.v6-music .v6-settings-summary {display:none;}
+html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout #workspaceControls[open].v6-music>summary {border-bottom:1px solid var(--studio-metro-line);}
+html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-music-grid {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto;
+  gap:8px;
+  padding:8px 0;
+  min-width:0;
+  border:0;
+}
+html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-music-grid #tempoRangeExtend {
+  grid-column:1;
+  grid-row:1;
+  min-height:40px;
+  position:static;
+  font-size:12px;
+}
+html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-music-grid #workspacePresetBar {
+  grid-column:1;
+  grid-row:2;
+  min-width:0;
+  margin:0;
+  background:transparent;
+}
+html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout #workspacePresetBar>summary {min-height:36px;display:flex;align-items:center;}
+html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout #workspacePresetBar[open] .workspace-preset-content {
+  position:static;
+  width:auto;
+  max-height:none;
+  overflow:visible;
+  border:0;
+  padding:8px 0;
+  box-shadow:none;
+  background:transparent;
+}
+html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-audio {
+  grid-template-columns:minmax(0,1fr);
+  padding:8px 12px;
+  gap:8px;
+}
+html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-transport {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) clamp(132px,22%,240px) minmax(0,1fr);
+  grid-template-rows:minmax(44px,auto);
+  gap:8px;
+  align-items:center;
+  border:0;
+  padding-top:0;
+}
+html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-transport .visu-bottom {grid-column:2;grid-row:1;}
+html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout #workspaceTimer {
+  grid-column:3;
+  grid-row:1;
+  align-items:center;
+  justify-self:center;
+  min-width:0;
+}
+html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-transport #trainTimer {
+  color:var(--studio-metro-accent);
+  font-size:clamp(20px,2.4vw,30px);
+  font-weight:650;
+}
+html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-transport .workspace-timer-label {color:var(--studio-metro-muted);}
+html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-transport .console-signal-figure {grid-column:1;grid-row:1;justify-self:center;align-self:center;}
+html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-transport #playBtn {--console-play-height:48px;min-height:48px;max-width:none;flex:1 1 0;width:100%;}
+
+/* Desktop: a symmetric instrument rack, not a shallow dial under a full-width
+   sound bank. The score view gets the entire width appropriate to notation. */
+@media(min-width:1101px) {
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .panel-visu>.v6-body:has(>.console-quick),
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .panel-visu>.v6-body:has(>.console-quick):has(>#workspaceControls:not([open])) {
+    grid-template-columns:minmax(210px,1fr) minmax(0,2.65fr) minmax(210px,1fr);
+    grid-template-rows:minmax(0,1fr) auto auto minmax(0,1fr);
+    grid-template-areas:"quick stage ." "quick stage sound" "quick stage settings" "quick stage .";
+    gap:12px;
+    transition:none;
+  }
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .console-quick {
+    grid-area:quick;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"tempo" "signature" "tap";
+    align-self:center;
+    padding:16px;
+    gap:16px;
+  }
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .console-quick .workspace-tempo-group {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto auto 40px;
+    gap:8px;
+  }
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .console-quick .workspace-tempo-group>label {grid-column:1;grid-row:1;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .console-quick #bpmDisplay {grid-column:1;grid-row:2;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .console-quick .tempo-slider-row {grid-column:1;grid-row:3;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .console-quick .v6-signature {padding-top:12px;border-top:1px solid var(--studio-metro-line);}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-body>.v6-audio-controls {grid-area:sound;grid-template-columns:minmax(0,1fr);align-content:start;padding:16px;gap:12px;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-stage {grid-area:stage;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout #workspaceControls.v6-music {grid-area:settings;max-height:min(240px,34dvh);overflow:auto;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-transport {grid-template-columns:minmax(0,1fr) clamp(200px,20%,240px) minmax(0,1fr);}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .panel-visu.score-view>.v6-body:has(>.console-quick),
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .panel-visu.score-view>.v6-body:has(>.console-quick):has(>#workspaceControls:not([open])) {
+    grid-template-columns:minmax(0,1fr) clamp(300px,29%,400px);
+    grid-template-rows:auto minmax(0,1fr) auto;
+    grid-template-areas:"quick sound" "stage stage" "settings settings";
+    gap:8px;
+  }
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .panel-visu.score-view .console-quick {
+    grid-template-columns:minmax(0,1fr) minmax(112px,.38fr) minmax(96px,.32fr);
+    grid-template-areas:"tempo signature tap";
+    align-items:end;
+    align-self:stretch;
+    gap:8px;
+    padding:8px;
+  }
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .panel-visu.score-view .console-quick .workspace-tempo-group {
+    grid-template-columns:auto minmax(0,1fr);
+    grid-template-rows:auto 40px;
+    gap:4px 8px;
+  }
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .panel-visu.score-view .console-quick .workspace-tempo-group>label {grid-column:1/-1;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .panel-visu.score-view .console-quick #bpmDisplay {font-size:clamp(28px,3vw,40px);}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .panel-visu.score-view .console-quick .tempo-slider-row {grid-column:2;grid-row:2;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .panel-visu.score-view .console-quick .v6-signature {padding-top:0;border:0;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .panel-visu.score-view .v6-audio-controls {grid-template-columns:repeat(2,minmax(0,1fr));align-content:end;padding:8px;gap:8px;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .panel-visu.score-view .v6-music-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .panel-visu.score-view .v6-music-grid #workspacePresetBar:not([open]) {grid-column:2;grid-row:1;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .panel-visu.score-view .v6-music-grid #workspacePresetBar[open] {grid-column:1/-1;}
+}
+/* Portrait: controls occupy a stable compact strip; settings expand in flow,
+   rather than covering the playable beats or being clipped behind transport. */
+@media(max-width:700px) and (orientation:portrait) {
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout {--v6-stage-min:clamp(220px,31dvh,350px);--studio-mobile-views:none;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .main-grid>.panel-visu {height:auto;min-height:100%;max-height:none;overflow:visible;--studio-metro-settings-padding:0 8px;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout>.v6-audio-controls {
+    flex:0 0 auto;
+    width:100%;
+    padding:4px 8px;
+    margin:0 0 4px;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:center;
+    gap:8px;
+  }
+  html#renaxApp[data-theme][data-workspace-loading] body[data-workspace="metronome"].v6-layout>.v6-audio-controls {visibility:hidden;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout>.v6-audio-controls .control-group {
+    display:grid;
+    grid-template-columns:20px minmax(0,1fr);
+    align-items:center;
+    gap:4px;
+    min-height:40px;
+  }
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout>.v6-audio-controls .control-group>label {display:flex;justify-content:center;align-items:center;font-size:0;line-height:1;margin:0;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout>.v6-audio-controls .control-group>label svg {width:20px;height:20px;flex:0 0 20px;margin:0;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout>.v6-audio-controls :is(.numbox-button,.volume-row) {min-height:40px;height:40px;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout>.v6-audio-controls .volume-row {gap:4px;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout>.v6-audio-controls .volume-value {font-size:11px;min-width:30px;font-variant-numeric:tabular-nums;text-align:right;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout[data-mobile-pane="settings"]>.v6-audio-controls {display:none;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .console-quick {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-rows:auto 36px;
+    grid-template-areas:"tempo signature" "tempo tap";
+    gap:4px 8px;
+    padding:4px 8px;
+    flex:0 0 auto;
+    order:0;
+  }
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .console-quick .workspace-tempo-group {grid-template-rows:12px auto 36px;gap:4px;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .console-quick :is(label,.v6-signature-label) {font-size:10px;line-height:12px;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .console-quick #bpmDisplay {font-size:clamp(26px,8.2vw,34px);}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .console-quick .tempo-step-button {width:36px;min-width:36px;flex:0 0 36px;height:36px;min-height:36px;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .console-quick :is(#tapBtn,.v6-signature .numbox-button) {min-height:36px;height:36px;font-size:11px;padding-block:4px;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-stage {order:1;flex:1 0 var(--v6-stage-min);min-height:var(--v6-stage-min);}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-stage-head {flex-basis:24px;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout #workspaceControls.v6-music {order:2;padding:0 8px;overflow:visible;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout #workspaceControls.v6-music>summary {min-height:32px;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-music-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:4px 0;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-music-grid #workspacePresetBar:not([open]) {grid-column:2;grid-row:1;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-music-grid #workspacePresetBar[open] {grid-column:1/-1;grid-row:2;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-audio {padding:4px 8px;gap:4px;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-transport {grid-template-columns:minmax(0,1fr) clamp(132px,44%,180px) minmax(0,1fr);gap:4px;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-transport #playBtn {--console-play-height:44px;min-height:44px;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-transport #workspaceTimer {align-items:flex-start;justify-self:stretch;text-align:left;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-transport #trainTimer {font-size:clamp(17px,5.5vw,23px);}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-transport .workspace-timer-label {font-size:clamp(8px,2.4vw,10px);white-space:normal;}
+}
+/* Tablet and intermediate windows: the complete compact deck persists until
+   the dedicated desktop workstation breakpoint. Sound/volume stay above it. */
+@media(min-width:701px) and (max-width:1100px) {
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout {--v6-stage-min:clamp(240px,34dvh,360px);--studio-mobile-views:none;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .main-grid {overflow-y:auto;overscroll-behavior-y:contain;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .main-grid>.panel-visu {height:auto;min-height:100%;max-height:none;overflow:visible;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .panel-visu>.v6-body {flex:1 0 auto;gap:8px;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout>.v6-audio-controls {
+    flex:0 0 auto;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    padding:4px 12px;
+    margin-bottom:8px;
+  }
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout>.v6-audio-controls .control-group {
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr);
+    align-items:center;
+    gap:8px;
+  }
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout>.v6-audio-controls .control-group>label {white-space:nowrap;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .console-quick {
+    grid-template-columns:minmax(0,1fr) clamp(124px,20%,200px) clamp(110px,18%,184px);
+    grid-template-areas:"tempo signature tap";
+    gap:12px;
+    padding:8px 12px;
+    align-items:end;
+    flex:0 0 auto;
+    order:0;
+  }
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .console-quick .workspace-tempo-group {
+    grid-template-columns:auto minmax(0,1fr);
+    grid-template-rows:auto 44px;
+    gap:8px 12px;
+  }
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .console-quick .workspace-tempo-group>label {grid-column:1/-1;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .console-quick #bpmDisplay {grid-column:1;grid-row:2;font-size:clamp(28px,4.2vw,40px);}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .console-quick .tempo-slider-row {grid-column:2;grid-row:2;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .console-quick .v6-signature {grid-row:auto;grid-column:auto;grid-area:signature;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-stage {order:1;flex:1 0 var(--v6-stage-min);min-height:var(--v6-stage-min);}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout #workspaceControls.v6-music {order:2;overflow:visible;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-music-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-music-grid #workspacePresetBar:not([open]) {grid-column:2;grid-row:1;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"].v6-layout .v6-music-grid #workspacePresetBar[open] {grid-column:1/-1;grid-row:2;}
+}
+/* Essential retains the reduced control model; its stage and native transport
+   use the same material and spacing as Pro instead of the legacy gray slab. */
+html#renaxApp[data-theme] body[data-workspace="metronome"]:not(.v6-layout) .main-grid>.panel-visu {
+  --console-workspace-bg:var(--studio-metro-surface);
+  background:var(--studio-metro-surface);
+  color:var(--studio-metro-ink);
+  border-color:var(--studio-metro-line);
+  border-radius:var(--studio-metro-radius);
+}
+html#renaxApp[data-theme] body[data-workspace="metronome"]:not(.v6-layout) .visu-toolbar,
+html#renaxApp[data-theme] body[data-workspace="metronome"]:not(.v6-layout) #workspaceControls {
+  background:var(--studio-metro-surface);
+  border-color:var(--studio-metro-line);
+  border-radius:8px;
+}
+html#renaxApp[data-theme] body[data-workspace="metronome"]:not(.v6-layout) #workspaceTempoShortcut {color:var(--studio-metro-accent);background:var(--studio-metro-raised);border-color:var(--studio-metro-line);}
+html#renaxApp[data-theme] body[data-workspace="metronome"]:not(.v6-layout) #bpmDisplay {font-variant-numeric:tabular-nums;color:var(--studio-metro-accent);}
+html#renaxApp[data-theme] body[data-workspace="metronome"]:not(.v6-layout) .panel-visu>.visu-bottom {align-self:stretch;}
+html#renaxApp[data-theme] body[data-workspace="metronome"]:not(.v6-layout) #playBtn {--console-play-height:48px;min-height:48px;}
+/* A short landscape window is a two-column workstation even without V6 nodes.
+   The left controls can scroll; the ring remains entirely in the viewport. */
+@media(max-width:1100px) and (max-height:600px) and (orientation:landscape) {
+  html#renaxApp[data-theme] body[data-workspace="metronome"]:not(.v6-layout) .main-grid>.panel-visu {
+    --workspace-panel-display:grid;
+    --poly-landscape-rows:auto auto auto minmax(0,1fr);
+    --poly-landscape-columns:clamp(220px,41%,360px) minmax(0,1fr);
+    --studio-landscape-dial-row:1 / -1;
+    grid-template-columns:clamp(220px,41%,360px) minmax(0,1fr);
+    grid-template-rows:auto auto auto minmax(0,1fr);
+    grid-template-areas:"toolbar stage" "settings stage" "presets stage" ". stage";
+    gap:8px 12px;
+    overflow:auto;
+    min-height:0;
+    align-items:start;
+  }
+  html#renaxApp[data-theme] body[data-workspace="metronome"]:not(.v6-layout) .panel-visu>.visu-toolbar {grid-area:toolbar;min-width:0;width:100%;min-height:0;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"]:not(.v6-layout) .panel-visu>#workspaceControls {grid-area:settings;min-height:0;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"]:not(.v6-layout) .panel-visu>#workspacePresetBar {grid-area:presets;margin:0;min-height:0;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"]:not(.v6-layout) .panel-visu>.sequencer-wrapper {grid-area:stage;min-height:0;align-self:stretch;height:100%;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"]:not(.v6-layout) .panel-visu.score-view {
+    --poly-landscape-columns:minmax(0,1.4fr) minmax(0,1fr);
+    --poly-landscape-rows:auto auto minmax(0,1fr);
+    --studio-landscape-dial-row:3;
+    --studio-landscape-dial-column:1 / -1;
+    grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);
+    grid-template-rows:auto auto minmax(0,1fr);
+    grid-template-areas:"toolbar settings" ". presets" "stage stage";
+  }
+  html#renaxApp[data-theme] body[data-workspace="metronome"]:not(.v6-layout) .panel-visu.score-view>#workspaceControls {grid-column:2;grid-row:1;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"]:not(.v6-layout) .panel-visu.score-view>#workspacePresetBar {grid-column:2;grid-row:2;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"]:not(.v6-layout) #workspaceControls .workspace-controls-grid {grid-template-columns:minmax(0,1fr);gap:8px;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"]:not(.v6-layout) #workspaceControls .workspace-controls-grid .workspace-tempo-group {padding-right:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
+  html#renaxApp[data-theme] body[data-workspace="metronome"]:not(.v6-layout) #workspaceControls .workspace-controls-grid .workspace-tempo-group>label {grid-column:1/-1;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"]:not(.v6-layout) #workspaceControls .workspace-controls-grid #tapBtn {position:static;width:100%;min-width:0;grid-column:2;grid-row:2;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"]:not(.v6-layout) #workspaceControls .workspace-controls-grid .tempo-slider-row {grid-column:1/-1;}
+}
+@media(prefers-reduced-motion:no-preference) {
+  html#renaxApp[data-theme] body[data-workspace="metronome"] .console-quick button {transition:transform 140ms ease;}
+  html#renaxApp[data-theme] body[data-workspace="metronome"] .console-quick button:active {transform:scale(.97);}
+}
+@media(prefers-reduced-motion:reduce) {
+  html#renaxApp[data-theme] body[data-workspace="metronome"] .console-quick button {transition:none;}
+}

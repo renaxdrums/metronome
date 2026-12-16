@@ -2,10 +2,10 @@
    kept in place and inert while hidden, preserving their in-memory models. */
 html#renaxApp[data-tool='home']
   body
-  > :is(#workspaceNav, #workspaceMobileViews, #mobileTabs, .main-grid, footer),
+  > :is(#workspaceNav, #workspaceMobileViews, #mobileTabs, .studio-deck, .studio-workbar, .studio-options, .main-grid, footer),
 html#renaxApp[data-tool='tuner']
   body
-  > :is(#workspaceNav, #workspaceMobileViews, #mobileTabs, .main-grid, footer) {
+  > :is(#workspaceNav, #workspaceMobileViews, #mobileTabs, .studio-deck, .studio-workbar, .studio-options, .main-grid, footer) {
   visibility: hidden;
   position: fixed;
   pointer-events: none;

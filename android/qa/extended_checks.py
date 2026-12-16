@@ -24,7 +24,6 @@ def run_extended_checks(api, api_request, type_ascii):
 
     def tap_tempo():
         nav('metronome')
-        if not js('document.querySelector("#workspaceControls").open'):tap('#workspaceControls summary')
         js('(()=>{window.__qaTapTimes=[];window.__qaTapStart=()=>{window.__qaTapBefore=performance.now()};window.__qaTapListener=event=>__qaTapTimes.push({before:__qaTapBefore,processed:tapTimes.at(-1),after:performance.now(),trusted:event.isTrusted});tapBtn.addEventListener("click",__qaTapStart,true);tapBtn.addEventListener("click",__qaTapListener);return true})()')
         try:
             api_request('tapCss',selector='#tapBtn',count=4,intervalMs=250)
@@ -50,7 +49,6 @@ def run_extended_checks(api, api_request, type_ascii):
 
     def step_limits():
         nav('metronome');rows=[]
-        if not js('document.querySelector("#workspaceControls").open'):tap('#workspaceControls summary')
         for bpm,button,expected in [(2,'tempoDecrease',2),(2,'tempoIncrease',3),(999,'tempoIncrease',999),(999,'tempoDecrease',998)]:
             set_value('#bpmSlider',bpm,'input')
             disabled=js('document.querySelector('+json.dumps('#'+button)+').disabled')
@@ -64,22 +62,22 @@ def run_extended_checks(api, api_request, type_ascii):
         js('(()=>{window.__qaVolumeAnalyser=audioCtx.createAnalyser();__qaVolumeAnalyser.fftSize=4096;window.__qaVolumeSink=audioCtx.createMediaStreamDestination();__qaVolumeAnalyser.connect(__qaVolumeSink);getAudioMixDestination(audioCtx).connect(__qaVolumeAnalyser);window.__qaVolumeEvents=[];window.__qaVolumeClick=playClick;playClick=function(...args){__qaVolumeEvents.push({volume:masterVolume,bank:currentBank,time:args[1]});return __qaVolumeClick(...args)};return true})()')
         peaks=[]
         try:
-            for value in [0,80]:
+            for value in [0,100]:
                 set_value('#volumeSlider',value,'input')
                 js('(()=>{window.__qaVolumePeak=null;const data=new Float32Array(__qaVolumeAnalyser.fftSize),start=performance.now();let peak=0;const timer=setInterval(()=>{__qaVolumeAnalyser.getFloatTimeDomainData(data);if(performance.now()-start>300)for(const x of data)peak=Math.max(peak,Math.abs(x));if(performance.now()-start>900){clearInterval(timer);__qaVolumePeak=peak}},20);return true})()')
                 peak=wait('window.__qaVolumePeak',lambda x:x is not None);peaks.append({'volume':value,'peak':peak})
-            require(peaks[0]['peak']<1e-7 and peaks[1]['peak']>1e-5,'Volume control did not mute/unmute the audio output: '+str(peaks)+'; events='+str(js('__qaVolumeEvents')))
+            require(all(peak['peak']>1e-5 for peak in peaks) and all(event['volume']==1 for event in js('__qaVolumeEvents')),'Fixed master gain must remain audible, including legacy volume input: '+str(peaks)+'; events='+str(js('__qaVolumeEvents')))
             return peaks
         finally:
-            js('(()=>{getAudioMixDestination(audioCtx).disconnect(__qaVolumeAnalyser);__qaVolumeAnalyser.disconnect();__qaVolumeSink.stream.getTracks().forEach(t=>t.stop());playClick=__qaVolumeClick;return true})()');tap('#playBtn');wait('!isPlaying');set_value('#bpmSlider',120,'input');set_value('#volumeSlider',80,'input')
+            js('(()=>{getAudioMixDestination(audioCtx).disconnect(__qaVolumeAnalyser);__qaVolumeAnalyser.disconnect();__qaVolumeSink.stream.getTracks().forEach(t=>t.stop());playClick=__qaVolumeClick;return true})()');tap('#playBtn');wait('!isPlaying');set_value('#bpmSlider',120,'input');set_value('#volumeSlider',100,'input')
 
     def reset_undo():
-        nav('metronome');set_value('#volumeSlider',25,'input');time.sleep(.35);set_value('#volumeSlider',50,'input');time.sleep(.35)
-        tap('#undoBtn');wait('masterVolume',lambda x:abs(x-.25)<1e-8)
+        nav('metronome');set_value('#bpmSlider',126,'input');time.sleep(.35);set_value('#bpmSlider',174,'input');time.sleep(.35)
+        tap('#undoBtn');wait('tempo',lambda x:x==126);require(js('masterVolume')==1,'Undo must preserve fixed master gain')
         set_value('#activeNumerator',7);set_value('#activeDenominator',8);set_value('#measureCount',2)
         tap('#panicBtn');state=js('({playing:isPlaying,count:measures.length,n:measures[0].numerator,d:measures[0].denominator})')
         require(state=={'playing':False,'count':1,'n':4,'d':4},'Reset did not restore one 4/4 measure')
-        set_value('#volumeSlider',80,'input');return {'undo_restored_volume':.25,'reset':state}
+        set_value('#volumeSlider',100,'input');return {'undo_restored_tempo':126,'reset':state}
 
     def ensure_silent_controls():
         # Sequencer shows these controls directly. The optional collapse button
@@ -105,8 +103,8 @@ def run_extended_checks(api, api_request, type_ascii):
         nav('sequence')
         if js('document.body.dataset.mobilePane!=="seq"'):tap('#workspaceMobileViews [data-pane=seq]')
         require(not js('document.querySelector(".silent-section").hidden'),'Silent measures are absent from Sequencer')
-        ensure_silent_controls()
         if not js('silentModeEnabled'):tap('#silentToggle')
+        ensure_silent_controls()
         rows=[]
         for selector,field,start in [('#clickMeasureCount','clickMeasures',1),('#silentMeasureCount','silentMeasures',0)]:
             for value in range(start,33):
@@ -288,6 +286,7 @@ def run_extended_checks(api, api_request, type_ascii):
         nav('tracks');original=seed_tracks()
         try:
             js('RENAX_SONGS.restoreNavigation({pane:"songs",view:"playlist",profile:"qa-first",song:null})')
+            if js('document.body.dataset.mobilePane!=="seq"'):tap('#workspaceMobileViews [data-pane=seq]')
             api_request('dragCss',source='.song-playlist-card[data-song-id="Track QA A"] .song-open',target='.song-playlist-card[data-song-id="Track QA B"] .song-open')
             order=wait('RENAX_SONGS.library.profiles.find(p=>p.id==="qa-first").songs.map(s=>s.id)',lambda x:x==['Track QA B','Track QA A'])
             return {'native_long_press_and_drag':True,'result_order':order}
@@ -322,9 +321,9 @@ def run_extended_checks(api, api_request, type_ascii):
     def silent_audio():
         nav('sequence')
         if js('document.body.dataset.mobilePane!=="seq"'):tap('#workspaceMobileViews [data-pane=seq]')
+        if not js('silentModeEnabled'):tap('#silentToggle')
         ensure_silent_controls()
         set_value('#measureCount',1);set_value('#activeNumerator',2);set_value('#activeDenominator',4);set_value('#bpmSlider',300,'input')
-        if not js('silentModeEnabled'):tap('#silentToggle')
         set_value('#clickMeasureCount',1);set_value('#silentMeasureCount',1);set_value('#soundBank','clic')
         js('(()=>{window.__qaSilentCalls=[];window.__qaSilentClick=playClick;playClick=function(...args){__qaSilentCalls.push(args[1]);return __qaSilentClick(...args)};return true})()')
         try:
@@ -343,7 +342,8 @@ def run_extended_checks(api, api_request, type_ascii):
         nav('tracks');original=seed_tracks()
         try:
             js('(()=>{const l=JSON.parse(JSON.stringify(RENAX_SONGS.library)),s=l.profiles.find(p=>p.id==="qa-first").songs[0];s.sections=[{id:"qa-block-A",label:"Intro",count:1,measure:createMeasure(4,4,120)},{id:"qa-block-B",label:"Refrain",count:1,measure:createMeasure(4,4,120)}];RENAX_SONGS.replaceLibrary(l,true);RENAX_SONGS.restoreNavigation({pane:"songs",view:"detail",profile:"qa-first",song:s.id});return true})()')
-            api_request('dragCss',source='.song-section[data-section-id="qa-block-A"] .song-block-header',target='.song-section[data-section-id="qa-block-B"] .song-block-header')
+            if js('document.body.dataset.mobilePane!=="seq"'):tap('#workspaceMobileViews [data-pane=seq]')
+            api_request('dragCss',source='.song-section[data-section-id="qa-block-A"] .song-reorder-handle',target='.song-section[data-section-id="qa-block-B"] .song-reorder-handle')
             order=wait('RENAX_SONGS.library.profiles.find(p=>p.id==="qa-first").songs[0].sections.map(s=>s.id)',lambda x:x==['qa-block-B','qa-block-A'])
             return {'native_block_long_press_and_drag':True,'result_order':order}
         finally:restore_tracks(original)

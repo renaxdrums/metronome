@@ -24,6 +24,13 @@ const { start, save, openControls } = require('./audio-harness.cjs');
         await p.evaluate((theme) => (document.documentElement.dataset.theme = theme), theme);
         await openControls(p);
         await p.locator('#playBtn').click();
+        // Leave the native fullscreen window before resizing its emulated viewport.
+        await p.evaluate(async () => {
+          if (document.fullscreenElement) await document.exitFullscreen();
+        });
+        const cdp = await p.context().newCDPSession(p);
+        const { windowId } = await cdp.send('Browser.getWindowForTarget');
+        await cdp.send('Browser.setWindowBounds', { windowId, bounds: { windowState: 'normal' } });
         await p.setViewportSize({ width, height });
         await p.waitForTimeout(200);
         const state = await p.evaluate(() => {
@@ -32,7 +39,7 @@ const { start, save, openControls } = require('./audio-harness.cjs');
           return {
             dial: box('#sequencerContainer'),
             wrapper: box('.panel-visu .sequencer-wrapper'),
-            toolbar: box('.visu-toolbar'),
+            toolbar: box('.studio-deck'),
             controls: box('#workspaceControls'),
             footer: box('footer'),
             width: innerWidth,
@@ -44,7 +51,7 @@ const { start, save, openControls } = require('./audio-harness.cjs');
         });
         results.push({ theme, width, height, state });
         save('phone-rotation.json', results);
-        assert(state.playing && state.open);
+        assert(state.playing && !state.open);
         assert(state.dial.width >= Math.min(140, state.wrapper.height - 48), JSON.stringify(state));
         for (const child of [state.dial]) {
           assert(child.x >= state.wrapper.x && child.y >= state.wrapper.y);
@@ -52,21 +59,20 @@ const { start, save, openControls } = require('./audio-harness.cjs');
             child.right <= state.wrapper.right + 1 && child.bottom <= state.wrapper.bottom + 1,
           );
         }
-        assert(state.controls.y >= state.toolbar.bottom);
+        assert.equal(state.controls.height, 0);
         assert(state.footer.bottom <= state.height + 1);
         assert(state.scrollWidth <= state.width);
-        await p.locator('#volumeSlider').scrollIntoViewIfNeeded();
-        const volume = await p.locator('#volumeSlider').boundingBox();
-        assert(
-          volume.y >= state.controls.y && volume.y + volume.height <= state.controls.bottom + 1,
-        );
+        assert(!(await p.locator('#volumeSlider').isVisible()));
+        assert.equal(await p.evaluate(() => masterVolume), 1);
+        const fader = await p.locator('#tempoFader').boundingBox();
+        assert(fader.y >= state.toolbar.y && fader.y + fader.height <= state.toolbar.bottom + 1);
         const dir = process.env.TEST_OUTPUT_DIR || path.join(__dirname, 'results');
         fs.mkdirSync(dir, { recursive: true });
         await p.screenshot({ path: path.join(dir, `rotation-${theme}-${width}x${height}.png`) });
         await p.setViewportSize({ width: 390, height: 844 });
         await p.waitForTimeout(100);
         assert(
-          await p.evaluate(() => isPlaying && document.querySelector('#workspaceControls').open),
+          await p.evaluate(() => isPlaying && !document.querySelector('#workspaceControls').open),
         );
         await p.locator('#playBtn').click();
         await p.waitForFunction(() => !isPlaying);
@@ -74,7 +80,7 @@ const { start, save, openControls } = require('./audio-harness.cjs');
         await p.close();
       }
     }
-    // Controls are reparented into training parameters on touch screens.
+    // Shared controls remain in the same shell in training parameters.
     // Their theme must travel with them, in both disclosure states.
     for (const theme of ['dark', 'light', 'ivory']) {
       for (const viewport of [
@@ -89,7 +95,7 @@ const { start, save, openControls } = require('./audio-harness.cjs');
         }, theme);
         await openControls(p);
         const surface = () =>
-          p.locator('#workspaceControls').evaluate((element) => {
+          p.locator('.studio-deck').evaluate((element) => {
             const style = getComputedStyle(element);
             return {
               background: style.backgroundColor,
@@ -103,13 +109,12 @@ const { start, save, openControls } = require('./audio-harness.cjs');
         assert.equal(
           await p
             .locator('#workspaceControls')
-            .evaluate((e) => e.parentElement.classList.contains('panel-training')),
+            .evaluate((e) => e.parentElement.classList.contains('studio-options')),
           true,
         );
         for (const open of [false, true]) {
-          await p.locator('#workspaceControls').evaluate((e, value) => {
-            e.open = value;
-          }, open);
+          if ((await p.locator('#tempoRangePopup').isVisible()) !== open)
+            await p.locator('#tempoRangeTrigger').click();
           const actual = await surface();
           assert.deepEqual(
             actual,
@@ -118,11 +123,9 @@ const { start, save, openControls } = require('./audio-harness.cjs');
           );
           const dir = process.env.TEST_OUTPUT_DIR || path.join(__dirname, 'results');
           fs.mkdirSync(dir, { recursive: true });
-          await p
-            .locator('#workspaceControls')
-            .screenshot({
-              path: path.join(dir, `training-controls-${theme}-${viewport.width}-${open}.png`),
-            });
+          await p.locator('.studio-deck').screenshot({
+            path: path.join(dir, `training-controls-${theme}-${viewport.width}-${open}.png`),
+          });
         }
         await p.close();
       }

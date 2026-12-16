@@ -34,6 +34,14 @@ def wait(expression,predicate=bool,timeout=20):
  raise AssertionError('Timed out: '+expression+'; last='+str(last)[:400])
 def tap(selector,scroll=True):
  dismiss_launcher_boot_dialog()
+ # On compact screens the editor is an explicit second view. Open it through
+ # the same visible tab a person uses before sending a native touch gesture.
+ state=js('(()=>{const e=document.querySelector('+json.dumps(selector)+');if(!e)return null;const pane=e.closest(".panel-visu")?"visu":e.closest(".panel-training")?"training":e.closest(".panel-seq,#songsRoot")?"seq":null;return {visible:e.getClientRects().length>0,pane:pane||(["sequence","multi","tracks"].includes(document.body.dataset.workspace)?"seq":null),current:document.body.dataset.mobilePane}})()')
+ if state and not state['visible'] and state['pane'] and state['pane']!=state['current']:
+  button='#workspaceMobileViews [data-pane='+state['pane']+']'
+  if js('document.querySelector('+json.dumps(button)+')?.getClientRects().length>0'):
+   request('tapCss',selector=button,scroll=False)
+   wait('document.body.dataset.mobilePane',lambda x:x==state['pane'])
  request('tapCss',selector=selector,scroll=scroll,ack=selector in ('#playBtn','#trainBtn','#trainingVisualBtn','#mp3ExportDownload','#panicBtn'))
 def click(selector):return js('(()=>{const e=document.querySelector('+json.dumps(selector)+');if(!e)throw Error("Missing control");e.click();return true})()')
 def set_value(selector,value,event='change'):
@@ -51,8 +59,12 @@ def save_report():
  by_name={t['name']:t for t in results}
  for feature in matrix:
   expected=feature.get('required_tests',[])
-  if expected:feature['status']='pending' if any(name not in by_name for name in expected) else 'passed' if all(by_name[name]['status']=='passed' for name in expected) else 'failed'
- report={'android_api':api,'instrumentation_separate_from_release_apk':True,'physical_device_tested':False,'audible_output_and_bluetooth_tested':False,'all_expected_functions_validated':all(x['status'] in ['passed','not_offered_on_current_site'] for x in matrix),'function_matrix':matrix,'external_launcher_boot_dialogs':launcher_boot_dialogs,'tests':results}
+  if expected:
+   if any(name not in by_name for name in expected):feature['status']='not_run_in_api34_profile' if api=='34' else 'pending'
+   elif all(by_name[name]['status']=='passed' for name in expected):feature['status']='passed'
+   elif api=='36' and all(by_name[name]['status'] in ['passed','unsupported'] for name in expected):feature['status']='not_testable_headless'
+   else:feature['status']='failed'
+ report={'android_api':api,'coverage_profile':'api34_compatibility' if api=='34' else 'api36_headless_clock_limited' if api=='36' else 'full','instrumentation_separate_from_release_apk':True,'physical_device_tested':False,'audible_output_and_bluetooth_tested':False,'all_expected_functions_validated':all(x['status'] in ['passed','not_offered_on_current_site'] for x in matrix),'function_matrix':matrix,'external_launcher_boot_dialogs':launcher_boot_dialogs,'tests':results}
  (out/'native-report.json').write_text(json.dumps(report,indent=2,ensure_ascii=False))
  return report
 def check(name,fn):
@@ -129,14 +141,12 @@ def dismiss_launcher_boot_dialog(at_startup=False):
   if js('document.hasFocus()'):return
   request('resume')
   time.sleep(1)
- if at_startup:
-  # The launcher may have left the original activity without a focused window.
-  # Recreate it once before testing any controls. Preserve state mid-suite.
-  request('relaunch')
-  ready()
-  wait('document.hasFocus()',timeout=30)
-  return
- raise AssertionError('WebView did not regain focus after the emulator launcher dialog closed')
+ # An emulator launcher ANR can leave the activity permanently blurred, including
+ # its Web Audio clock. Recreate only after resume failed, before continuing QA.
+ request('relaunch')
+ ready()
+ wait('document.hasFocus()',timeout=30)
+ launcher_boot_dialogs[-1]['activity_relaunched']=True
 
 def wait_native_file(filename):
  deadline=time.monotonic()+10
@@ -189,7 +199,6 @@ def mode_play_stop(mode):
 
 def tempo_and_metric():
  nav('metronome')
- if not js('document.querySelector("#workspaceControls").open'):tap('#workspaceControls summary')
  set_value('#bpmSlider',137,'input');wait('Number(bpmSlider.value)',lambda x:x==137)
  tap('#tempoIncrease');wait('Number(bpmSlider.value)',lambda x:x==138)
  tap('#tempoDecrease');wait('Number(bpmSlider.value)',lambda x:x==137)
@@ -207,7 +216,7 @@ def banks():
  choices=[{'value':o['value'],'text':o['text']} for o in options if o['value']!='addLocalSamples']
  require(bool(choices),'No playable sound bank available')
  tested=[]
- set_value('#volumeSlider',80,'input')
+ set_value('#volumeSlider',100,'input')
  tap('#playBtn');wait('isPlaying')
  js('(()=>{window.__qaBankAnalyser=audioCtx.createAnalyser();__qaBankAnalyser.fftSize=4096;getAudioMixDestination(audioCtx).connect(__qaBankAnalyser);window.__qaBankCalls=[];window.__qaOriginalPlayClick=playClick;playClick=function(...args){__qaBankCalls.push(currentBank);return __qaOriginalPlayClick(...args)};return true})()')
  try:
@@ -291,6 +300,7 @@ def import_invalid_json():
  rows=[]
  for kind,payload in [('syntax','{invalid'),('schema','{"version":1,"profiles":"invalid"}'),('oversize',' '*5000001)]:
   nav('tracks');js('RENAX_SONGS.restoreNavigation({pane:"songs",view:"profile",profile:RENAX_SONGS.library.activeProfile,song:null})')
+  if js('document.body.dataset.mobilePane!=="seq"'):tap('#workspaceMobileViews [data-pane=seq]')
   wait('!!document.querySelector("#backup-local .song-actions button")')
   if js('!!document.querySelector("#backupAccount [aria-controls=backup-local]")&&document.querySelector("#backup-local").style.display==="none"'):click('#backupAccount [aria-controls=backup-local]')
   original=js('JSON.stringify(RENAX_SONGS.library)');stored=js('RENAX_STORAGE.read()')
@@ -343,7 +353,7 @@ def export_midi():
 
 def export_mp3():
  nav('tracks');js('RENAX_SONGS.restoreNavigation({pane:"songs",view:"playlist",profile:RENAX_SONGS.library.activeProfile,song:null})')
- set_value('#volumeSlider',80,'input')
+ set_value('#volumeSlider',100,'input')
  tap('#mp3ExportOpen');tap('#mp3ExportSave');wait_mp3_download(timeout=120)
  name=js('document.querySelector("#mp3ExportDownload").download');tap('#mp3ExportDownload');data=save_picker(name)
  require(len(data)>100 and (data.startswith(b'ID3') or data[0]==255),'Invalid MP3 output')
@@ -417,8 +427,9 @@ try:
  api=adb('shell','getprop','ro.build.version.sdk').stdout.decode().strip()
  # 1080 physical pixels at 480 dpi: a 360-CSS-pixel Android phone, not mdpi desktop geometry.
  meminfo=adb('shell','cat','/proc/meminfo').stdout.decode();memtotal=int(re.search(r'MemTotal:\s+(\d+)',meminfo).group(1))
- (out/'device-memory.json').write_text(json.dumps({'MemTotal_kB':memtotal,'requested_MB':6144}))
- require(memtotal>5*1024*1024,'Emulator did not allocate the intended 6 GB RAM: '+str(memtotal)+' kB')
+ requested_mb=4096 if api=='34' else 6144
+ (out/'device-memory.json').write_text(json.dumps({'MemTotal_kB':memtotal,'requested_MB':requested_mb}))
+ require(memtotal>(requested_mb-1024)*1024,'Emulator did not allocate the intended '+str(requested_mb)+' MB RAM: '+str(memtotal)+' kB')
  adb('shell','wm','density','480')
  adb('install','--no-incremental','-r',out/'app.apk');adb('install','--no-incremental','-r',out/'probe.apk')
  adb('logcat','-c')
@@ -433,7 +444,7 @@ try:
  request('rotate',landscape=False);wait('innerWidth<innerHeight')
  check('tempo_and_7_8_metric',tempo_and_metric)
  voice_api=(js,wait,tap,nav,set_value,check,require)
- run_control_checks(voice_api)
+ run_control_checks(voice_api,api)
  run_extended_checks(voice_api,request,type_ascii)
  run_voice_checks(voice_api)
  check('every_sound_bank_scheduled_and_output_signal',banks)
@@ -441,6 +452,9 @@ try:
  for mode in ['polyrhythm','training','sequence','multi']:
   check('native_play_stop_'+mode,lambda mode=mode:mode_play_stop(mode))
  check('three_themes_five_languages',preferences)
+ if api=='34':
+  print('API 34 visual and musical-control compatibility profile complete; exhaustive export and persistence checks run on API 35',flush=True)
+  sys.exit(0)
  check('sequence_add_remove_measure',add_sequence)
  check('multitrack_add_track',add_multitrack)
  check('track_create_add_section',create_track)

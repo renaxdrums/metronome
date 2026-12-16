@@ -59,39 +59,46 @@
   <link rel="stylesheet" href="song-entry.css?v=74acde869b30">
   <link rel="stylesheet" href="navigation-index.css?v=25ac1351d39f">
 <link rel="stylesheet" href="entry-05.css?v=659916c270da">
-  <link rel="stylesheet" href="mobile-landscape.css?v=baa6ad0be48e">
-  <link rel="stylesheet" href="training-modes.css?v=b31c7920a18b">
+  <link rel="stylesheet" href="mobile-landscape.css?v=c868ebfcb04f">
+  <link rel="stylesheet" href="training-modes.css?v=051d5eecf218">
   <link rel="stylesheet" href="rhythm-score.css?v=89af9ee15313">
 
 <link rel="stylesheet" href="entry-06.css?v=7ae7e31d68e0">
 
 <link rel="stylesheet" href="entry-07.css?v=463aca5615bf">
 
-<link id="sequence-edit-transport" rel="stylesheet" href="entry-sequence-edit-transport.css?v=0006ed9c829d">
+<link id="sequence-edit-transport" rel="stylesheet" href="entry-sequence-edit-transport.css?v=a9ba420e34a1">
 <link rel="stylesheet" href="sequence-parallel.css?v=d94e8e846784">
 <link rel="stylesheet" href="entry-09.css?v=a66a57940143"><link id="circular-view-legend" rel="stylesheet" href="entry-circular-view-legend.css?v=b7784e722d76"><link rel="stylesheet" href="entry-11.css?v=a9bea4c245c7">
 <link rel="stylesheet" href="entry-12.css?v=5956b2c2f6c4">
 <link rel="stylesheet" href="multi-metronome.css?v=6bf342538e67">
-  <link rel="stylesheet" href="workspace-layout.css?v=866b4fae4c92">
+  <link rel="stylesheet" href="workspace-layout.css?v=8210fcd96237">
 <link rel="stylesheet" href="pro-interface.css?v=58585adca440">
-<link rel="stylesheet" href="console-theme.css?v=b51cf95e263b">
-<link rel="stylesheet" href="entry-13.css?v=20b69b1b6a58"><link id="appearance-theme" rel="stylesheet" href="appearance-theme.css?v=b519ea612c4b">
+<link rel="stylesheet" href="console-theme.css?v=fad47d849a25">
+<link rel="stylesheet" href="entry-13.css?v=a9f6e8b2aa30"><link id="appearance-theme" rel="stylesheet" href="appearance-theme.css?v=1861af22452d">
 <link id="light-readability20" rel="stylesheet" href="entry-light-readability20.css?v=f6b6aafc402d">
 <link id="settings-palette24" rel="stylesheet" href="entry-settings-palette24.css?v=86c3933cfed1">
 <link id="intro-startup25" rel="stylesheet" href="entry-intro-startup25.css?v=5217a211472f">
 <link id="opaque-navigation26" rel="stylesheet" href="entry-opaque-navigation26.css?v=4c1db5455486">
 
 <link id="tap-tempo-fit27" rel="stylesheet" href="entry-tap-tempo-fit27.css?v=8cb373b8ee99">
-<link rel="stylesheet" href="ivory-theme.css?v=254fa9617d84">
-<link rel="stylesheet" href="renax-pulse-ivory.css?v=bef5dd9dbbe1">
+<link rel="stylesheet" href="ivory-theme.css?v=bf5d0bc6d51e">
+<link rel="stylesheet" href="renax-pulse-ivory.css?v=6a231f0ecb4f">
 <link id="beat-hover45" rel="stylesheet" href="entry-beat-hover45.css?v=b5cd61a9099f"><link rel="stylesheet" href="accessibility.css?v=0d0e695a10ba">
 <link rel="stylesheet" href="kern-intro.css?v=5e2e8530cd7c">
-<link rel="stylesheet" href="avant-garde-theme.css?v=f74744de1bf5">
-<link rel="stylesheet" href="musician-tools.css?v=375776c63dfb">
-<link rel="stylesheet" href="tuner-interface.css?v=6d818b206138">
-<link rel="stylesheet" href="poly-layout.css?v=4b53ae5e2629">
-<link rel="stylesheet" href="tuner-fit.css?v=595254bcedb6">
+<link rel="stylesheet" href="avant-garde-theme.css?v=9bf338598e19">
+<link rel="stylesheet" href="musician-tools.css?v=666ef37403c5">
+<link rel="stylesheet" href="tuner-interface.css?v=8390555c7d44">
+<link rel="stylesheet" href="poly-layout.css?v=988f36b2a56d">
+<link rel="stylesheet" href="tuner-fit.css?v=773eda70a9e4">
 <link rel="stylesheet" href="header-pro-layout.css?v=443dbba510e4">
+<link rel="stylesheet" href="mobile-console.css?v=7d9e55340488">
+<link rel="stylesheet" href="studio-polyrhythm.css?v=6c9c21b6d923">
+<link rel="stylesheet" href="studio-training.css?v=a489aa2769f5">
+<link rel="stylesheet" href="studio-sequence.css?v=6c3c84d1f7e9">
+<link rel="stylesheet" href="studio-multi.css?v=2ddca5953486">
+<link rel="stylesheet" href="studio-tracks.css?v=9ee652a09f14">
+<link rel="stylesheet" href="studio-system.css?v=1c16b718a4b1">
 </head>
 <body>
 <div id="renaxArrival" aria-hidden="true" data-no-translate>
@@ -136,8 +143,7 @@
       <div class="control-group">
         <label><svg class="orange-ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 20h10L14 4h-4L7 20Z M12 16l6-9 M9 20v-3h6v3"/></svg>Tempo (noire)</label>
         <div class="tempo-display" id="bpmDisplay">120 <span>BPM</span></div>
-        <div class="tempo-slider-row"><button type="button" id="tempoDecrease" class="tempo-step-button" aria-label="Diminuer le tempo de 1 BPM"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><input type="range" id="bpmSlider" min="2" max="999" value="120" hidden><input type="range" id="tempoFader" min="0" max="10000" step="1" value="4400" aria-label="Tempo" aria-valuetext="120 BPM"><button type="button" id="tempoIncrease" class="tempo-step-button" aria-label="Augmenter le tempo de 1 BPM"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button></div>
-        <button type="button" id="tempoRangeExtend" class="tempo-range-extend" aria-pressed="false" aria-label="Étendre la plage du fader de 2 à 999 BPM" title="Plage habituelle : 2 à 250 BPM">Étendre à 999 BPM</button>
+        <div class="tempo-slider-row"><button type="button" id="tempoDecrease" class="tempo-step-button" aria-label="Diminuer le tempo de 1 BPM"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><input type="range" id="bpmSlider" min="2" max="999" value="120" hidden><input type="range" id="tempoFader" min="0" max="10000" step="1" value="4400" aria-label="Tempo" aria-valuetext="120 BPM"><button type="button" id="tempoIncrease" class="tempo-step-button" aria-label="Augmenter le tempo de 1 BPM"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button><div class="tempo-range-anchor"><button type="button" id="tempoRangeTrigger" aria-controls="tempoRangePopup" aria-expanded="false" aria-label="Plage du fader : 2 à 250 BPM" title="Modifier la plage du fader"><span>250</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg></button><div id="tempoRangePopup" hidden><button type="button" id="tempoRangeExtend" class="tempo-range-extend" aria-pressed="false">Étendre à 999 BPM</button></div></div></div>
         <button class="tap-tempo-btn notranslate" translate="no" data-no-translate id="tapBtn" type="button">
           <span><svg class="orange-ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 13V5a2 2 0 0 1 4 0v7l3-1 4 3-2 7H9l-5-7a2 2 0 0 1 3-2l2 1Z"/></svg>TAP TEMPO</span>
           <span class="key-hint">T / NUM 0</span>
@@ -157,11 +163,11 @@
         </select>
       </div>
 
-      <div class="control-group">
+      <div class="control-group" hidden inert>
         <label for="volumeSlider">Volume</label>
         <div class="volume-row">
-          <input type="range" id="volumeSlider" aria-label="Volume" min="0" max="100" value="80">
-          <span class="volume-value" id="volumeValue">80%</span>
+          <input type="range" id="volumeSlider" aria-label="Volume" min="0" max="100" value="100" disabled>
+          <span class="volume-value" id="volumeValue">100%</span>
         </div>
       </div>
 
@@ -396,36 +402,37 @@
       <aside class="tuner-controls" aria-label="Réglages de l’accordeur">
         <div class="tuner-instrument-control"><label for="tunerInstrument"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v7a4 4 0 0 0 8 0V3M12 14v7M5 5h3m8 0h3"/></svg>Instrument / accordage</label><select id="tunerInstrument"></select></div>
         <div class="tuner-target"><label for="tunerTarget"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><ellipse cx="6" cy="18" rx="3" ry="2"/></svg>Note cible</label><select id="tunerTarget"><option value="auto">Détection automatique</option></select></div>
-        <div class="tuner-context"><p id="tunerSummary">Chromatique · La4 = 440,0 Hz · Tempérament égal</p></div>
+        <div class="tuner-secondary-controls">
+        <div class="tuner-context"><label for="tunerReferenceQuick">Diapason · La4 (Hz)</label><button id="tunerReferenceQuick" type="button" aria-haspopup="dialog" aria-controls="tunerSettingsDialog" aria-expanded="false"><span class="tuner-reference-values"><span id="tunerSummary">440,0 Hz</span><span id="tunerTemperamentSummary">Tempérament égal</span></span><span class="tuner-reference-chevron" aria-hidden="true"></span></button></div>
+        <div class="tuner-panel-tools"><button id="tunerTone" type="button" aria-pressed="false" title="Écouter la référence">Écouter la référence</button><button id="tunerSettingsOpen" class="tuner-settings-open" type="button" aria-haspopup="dialog" aria-controls="tunerSettingsDialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg><span>Réglages</span></button></div>
+        </div>
         <div id="tunerStrings" class="tuner-strings" role="group" aria-label="Cordes cibles"></div>
       </aside>
       <section class="tuner-measurement" aria-label="Mesure de la justesse">
-        <div class="tuner-panel-tools"><button id="tunerTone" type="button" aria-pressed="false" title="Écouter la référence">Écouter la référence</button><button id="tunerSettingsOpen" class="tuner-settings-open" type="button" aria-haspopup="dialog" aria-controls="tunerSettingsDialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg><span>Réglages</span></button></div>
-        <div class="tuner-measurement-head"><span>Diapason</span><span id="tunerSignal" class="tuner-signal-accessible">Microphone arrêté</span></div>
+        <div class="tuner-measurement-head"><span id="tunerSignal">Microphone arrêté</span><span id="tunerToleranceReadout" title="Tolérance de justesse (cents)">±2 cents</span></div>
         <div class="tuner-dial">
-            <svg class="tuner-meter" viewBox="0 0 360 206" role="img" aria-labelledby="tunerMeterTitle">
+            <svg class="tuner-meter" viewBox="0 0 360 330" role="img" aria-labelledby="tunerMeterTitle">
               <title id="tunerMeterTitle">Écart de moins 50 à plus 50 cents</title>
-              <defs><linearGradient id="tunerColorGradient" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#e95151"/><stop offset="22%" stop-color="#ff8a33"/><stop offset="38%" stop-color="#e8cf45"/><stop offset="50%" stop-color="#32bd70"/><stop offset="62%" stop-color="#e8cf45"/><stop offset="78%" stop-color="#ff8a33"/><stop offset="100%" stop-color="#e95151"/></linearGradient></defs>
-              <path class="tuner-dial-track" d="M48 164A132 132 0 0 1 312 164"/>
-              <path class="tuner-color-band" d="M48 164A132 132 0 0 1 312 164" pathLength="100"/>
-              <path class="tuner-dial-grave" d="M54.5 123.2A132 132 0 0 1 120.1 46.4"/>
-              <path class="tuner-dial-aigu" d="M239.9 46.4A132 132 0 0 1 305.5 123.2"/>
-              <path id="tunerToleranceBand" class="tuner-center-zone" d="M48 164A132 132 0 0 1 312 164" pathLength="100" stroke-dasharray="0 48 4 48"/>
-              <path class="tuner-meter-axis" d="M72.0 164.0L56.0 164.0 M66.4 146.0L57.5 144.6 M70.6 128.5L62.1 125.7 M77.5 111.8L69.5 107.7 M87.0 96.4L79.7 91.1 M103.6 87.6L92.3 76.3 M112.4 71.0L107.1 63.7 M127.8 61.5L123.7 53.5 M144.5 54.6L141.7 46.1 M162.0 50.4L160.6 41.5 M180.0 56.0L180.0 40.0 M198.0 50.4L199.4 41.5 M215.5 54.6L218.3 46.1 M232.2 61.5L236.3 53.5 M247.6 71.0L252.9 63.7 M256.4 87.6L267.7 76.3 M273.0 96.4L280.3 91.1 M282.5 111.8L290.5 107.7 M289.4 128.5L297.9 125.7 M293.6 146.0L302.5 144.6 M288.0 164.0L304.0 164.0"/>
-              <g class="tuner-meter-labels"><text x="48" y="186">−50</text><text x="180" y="19">0</text><text x="312" y="186">+50</text></g>
+              <path class="tuner-dial-track" d="M79.68 270.33 A135 135 0 1 1 280.32 270.33"/>
+              <path class="tuner-dial-grave" d="M79.68 270.33 A135 135 0 0 1 167.58 45.57"/>
+              <path class="tuner-dial-aigu" d="M192.42 45.57 A135 135 0 0 1 280.32 270.33"/>
+              <path id="tunerToleranceBand" class="tuner-center-zone" d="M79.68 270.33 A135 135 0 1 1 280.32 270.33" pathLength="100" stroke-dasharray="0 48 4 48"/>
+              <path class="tuner-meter-axis" d="M84.88 265.65L94.54 256.95 M67.83 241.66L73.09 238.77 M56.72 214.42L62.49 212.81 M52.11 185.36L58.11 185.11 M54.27 156.02L60.16 157.14 M63.07 127.94L74.94 133.23 M78.04 102.61L82.82 106.24 M98.41 81.37L102.23 86.00 M123.09 65.35L125.75 70.72 M150.77 55.38L152.14 61.22 M180.00 52.00L180.00 65.00 M209.23 55.38L207.86 61.22 M236.91 65.35L234.25 70.72 M261.59 81.37L257.77 86.00 M281.96 102.61L277.18 106.24 M296.93 127.94L285.06 133.23 M305.73 156.02L299.84 157.14 M307.89 185.36L301.89 185.11 M303.28 214.42L297.51 212.81 M292.17 241.66L286.91 238.77 M275.12 265.65L265.46 256.95"/>
+              <g class="tuner-meter-labels"><text x="66.30" y="282.38">−50</text><text x="40.23" y="117.77">−25</text><text x="180.00" y="27.00">0</text><text x="319.77" y="117.77">+25</text><text x="293.70" y="282.38">+50</text></g>
               <g id="tunerNeedle" visibility="hidden">
-                <path class="tuner-needle-trail" d="M180 62V34"/>
-                <path class="tuner-needle-line" d="M180 62V34"/>
+                <path class="tuner-needle-trail" d="M180 64V40"/>
+                <path class="tuner-needle-line" d="M180 64V40"/>
+                <circle class="tuner-needle-dot" cx="180" cy="40" r="3.5"/>
               </g>
-
             </svg>
           <div class="tuner-identity">
             <div id="tunerIdle" class="tuner-dial-idle"><span class="tuner-dial-ready">Prêt à accorder</span><span class="tuner-dial-listening">En écoute</span></div>
             <div id="tunerReading" class="tuner-note-row" hidden><output id="tunerNote" aria-live="off" data-no-translate aria-label="Note détectée">—</output><output id="tunerFrequency" aria-live="off" data-no-translate aria-label="Fréquence mesurée">— Hz</output></div>
+            <output id="tunerCents" aria-live="off" data-no-translate aria-label="Écart à la note cible" hidden>— cents</output>
           </div>
         </div>
         <div class="tuner-direction"><span>Plus grave</span><span>Plus aigu</span></div>
-        <div class="tuner-result"><output id="tunerCents" aria-live="off" data-no-translate aria-label="Écart à la note cible" hidden>— cents</output><p id="tunerStatus" role="status"></p></div>
+        <div class="tuner-result"><p id="tunerStatus" role="status"></p></div>
         <div id="tunerStrobe" class="tuner-strobe" role="img" aria-label="Indicateur de dérive de hauteur"><div></div></div>
         <div class="tuner-transport"><button type="button" id="tunerListen" class="tuner-primary" aria-pressed="false">Activer le microphone</button></div>
 
@@ -459,12 +466,12 @@
 
   <script src="ui-feedback.js?v=eae7d41e1fb6"></script>
 <script src="numbox-controls.js?v=f8254cc747d7"></script>
-  <script src="metronome-audio.js?v=8d81b23038ca"></script>
+  <script src="metronome-audio.js?v=120ff52d3cfb"></script>
   <script src="sequence-parallel.js?v=b1f30a8b0ef6"></script>
   <script src="metronome-core.js?v=a64cffa6f8e7"></script>
   <link rel="stylesheet" href="playback-support.css?v=87b2fe9d2986">
   <script src="playback-support.js?v=906fd4c12e7e"></script>
-  <script src="metronome-transport.js?v=3c05600ae166"></script>
+  <script src="metronome-transport.js?v=db6f65549e36"></script>
   <script src="pro-sound-bank.js?v=e61a6f72dcfe"></script>
 <script>/* Start with Metroclic on a fresh load; saved sound order is restored separately. */
 (()=>{const menu=document.getElementById("soundBank"),first=menu.querySelector('option[value="userMetroclic"]');if(first){menu.prepend(first);menu.value="userMetroclic";currentBank="userMetroclic";numboxWidgets.get(menu)?.rebuild();}})();
@@ -475,7 +482,7 @@
 <script src="local-backup.js?v=6fb6848845c2"></script>
   <script src="amorce-song.js?v=8ce54d637c8f"></script>
   <script src="song-tempo-ramp.js?v=482b1f3317b1"></script>
-  <script src="songs-index2.js?v=4b5010b3c30e"></script>
+  <script src="songs-index2.js?v=2110814c8be4"></script>
   <script type="module" src="cloud-backup.js?v=36ef77f33073"></script>
   <script type="module" src="playlist-sharing.js?v=5364843a9a26"></script>
   <script>
@@ -497,7 +504,7 @@
     })();
   </script>
   <script src="midi-export.js?v=2821c3234a7b"></script>
-  <script src="song-export.js?v=6bccbd1e08d1"></script>
+  <script src="song-export.js?v=83dec2ddb99e"></script>
 
   <script>
   (() => {
@@ -548,12 +555,12 @@
   })();
   </script>
   <script src="settings-accessibility.js?v=85f5e2af8fb1"></script>
-<script src="training-modes.js?v=b3c6764d961f"></script>
+<script src="training-modes.js?v=597e867c50de"></script>
   <script src="training-numbox.js?v=5464fb23be6c"></script>
   <script src="compact-controls.js?v=7546f0285644"></script>
   <script src="navigation-history.js?v=157c31114aa0"></script>
   <script src="rhythm-score.js?v=e3f571b1fa5a"></script>
-  <script src="edit-history.js?v=68b0e9c797a6"></script>
+  <script src="edit-history.js?v=5fd6b11e7d99"></script>
 <script>
 (()=>{const sync=()=>{const playing=playBtn.classList.contains('btn-cyan');const raw=playBtn.textContent.trim();const label=playing?'Stop':(!raw||/^(start|play)$/i.test(raw)?'Play':raw);if(/^(start|play)$/i.test(raw)&&raw!==label)playBtn.textContent=label;playBtn.dataset.transportLabel=label;playBtn.setAttribute('aria-label',label);playBtn.title=label;playBtn.setAttribute('aria-pressed',String(playing));};sync();new MutationObserver(sync).observe(playBtn,{childList:true,attributes:true,attributeFilter:['class']});})();
 </script>
@@ -565,7 +572,14 @@ decrease.addEventListener('click',()=>adjust(-1));increase.addEventListener('cli
 new MutationObserver(sync).observe(bpmDisplay,{childList:true});new MutationObserver(sync).observe(bpmSlider,{attributes:true,attributeFilter:['disabled']});new MutationObserver(sync).observe(trainBtn,{attributes:true,attributeFilter:['aria-pressed','class']});sync();
 })();</script><script>(()=>{
 const fader=document.getElementById('tempoFader'),rangeButton=document.getElementById('tempoRangeExtend');
+const rangeTrigger=document.getElementById('tempoRangeTrigger'),rangePopup=document.getElementById('tempoRangePopup');
 let activePointer=null,extended=false;
+function showRange(open){rangePopup.hidden=!open;rangeTrigger.setAttribute('aria-expanded',String(open));}
+function offerExtension(){if(!extended&&!fader.disabled&&Number(bpmSlider.value)===250)showRange(true);}
+rangeTrigger.addEventListener('click',()=>showRange(rangePopup.hidden));
+document.addEventListener('pointerdown',event=>{if(!event.target.closest('.tempo-range-anchor,#tempoFader'))showRange(false);},true);
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!rangePopup.hidden){event.preventDefault();showRange(false);rangeTrigger.focus({preventScroll:true});}},true);
+new MutationObserver(()=>showRange(false)).observe(document.body,{attributes:true,attributeFilter:['data-workspace','data-mobile-pane']});
 const maxFaderTempo=()=>extended?999:250;
 function positionToTempo(position){const p=Math.max(0,Math.min(10000,Number(position)));return Math.round(2+p/10000*(maxFaderTempo()-2));}
 function tempoToPosition(bpm){const t=Math.max(2,Math.min(maxFaderTempo(),Number(bpm)));return Math.round((t-2)/(maxFaderTempo()-2)*10000);}
@@ -575,7 +589,10 @@ function sync(){
  if(locked)activePointer=null;
  if(activePointer===null)fader.value=String(tempoToPosition(bpm));
  fader.disabled=locked;
- rangeButton.disabled=locked;
+ rangeButton.disabled=locked;rangeTrigger.disabled=locked;
+ if(locked)showRange(false);
+ rangeTrigger.querySelector('span').textContent=String(maxFaderTempo());
+ rangeTrigger.setAttribute('aria-label','Plage du fader : 2 à '+maxFaderTempo()+' BPM');
  rangeButton.setAttribute('aria-pressed',String(extended));
  rangeButton.textContent=extended?'Réduire à 250 BPM':'Étendre à 999 BPM';
  rangeButton.setAttribute('aria-label',rangeButton.textContent);
@@ -591,6 +608,7 @@ function setTempo(bpm){
 rangeButton.addEventListener('click',()=>{
  if(training.engaged||bpmSlider.disabled)return;
  activePointer=null;
+ showRange(false);
  extended=!extended;
  if(!extended&&Number(bpmSlider.value)>250)setTempo(250);
  sync();
@@ -600,23 +618,23 @@ rangeButton.addEventListener('click',()=>{
 fader.addEventListener('input',()=>setTempo(positionToTempo(fader.value)));
 // Preserve the native thumb position during drags, even between integer BPM values.
 fader.addEventListener('pointerdown',event=>{if(event.isPrimary&&event.button===0&&!fader.disabled)activePointer=event.pointerId;});
-function finishDrag(event){if(activePointer!==null&&(!event||event.pointerId===activePointer)){activePointer=null;sync();}}
+function finishDrag(event){if(activePointer!==null&&(!event||event.pointerId===activePointer)){activePointer=null;sync();if(event?.type==='pointerup')offerExtension();}}
 window.addEventListener('pointerup',finishDrag);window.addEventListener('pointercancel',finishDrag);window.addEventListener('blur',()=>finishDrag());
-fader.addEventListener('keydown',event=>{const delta={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageDown:-10,PageUp:10}[event.key];if(delta!==undefined||event.key==='Home'||event.key==='End'){event.preventDefault();setTempo(event.key==='Home'?2:event.key==='End'?maxFaderTempo():Number(bpmSlider.value)+delta);}});
+fader.addEventListener('keydown',event=>{const delta={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageDown:-10,PageUp:10}[event.key];if(delta!==undefined||event.key==='Home'||event.key==='End'){event.preventDefault();setTempo(event.key==='Home'?2:event.key==='End'?maxFaderTempo():Math.min(maxFaderTempo(),Number(bpmSlider.value)+delta));offerExtension();}});
 bpmSlider.addEventListener('input',sync);bpmSlider.addEventListener('change',sync);
 new MutationObserver(sync).observe(bpmDisplay,{childList:true});new MutationObserver(sync).observe(bpmSlider,{attributes:true,attributeFilter:['disabled']});sync();
 })();</script>
 <script src="multi-clock.js?v=200171f7f4fd"></script>
 <script src="multi-metronome.js?v=f7775fd21100"></script>
 <script src="offline-cache.js?v=f41c06ec6200"></script>
-<script src="interface-translations.js?v=c611106c4797"></script>
+<script src="interface-translations.js?v=9ad0b48d77f4"></script>
 <script src="vendor/i18next-25.6.0.js?v=6077ce0b0640"></script>
-<script src="interface-locales.js?v=afc452e856ed"></script>
+<script src="interface-locales.js?v=ee62ed85cdca"></script>
 <link rel="stylesheet" href="interface-language.css?v=3995c298df9e">
 <script src="interface-language.js?v=291439ae445e"></script>
-<script src="workspace-layout.js?v=5749fc26b90d"></script>
-<script src="header-pro-layout.js?v=1f77cfcf81e8"></script>
-<script type="module" src="musician-tools.mjs?v=c16764a7017b"></script>
+<script src="workspace-layout.js?v=4a1ee59d6c1c"></script>
+<script src="header-pro-layout.js?v=846f55f40f2c"></script>
+<script type="module" src="musician-tools.mjs?v=78971960685a"></script>
 <script src="avant-garde-motion.js?v=502d1d826916"></script>
 <!-- Wave visuelle pendant la lecture désactivée à la demande ; intro conservée. -->
 <script src="header-wave.js?v=798a129a814c"></script>
@@ -670,4 +688,5 @@ apply(root.dataset.selectedTheme||root.dataset.theme);
 </script>
 </body>
 </html>
+
 

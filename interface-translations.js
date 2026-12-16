@@ -1,6 +1,7 @@
 /* Offline French/English interface resources. */
 window.RENAX_TRANSLATIONS = Object.freeze({
   "legacy": {
+"Choisir un track":"Choose a track",
 "Utiliser cet accordage":"Use this tuning",
 "Utiliser le tempérament personnalisé":"Use custom temperament",
 "Jouez une note à la fois, près du microphone. L’analyse reste sur cet appareil. Le microphone est coupé en quittant cet espace.":"Play one note at a time near the microphone. Analysis stays on this device. The microphone stops when you leave this workspace.",
@@ -259,6 +260,8 @@ window.RENAX_TRANSLATIONS = Object.freeze({
     "Vue métronome circulaire": "Circular metronome view",
     "Vue partition": "Notation view",
     "Vue de visualisation": "Display mode",
+    "Redimensionner les panneaux": "Resize panels",
+    "Glisser pour redimensionner · double-clic pour réinitialiser": "Drag to resize · double-click to reset",
     "Mode de fonctionnement": "Mode",
     "Outils de partition": "Notation tools",
     "Durées : simples en haut, pointées en bas": "Note values: standard above, dotted below",

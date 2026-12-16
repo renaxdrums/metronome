@@ -295,13 +295,17 @@ const { start } = require('./audio-harness.cjs');
               .getBoundingClientRect(),
             h = document.getElementById('rhythmScore').getBoundingClientRect(),
             menu = document.querySelector('#rhythmEditor').getBoundingClientRect(),
-            icons = document.getElementById('scoreViewSwitch').getBoundingClientRect();
+            head = document.querySelector('.studio-stage-head').getBoundingClientRect(),
+            panel = document.querySelector('.panel-visu').getBoundingClientRect();
           return (
             s.bottom <= h.bottom + 1 &&
-            menu.left >= icons.right &&
-            Math.abs(menu.top - icons.top) < 2
+            menu.top >= head.bottom - 1 &&
+            menu.bottom <= h.top + 1 &&
+            menu.left >= panel.left - 1 &&
+            menu.right <= panel.right + 1
           );
         }),
+        'Notation toolbar must occupy its own row between the instrument header and score',
       );
       assert(
         await page.evaluate(

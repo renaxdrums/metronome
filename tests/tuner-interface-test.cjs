@@ -45,6 +45,17 @@ fs.writeFileSync(wav, data);
     assert.equal(await p.locator('#toolHome').count(), 0);
     assert.equal(await p.locator('#toolHomeLink').count(), 0);
     assert(await p.locator('#workspaceNav').isVisible());
+    const tapLayout = await p.evaluate(() => {
+      const tap = document.querySelector('#tapBtn');
+      const sound = document.querySelector('.control-group:has(#soundBank)');
+      const a = tap.getBoundingClientRect(), b = sound.getBoundingClientRect();
+      return { unique: document.querySelectorAll('#tapBtn').length, right: a.left >= b.right,
+        height: a.height, width: a.width, fieldHeight: sound.querySelector('.numbox-button').getBoundingClientRect().height };
+    });
+    assert.equal(tapLayout.unique, 1);
+    assert(tapLayout.right && tapLayout.height > tapLayout.fieldHeight && tapLayout.width >= 128,
+      JSON.stringify(tapLayout));
+
     for (const theme of ['dark', 'light', 'ivory', 'avant']) {
       await p.evaluate(
         (value) => document.querySelector('[data-appearance="' + value + '"]').click(),
@@ -103,6 +114,12 @@ fs.writeFileSync(wav, data);
     const strobe = p.locator('#tunerStrobe > div');
     const tunedStrobe = await strobe.getAttribute('style');
     const measured = await p.locator('#tunerFrequency').textContent();
+    assert.equal(await p.locator('.tuner-meter').getAttribute('viewBox'), '0 0 360 330');
+    assert.equal(await p.locator('#tunerToleranceReadout').textContent(), '±2 cents');
+    await p.locator('#tunerReferenceQuick').click();
+    assert.equal(await p.evaluate(() => document.activeElement.id), 'tunerA4');
+    await p.keyboard.press('Escape');
+    assert.equal(await p.evaluate(() => document.activeElement.id), 'tunerReferenceQuick');
     await p.locator('#tunerSettingsOpen').click();
     assert.equal(await p.locator('#tunerSettingsDialog').evaluate((node) => node.open), true);
     assert.equal(await p.evaluate(() => document.activeElement.id), 'tunerSettingsClose');
@@ -237,8 +254,10 @@ fs.writeFileSync(wav, data);
             tuner = style('#tunerListen');
           return {
             headerWave: style('#renaxHeaderWave').visibility,
+            title: document.querySelector('.header-center h2').textContent,
             titleAccent: document.querySelector('.header-center h2 .title-orange')?.textContent,
             font: tuner.fontFamily === primary.fontFamily,
+            listening: document.getElementById('tunerListen').getAttribute('aria-pressed') === 'true',
             primary: ['backgroundColor', 'borderTopColor', 'color'].map((key) => [
               key,
               primary[key],
@@ -251,10 +270,25 @@ fs.writeFileSync(wav, data);
           };
         });
         assert.equal(shared.headerWave, 'visible');
-        assert.equal(shared.titleAccent, 'DEUR');
+        assert.equal(shared.title, 'Accordeur');
+        assert.equal(shared.titleAccent, 'deur');
+        if (theme === 'dark') {
+          const surfaces = await p.evaluate(() => ({
+            tuner: getComputedStyle(document.querySelector('.tuner-measurement')).backgroundColor,
+            deck: getComputedStyle(document.querySelector('.studio-deck')).backgroundColor,
+            tunerDeck: getComputedStyle(document.querySelector('.tuner-controls')).backgroundColor,
+          }));
+          assert.equal(surfaces.tuner, surfaces.deck, 'Tuner and metronome must share dark surface');
+          assert.equal(surfaces.tunerDeck, surfaces.deck, 'Tuner controls must share dark surface');
+        }
         assert(shared.font);
-        for (const [key, reference, actual] of shared.primary)
-          assert.equal(actual, reference, theme + ': primary ' + key);
+        for (const [key, reference, actual] of shared.primary) {
+          const expected = theme === 'dark' && shared.listening &&
+            ['backgroundColor', 'borderTopColor'].includes(key)
+            ? 'rgb(245, 162, 108)' // The approved active microphone uses studio warm.
+            : reference;
+          assert.equal(actual, expected, theme + ': primary ' + key);
+        }
         assert.deepEqual(shared.selectable, [], 'All interface text must disable selection');
         assert(await p.locator('#tunerListen').isVisible());
         const b = await p.locator('#tunerRoot').boundingBox();
@@ -274,6 +308,32 @@ fs.writeFileSync(wav, data);
           );
           assert(header.height <= 140, 'Shared phone header must leave the instrument usable');
         }
+        if (viewport.width <= 760 && viewport.height > viewport.width) {
+          const deck = await p.evaluate(() => {
+            const box = (s) => document.querySelector(s).getBoundingClientRect();
+            const a = box('.tuner-instrument-control .numbox-button');
+            const b = box('.tuner-target .numbox-button');
+            const ref = box('#tunerReferenceQuick'), tone = box('#tunerTone'), settings = box('#tunerSettingsOpen');
+            return { widths: Math.abs(a.width - b.width), tops: Math.abs(a.top - b.top),
+              gap: tone.left - ref.right, aligned: Math.abs(ref.bottom - tone.bottom) <= 1 &&
+                Math.abs(tone.bottom - settings.bottom) <= 1, tools: Math.abs(tone.width - settings.width) <= 1 };
+          });
+          assert(deck.widths <= 1 && deck.tops <= 1 && deck.gap >= 0 && deck.gap <= 12 && deck.aligned && deck.tools,
+            JSON.stringify({ viewport, theme, deck }));
+        }
+        const instrument = p.locator('.numbox-custom:has(#tunerInstrument)');
+        await instrument.locator('.numbox-button').click();
+        const custom = instrument.locator('.numbox-option[data-value="custom"]');
+        await custom.scrollIntoViewIfNeeded();
+        const containment = await custom.evaluate((node) => {
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          const box = node.getBoundingClientRect();
+          return [...range.getClientRects()].every(r => r.top >= box.top - 1 &&
+            r.bottom <= box.bottom + 1 && r.left >= box.left - 1 && r.right <= box.right + 1);
+        });
+        assert(containment, 'The entire instrument label must fit in its own option');
+        await p.keyboard.press('Escape');
         await p.locator('#tunerSettingsOpen').click();
         const sheet = await p.locator('#tunerSettingsDialog').boundingBox();
         assert(
@@ -427,3 +487,4 @@ fs.writeFileSync(wav, data);
   console.error(error);
   process.exitCode = 1;
 });
+

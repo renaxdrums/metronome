@@ -11,7 +11,7 @@ const switchIcons = {
 };
 const metronomeNodes = [
   ...document.querySelectorAll(
-    'body > #workspaceNav,body > #workspaceMobileViews,body > #mobileTabs,body > .main-grid,body > footer',
+    'body > #workspaceNav,body > #workspaceMobileViews,body > #mobileTabs,body > .studio-deck,body > .studio-workbar,body > .studio-options,body > .main-grid,body > footer',
   ),
 ];
 const heading = document.querySelector('.header-center h2'),
@@ -53,7 +53,8 @@ function show(tool, { notify = true } = {}) {
   for (const link of document.querySelectorAll('[data-tool-link]'))
     link.href = url(link.dataset.toolLink);
   heading.innerHTML =
-    tool === 'metronome' ? originalHeading : 'ACCOR<span class="title-orange">DEUR</span>';
+    tool === 'metronome' ? originalHeading : 'Accor<span class="title-orange">deur</span>';
+  if(tool==='metronome'){const selected=document.querySelector('#workspaceNav [aria-selected=true] span');if(selected)heading.textContent=selected.textContent;}
   mobileBrand.innerHTML =
     tool === 'metronome' ? originalBrand : 'Accor<span class="title-orange">deur</span>';
   window.dispatchEvent(new Event('resize'));

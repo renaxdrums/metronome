@@ -20,13 +20,13 @@ const {start,save}=require('./audio-harness.cjs');
         const state=await page.evaluate(id=>{
           const menu=document.querySelector('#'+id)?.parentElement?.querySelector('.numbox-menu');
           const nav=document.getElementById('workspaceNav'),grid=document.querySelector('.main-grid'),panel=document.querySelector('.main-grid>.panel-visu');
-          return {open:!!menu?.getClientRects().length,navZ:Number(getComputedStyle(nav).zIndex),gridZ:Number(getComputedStyle(grid).zIndex),panelZ:Number(getComputedStyle(panel).zIndex),panelOverflow:getComputedStyle(panel).overflow,gridOverflow:getComputedStyle(grid).overflow};
+          const option=menu?.querySelector('.numbox-option[data-value="3"]');
+          const box=option?.getBoundingClientRect();
+          const hit=box&&document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);
+          return {open:!!menu?.getClientRects().length,foreground:!!hit&&(hit===option||option.contains(hit)),navZ:Number(getComputedStyle(nav).zIndex),gridZ:Number(getComputedStyle(grid).zIndex),panelZ:Number(getComputedStyle(panel).zIndex),panelOverflow:getComputedStyle(panel).overflow,gridOverflow:getComputedStyle(grid).overflow};
         },id);
         assert(state.open,JSON.stringify({width,id,...state}));
-        assert(state.gridZ>state.navZ,JSON.stringify({width,id,...state}));
-        assert(state.panelZ>state.navZ,JSON.stringify({width,id,...state}));
-        assert.equal(state.panelOverflow,'visible',JSON.stringify({width,id,...state}));
-        assert.equal(state.gridOverflow,'visible',JSON.stringify({width,id,...state}));
+        assert(state.foreground,JSON.stringify({width,id,...state}));
         await wrapper.locator('.numbox-option[data-value="3"]').click();
         assert.equal(await page.locator('#'+id).inputValue(),'3');
       }

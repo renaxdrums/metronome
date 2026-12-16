@@ -1,0 +1,422 @@
+/* Hallmark · redesign: full · scope: app · brand: Renax Drums / Pulse · signature: arrangement library + live rhythm inspector */
+/* Critique: the library and arrangement are the working surface; the live rhythm inspector supports editing, instead of occupying most of the PC screen. Compact, aligned editing controls save room for the arrangement on mobile. */
+
+/* Retain native panel scrolling, drag selection, section playback and menus.
+   The original card background, padding, radius and family match Sequence. */
+body[data-workspace="tracks"] {
+  --studio-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  --studio-visu-column: 2;
+  --studio-side-column: 1;
+  --studio-panel-pad: 16px;
+  --studio-song-field-margin: 0;
+}
+body[data-workspace="tracks"] .panel-seq {
+  min-width: 0;
+  min-height: 0;
+  align-items: stretch;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--studio-line, var(--border)) transparent;
+  gap: 8px;
+}
+body[data-workspace="tracks"] #songsRoot {
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  padding-bottom: 8px;
+}
+body[data-workspace="tracks"] #songsRoot :is(#songsHome,#songPane,#profilePane) {
+  min-width: 0;
+}
+body[data-workspace="tracks"] #songsRoot #songsHome:not([hidden]) {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+body[data-workspace="tracks"] #songsRoot #songsHome > button.song-entry {
+  min-height: 64px;
+  margin: 0;
+  padding: 12px 16px;
+  gap: 12px;
+  font: 650 14px/1.35 var(--font);
+}
+body[data-workspace="tracks"] #songsHome > button.song-entry::after {
+  content: "";
+  margin-left: auto;
+  width: 7px;
+  height: 7px;
+  border-top: 1.5px solid var(--orange);
+  border-right: 1.5px solid var(--orange);
+  transform: rotate(45deg);
+}
+body[data-workspace="tracks"] #songsHome > button.song-entry::before {
+  width: 21px;
+  height: 21px;
+  flex-basis: 21px;
+}
+body[data-workspace="tracks"] #songsRoot .playlist-heading {
+  min-height: 44px;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+body[data-workspace="tracks"] #songsRoot .playlist-heading > .song-back {
+  align-self: center;
+}
+body[data-workspace="tracks"] #songsRoot .playlist-heading-name {
+  font: 650 15px/1.35 var(--font);
+  overflow-wrap: anywhere;
+}
+body[data-workspace="tracks"] #songsRoot .playlist-manager {
+  margin: 0;
+}
+body[data-workspace="tracks"] #songsRoot .playlist-list {
+  gap: 8px;
+}
+body[data-workspace="tracks"] #songsRoot #songPane .playlist-choice {
+  min-height: 70px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  gap: 4px;
+}
+body[data-workspace="tracks"] #songsRoot #songPane .playlist-choice-name {
+  font: 650 13px/1.35 var(--font);
+}
+body[data-workspace="tracks"] #songsRoot #songPane .playlist-choice-count {
+  font: 500 11px/1.35 var(--font);
+}
+body[data-workspace="tracks"] #songsRoot #songPane .playlist-choice:focus-visible,
+body[data-workspace="tracks"] #songsRoot #songsHome .song-entry:focus-visible {
+  outline: 2px solid var(--studio-accent, var(--cyan));
+  outline-offset: -2px;
+}
+body[data-workspace="tracks"] #songsRoot #songPane > .song-actions:not(.song-detail-toolbar) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+body[data-workspace="tracks"] #songsRoot #songPane > .song-actions:not(.song-detail-toolbar) > button:not([hidden]) {
+  flex: 1 1 132px;
+  min-width: 0;
+}
+body[data-workspace="tracks"] #songsRoot :is(.playlist-create,.track-create,.track-add-section),
+body[data-workspace="tracks"] #songsRoot #songPane .song-actions > button:not(.song-back) {
+  min-height: 44px;
+  font: 600 12px/1.3 var(--font);
+  letter-spacing: 0;
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-playlist-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-open {
+  min-height: 32px;
+  align-items: center;
+  padding: 0;
+  text-transform: none;
+  letter-spacing: 0;
+}
+body[data-workspace="tracks"] #songsRoot #songPane :is(.song-open,.song-block-header) .measure-num {
+  font: 650 13px/1.35 var(--font);
+  text-transform: none;
+  letter-spacing: 0;
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-playlist-card .measure-tempo-row {
+  margin: 0;
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-tempo-value {
+  font-size: 15px;
+  font-weight: 650;
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-playlist-summary {
+  margin: 0;
+  min-width: 0;
+  color: var(--studio-muted, var(--text-muted));
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-playlist-card .measure-preview {
+  min-height: 26px;
+  align-items: center;
+  padding-right: 132px;
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-playlist-card .song-more-wrap {
+  bottom: 12px;
+  right: 12px;
+}
+body[data-workspace="tracks"] #songsRoot #songPane :is(.song-more,.playlist-share-button) {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  gap: 0;
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-more[hidden] {
+  display: none;
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-more-menu:not([hidden]) {
+  max-width: min(212px, 85vw);
+  box-sizing: border-box;
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-more-menu .btn {
+  min-height: 44px;
+  font-size: 12px;
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-detail-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-detail-toolbar > .song-count-in-button:not(.song-next-toggle) {
+  flex: 1 1 100px;
+  justify-content: center;
+  min-width: 0;
+  gap: 4px;
+  padding: 4px 8px;
+  white-space: normal;
+  font: 600 11px/1.25 var(--font);
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-detail-toolbar > .song-next-toggle {
+  flex: 0 0 36px;
+  min-width: 36px;
+}
+body[data-workspace="tracks"] #songsRoot #songPane #songNextSection:not([hidden]) {
+  flex: 1 1 100%;
+  min-height: 44px;
+  margin: 0;
+}
+body[data-workspace="tracks"] #songsRoot #songPane > label {
+  margin: 0 0 8px;
+  font: 550 12px/1.4 var(--font);
+}
+body[data-workspace="tracks"] #songsRoot #songPane > label > input[type="text"] {
+  font-size: 15px;
+  font-weight: 600;
+  min-height: 44px;
+  width: 100%;
+  margin: 4px 0 0;
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-section {
+  gap: 4px;
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-section[data-section-id] .song-block-header {
+  align-items: center;
+  min-height: 32px;
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-block-summary {
+  color: var(--studio-muted, var(--text-muted));
+  line-height: 1.35;
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-block-body > label:first-child {
+  margin: 0;
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-block-body > label:first-child > input {
+  min-height: 40px;
+  margin: 4px 0 0;
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-block-body {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+  margin-top: 0;
+  border-top: 1px solid var(--studio-line, var(--border));
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-section.collapsed .song-block-body {
+  display: none;
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-block-controls {
+  display: grid;
+  align-items: center;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: 8px;
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-block-controls > label {
+  min-width: 0;
+  margin: 0;
+  align-items: center;
+  color: var(--studio-muted, var(--text-muted));
+  font: 600 11px/1.3 var(--font);
+  text-transform: none;
+  letter-spacing: 0;
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-inline-field > .numbox-custom {
+  min-width: 0;
+  margin: 0;
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-inline-field .numbox-button {
+  min-height: 36px;
+  background: var(--studio-raised, var(--grey));
+  border-color: var(--studio-line, var(--border));
+  border-radius: var(--studio-control-radius, 8px);
+}
+body[data-workspace="tracks"] #songsRoot #songPane :is(.song-continuous-toggle,.song-ramp-toggle) {
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font: 500 12px/1.35 var(--font);
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-ramp-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-ramp-controls > .song-ramp-toggle {
+  grid-column: 1 / -1;
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-curve-field {
+  min-width: 0;
+  font: 600 11px/1.35 var(--font);
+  gap: 8px;
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-curve-select > summary {
+  font: 500 11px/1.35 var(--font);
+  min-height: 40px;
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-curve-select > summary > span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+body[data-workspace="tracks"] #songsRoot #songPane .song-block-body .measure-preview {
+  margin: 0;
+  min-height: 16px;
+}
+body[data-workspace="tracks"] #songsRoot #songPane #songDuration {
+  padding: 8px 0;
+  margin: 4px 0 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+body[data-workspace="tracks"] #songsRoot #profilePane {
+  gap: 12px;
+}
+body[data-workspace="tracks"] #songsRoot #profilePane :is(.backup-profile,.backup-json,#backupAccount) {
+  padding: 16px;
+  gap: 12px;
+  min-width: 0;
+}
+body[data-workspace="tracks"] #songsRoot #profilePane h3 {
+  font: 650 14px/1.35 var(--font);
+}
+body[data-workspace="tracks"] #songsRoot #profilePane :is(.song-note,#songStatus,.backup-hint) {
+  font-size: 12px;
+  line-height: 1.5;
+}
+body[data-workspace="tracks"] #songsRoot #profilePane .backup-option-actions .btn {
+  min-height: 44px;
+  font-size: 12px;
+}
+body[data-workspace="tracks"] #songsRoot #profilePane .backup-json .song-actions {
+  gap: 8px;
+}
+@media(min-width: 1101px) {
+  body[data-workspace="tracks"] #songsRoot #songsHome > button.song-entry {
+    min-height: 76px;
+  }
+  body[data-workspace="tracks"] #songsRoot #songPane .playlist-choice {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 16px;
+    min-height: 64px;
+  }
+  body[data-workspace="tracks"] #songsRoot #songPane .playlist-list > div {
+    min-width: 0;
+  }
+  body[data-workspace="tracks"] #songsRoot #songPane .song-playlist-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "head head" "summary tempo" "preview preview";
+    column-gap: 16px;
+  }
+  body[data-workspace="tracks"] #songsRoot #songPane .song-playlist-card .song-open {
+    grid-area: head;
+  }
+  body[data-workspace="tracks"] #songsRoot #songPane .song-playlist-card .measure-tempo-row {
+    grid-area: tempo;
+    justify-self: end;
+  }
+  body[data-workspace="tracks"] #songsRoot #songPane .song-playlist-card .song-playlist-summary {
+    grid-area: summary;
+  }
+  body[data-workspace="tracks"] #songsRoot #songPane .song-playlist-card .measure-preview {
+    grid-area: preview;
+    min-height: 28px;
+  }
+  body[data-workspace="tracks"] #songsRoot #songPane .song-block-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px 16px;
+  }
+  body[data-workspace="tracks"] #songsRoot #songPane .song-block-body > :is(.song-block-controls,.song-ramp-controls,.measure-preview,.song-note,.amorce-languages) {
+    grid-column: 1 / -1;
+  }
+  body[data-workspace="tracks"] #songsRoot #songPane .song-block-body > .song-continuous-toggle {
+    align-self: end;
+    min-height: 40px;
+  }
+  body[data-workspace="tracks"] #songsRoot #songPane .song-block-body > .song-block-controls {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  }
+}
+@media(max-width: 1100px) {
+  body[data-workspace="tracks"] #songsRoot #songsHome > button.song-entry {
+    min-height: 56px;
+  }
+  body[data-workspace="tracks"] #songsRoot #songPane .song-more {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+  }
+  body[data-workspace="tracks"] #songsRoot #songPane .playlist-share-button {
+    height: 44px;
+    min-height: 44px;
+  }
+  body[data-workspace="tracks"] #songsRoot #songPane .song-section[data-section-id] .song-block-header {
+    min-height: 36px;
+    padding-right: 80px;
+  }
+  body[data-workspace="tracks"] #songsRoot #songPane .song-detail-toolbar > .song-next-toggle {
+    min-height: 44px;
+  }
+  body[data-workspace="tracks"] #songsRoot #songPane .song-playlist-card .measure-preview {
+    min-height: 30px;
+  }
+  body[data-workspace="tracks"] #songsRoot #songPane .song-block-body {
+    gap: 4px;
+  }
+  body[data-workspace="tracks"] #songsRoot #songPane .song-block-controls {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 126px), 1fr));
+    gap: 4px;
+  }
+  body[data-workspace="tracks"] #songsRoot #songPane .song-ramp-controls {
+    gap: 4px;
+  }
+}
+@media(max-width: 375px) {
+  body[data-workspace="tracks"] #songsRoot #songPane .song-detail-toolbar > .song-count-in-button:not(.song-next-toggle) {
+    flex-basis: 82px;
+    padding-inline: 4px;
+    font-size: 10px;
+  }
+  body[data-workspace="tracks"] #songsRoot #songPane .song-block-header .measure-sig {
+    font-size: 11px;
+  }
+}
+
+/* Home actions use the same light physical feedback as the shared transport. */
+body[data-workspace="tracks"] #songsRoot #songsHome > button.song-entry:active {
+  transform: scale(.99);
+}
+@media(prefers-reduced-motion: reduce) {
+  body[data-workspace="tracks"] #songsRoot #songsHome > button.song-entry:active {
+    transform: none;
+  }
+}

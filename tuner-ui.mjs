@@ -20,19 +20,26 @@ export function createTuner(root) {
     window.RENAX_NUMBOX?.closeAll();
     if (settingsDialog.open) settingsDialog.close();
   }
-  function openSettings(section) {
+  let settingsTrigger = el('SettingsOpen');
+  function openSettings(section, trigger = el('SettingsOpen')) {
     window.RENAX_NUMBOX?.closeAll();
     if (section) el(section).open = true;
     if (!settingsDialog.open) {
       // Give the dialog a stable return target, including automatic disclosure
       // of custom tuning after an instrument change.
-      el('SettingsOpen').focus({ preventScroll: true });
+      settingsTrigger = trigger;
+      settingsTrigger.focus({ preventScroll: true });
       settingsDialog.showModal();
     }
     el('SettingsOpen').setAttribute('aria-expanded', 'true');
+    el('ReferenceQuick').setAttribute('aria-expanded', 'true');
     if (section) el(section).scrollIntoView({ block: 'nearest' });
   }
   el('SettingsOpen').addEventListener('click', () => openSettings());
+  el('ReferenceQuick').addEventListener('click', () => {
+    openSettings(undefined, el('ReferenceQuick'));
+    el('A4').focus({ preventScroll: true });
+  });
   el('SettingsClose').addEventListener('click', closeSettings);
   settingsDialog.addEventListener('keydown', (event) => {
     if (
@@ -51,6 +58,7 @@ export function createTuner(root) {
     if (settingsDialog.open) return;
     window.RENAX_NUMBOX?.closeAll();
     el('SettingsOpen').setAttribute('aria-expanded', 'false');
+    el('ReferenceQuick').setAttribute('aria-expanded', 'false');
     // Some engines leave focus on the body. Restore it only while it is lost
     // or still in the closed sheet; a fast Tab must keep moving forward.
     const focused = document.activeElement;
@@ -61,7 +69,7 @@ export function createTuner(root) {
         focused === document.documentElement ||
         settingsDialog.contains(focused))
     )
-      el('SettingsOpen').focus();
+      settingsTrigger.focus();
   });
   document.addEventListener('fullscreenchange', () => {
     if (!document.fullscreenElement || !settingsDialog.open) return;
@@ -339,16 +347,9 @@ export function createTuner(root) {
     el('Offsets').querySelector('input').focus({ preventScroll: true });
   });
   function updateSummary() {
-    text(
-      el('Summary'),
-      t(INSTRUMENTS[settings.instrument].name) +
-        ' · ' +
-        (window.RENAX_I18N?.language === 'fr' ? 'La4' : 'A4') +
-        ' = ' +
-        format(settings.a4) +
-        ' Hz · ' +
-        t(TEMPERAMENTS[settings.temperament].name),
-    );
+    text(el('Summary'), format(settings.a4) + ' Hz');
+    text(el('TemperamentSummary'), t(TEMPERAMENTS[settings.temperament].name));
+    text(el('ToleranceReadout'), '±' + settings.tolerance + ' cents');
     el('Tonic').disabled = ['equal', 'custom'].includes(settings.temperament);
     el('Offsets').disabled = settings.temperament !== 'custom';
   }
@@ -430,7 +431,7 @@ export function createTuner(root) {
     text(el('Frequency'), format(frequency, 2) + ' Hz');
     text(el('Cents'), (target.cents >= 0 ? '+' : '−') + format(Math.abs(target.cents)) + ' cents');
     const cents = Math.max(-50, Math.min(50, target.cents));
-    el('Needle').setAttribute('transform', `rotate(${(cents * 1.8).toFixed(2)} 180 164)`);
+    el('Needle').setAttribute('transform', `rotate(${(cents * 2.64).toFixed(2)} 180 180)`);
     el('Needle').setAttribute('visibility', 'visible');
     const stable = current.spread <= Math.max(settings.tolerance * 2, 4),
       tuned = stable && Math.abs(target.cents) <= settings.tolerance;
@@ -736,3 +737,4 @@ export function createTuner(root) {
   render();
   return { stop, closeSettings };
 }
+

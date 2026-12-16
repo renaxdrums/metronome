@@ -214,7 +214,7 @@
     "property": "min-height",
     "competitor": {
       "file": "appearance-theme.css",
-      "selector": "html#renaxApp[data-theme=light] body #playBtn,html#renaxApp[data-theme=light] body .training-section #trainBtn",
+      "selector": "html#renaxApp[data-theme=light] body #playBtn,html#renaxApp[data-theme=light] body :is(.training-section,.studio-transport) #trainBtn",
       "property": "min-height"
     },
     "condition": []
@@ -291,7 +291,7 @@
     "property": "letter-spacing",
     "competitor": {
       "file": "appearance-theme.css",
-      "selector": "html#renaxApp[data-theme=light] body #playBtn,html#renaxApp[data-theme=light] body .training-section #trainBtn",
+      "selector": "html#renaxApp[data-theme=light] body #playBtn,html#renaxApp[data-theme=light] body :is(.training-section,.studio-transport) #trainBtn",
       "property": "letter-spacing"
     },
     "condition": []

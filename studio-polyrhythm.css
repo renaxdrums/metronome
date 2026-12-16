@@ -1,0 +1,392 @@
+/* Hallmark · redesign: full · scope: app · brand: Renax Drums / Pulse · signature: working polyrhythm instrument and measure voice lanes */
+/* Critique: the circular instrument is the work area; settings support it, not occupy most of the handset. Preserve native voice and measure editors. */
+body[data-workspace="polyrhythm"] {
+  --studio-columns: minmax(0, 1fr) clamp(304px, 27%, 400px);
+  --studio-panel-pad: 8px;
+  --studio-poly-lane-width: 100%;
+  --studio-poly-lane-height: 44px;
+  --studio-poly-tempo-height: 40px;
+}
+body[data-workspace="polyrhythm"] .panel-visu {
+  min-width: 0;
+  min-height: 0;
+  gap: var(--studio-gap, 8px);
+}
+body[data-workspace="polyrhythm"] .panel-visu > .visu-toolbar {
+  align-items: center;
+  min-width: 0;
+}
+body[data-workspace="polyrhythm"] .visu-measure-info {
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 0;
+}
+body[data-workspace="polyrhythm"] .visu-measure-info #activeMeasureLabel {
+  color: var(--studio-muted, var(--text-muted));
+  text-transform: none;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+body[data-workspace="polyrhythm"] .visu-measure-info #polyControls {
+  min-width: 0;
+}
+body[data-workspace="polyrhythm"] .visu-toolbar .visu-measure-info .poly-voice-count {
+  gap: 8px;
+}
+body[data-workspace="polyrhythm"] .panel-visu .sequencer-wrapper {
+  background: var(--studio-surface, var(--panel));
+  border: 1px solid var(--studio-line, var(--border));
+  border-radius: var(--studio-radius, 12px);
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  --ivory-poly-padding: 0 0 24px;
+  --ivory-poly-gap: 0px;
+  --ivory-poly-min-height: 0px;
+}
+body[data-workspace="polyrhythm"] .panel-visu:not(.score-view) .sequencer-wrapper {
+  padding: 0 0 24px;
+  /* The caption is the only content reservation; the tools use the
+     unused corners of the square and never intercept its beat vertices. */
+  --poly-caption-space: 10px;
+}
+body[data-workspace="polyrhythm"] .panel-visu:not(.score-view) .sequencer-wrapper #sequencerContainer {
+  --poly-caption-space: 6px;
+  --ivory-dial-clearance: 28px;
+  max-width: min(100%, 100cqh);
+}
+/* When rings become dense, constrain only radial hit expansion. This leaves
+   the 42px tangent target intact while keeping adjacent voice vertices
+   independently reachable. The existing focus/keyboard editing is retained. */
+body[data-workspace="polyrhythm"] #sequencerContainer:has(.poly-dot.voice-3) .poly-dot:not(.poly-subdivision)::after {
+  inset: -15px;
+  clip-path: inset(
+    max(0px, calc(20px - var(--ring-radius) * var(--poly-hit-outer, .11)))
+    0
+    max(0px, calc(20px - var(--ring-radius) * var(--poly-hit-inner, .11)))
+    0
+    round 4px
+  );
+}
+body[data-workspace="polyrhythm"] #sequencerContainer .poly-dot.outer {
+  --poly-hit-outer: .5;
+  --poly-hit-inner: .11;
+}
+body[data-workspace="polyrhythm"] #sequencerContainer .poly-dot.inner {
+  --poly-hit-outer: .11;
+  --poly-hit-inner: .055;
+}
+body[data-workspace="polyrhythm"] #sequencerContainer .poly-dot.voice-3 {
+  --poly-hit-outer: .055;
+  --poly-hit-inner: .10;
+}
+body[data-workspace="polyrhythm"] #sequencerContainer .poly-dot.voice-4 {
+  --poly-hit-outer: .10;
+  --poly-hit-inner: .5;
+}
+body[data-workspace="polyrhythm"] .panel-visu:not(.score-view) .poly-ratio-caption {
+  position: absolute;
+  bottom: 4px;
+  left: 44px;
+  right: 44px;
+  display: block;
+  line-height: 16px;
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--studio-muted, var(--text-muted));
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}
+body[data-workspace="polyrhythm"] .poly-ratio-caption:empty {
+  display: none;
+}
+body[data-workspace="polyrhythm"] .panel-visu.score-view .rhythm-score {
+  min-height: 0;
+  overflow: auto;
+}
+body[data-workspace="polyrhythm"] .panel-visu > #workspacePresetBar {
+  margin: 0;
+}
+body[data-workspace="polyrhythm"] .panel-visu > :is(#workspaceControls, #workspacePresetBar) {
+  min-width: 0;
+  border-radius: 8px;
+  background: var(--studio-surface, var(--panel));
+  border-color: var(--studio-line, var(--border));
+}
+body[data-workspace="polyrhythm"] .panel-visu > :is(#workspaceControls, #workspacePresetBar) > summary {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 4px 8px;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+body[data-workspace="polyrhythm"] .panel-visu > :is(#workspaceControls, #workspacePresetBar)[open] > summary {
+  border-bottom: 1px solid var(--studio-line, var(--border));
+}
+body[data-workspace="polyrhythm"] .panel-visu > #workspacePresetBar .workspace-preset-content {
+  min-width: 0;
+}
+body[data-workspace="polyrhythm"] .panel-visu > #workspacePresetBar .workspace-preset-actions button {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+body[data-workspace="polyrhythm"] #sequencePane {
+  min-width: 0;
+  gap: 8px;
+}
+body[data-workspace="polyrhythm"] #sequencePane > .panel-title {
+  color: var(--studio-muted, var(--text-muted));
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+body[data-workspace="polyrhythm"] #sequencePane #measureList {
+  gap: 8px;
+  min-height: 0;
+}
+body[data-workspace="polyrhythm"] .measure-card {
+  min-width: 0;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--studio-raised, var(--panel));
+}
+body[data-workspace="polyrhythm"] .measure-card.active {
+  background: color-mix(in srgb, var(--studio-accent, var(--cyan)) 8%, var(--studio-raised, var(--panel)));
+  box-shadow: inset 3px 0 0 var(--studio-accent, var(--cyan));
+}
+body[data-workspace="polyrhythm"] .measure-card .measure-head {
+  min-width: 0;
+  gap: 8px;
+}
+body[data-workspace="polyrhythm"] .measure-card .measure-num {
+  text-transform: none;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+body[data-workspace="polyrhythm"] .measure-card .poly-ratio-row {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  align-items: stretch;
+  gap: 8px;
+}
+body[data-workspace="polyrhythm"] .measure-card .poly-lane-field {
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+body[data-workspace="polyrhythm"] .poly-lane-field[data-voice="1"]::before {
+  background: var(--poly-voice-1);
+}
+body[data-workspace="polyrhythm"] .poly-lane-field[data-voice="2"]::before {
+  background: var(--poly-voice-2);
+}
+body[data-workspace="polyrhythm"] .poly-lane-field[data-voice="3"]::before {
+  background: var(--poly-voice-3);
+}
+body[data-workspace="polyrhythm"] .poly-lane-field[data-voice="4"]::before {
+  background: repeating-linear-gradient(90deg, var(--poly-voice-4) 0 5px, transparent 5px 8px);
+}
+body[data-workspace="polyrhythm"] .measure-card .poly-lane-field .numbox-button {
+  font-variant-numeric: tabular-nums;
+}
+body[data-workspace="polyrhythm"] .measure-card .measure-tempo-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+body[data-workspace="polyrhythm"] #polyBeatEditor {
+  border-color: var(--studio-line, var(--border));
+  background: var(--studio-surface, var(--panel));
+  border-radius: var(--studio-radius, 12px);
+}
+body[data-workspace="polyrhythm"] #polyBeatEditor .poly-beat-header button {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+}
+body[data-workspace="polyrhythm"] #polyBeatEditor .poly-beat-pads {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+body[data-workspace="polyrhythm"] #polyBeatEditor .poly-beat-pad {
+  flex: 1 0 36px;
+  min-height: 44px;
+}
+body[data-workspace="polyrhythm"] :is(button, summary, .poly-dot, .measure-card):focus-visible {
+  outline: 2px solid var(--studio-accent, var(--cyan));
+  outline-offset: 2px;
+}
+@media (min-width: 1101px) {
+  body[data-workspace="polyrhythm"] .panel-seq {
+    min-width: 0;
+    background: var(--studio-surface, var(--panel));
+    border-color: var(--studio-line, var(--border));
+    border-radius: var(--studio-radius, 12px);
+  }
+  body[data-workspace="polyrhythm"] .panel-visu > #workspacePresetBar {
+    order: 2;
+  }
+  body[data-workspace="polyrhythm"] .panel-visu > .sequencer-wrapper {
+    order: 1;
+    flex: 1 1 0;
+    min-height: 160px;
+  }
+  body[data-workspace="polyrhythm"] .panel-visu > .visu-bottom {
+    order: 3;
+  }
+  body[data-workspace="polyrhythm"] .panel-visu:not(.score-view) .sequencer-wrapper #sequencerContainer {
+    --ivory-dial-clearance: 20px;
+    max-width: min(100%, calc(100cqh - 22px));
+  }
+}
+@media (max-width: 1100px) and (min-height: 501px) {
+  body[data-workspace="polyrhythm"] .main-grid > .panel-visu.mobile-active {
+    --workspace-panel-display: flex;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    gap: 8px;
+  }
+  body[data-workspace="polyrhythm"] .panel-visu > .visu-toolbar {
+    grid-area: toolbar;
+  }
+  body[data-workspace="polyrhythm"] .panel-visu > #workspaceControls {
+    grid-area: settings;
+  }
+  body[data-workspace="polyrhythm"] .panel-visu > #workspacePresetBar {
+    grid-area: presets;
+  }
+  body[data-workspace="polyrhythm"] .panel-visu > .sequencer-wrapper {
+    grid-area: stage;
+    min-height: 0;
+    --ivory-poly-min-height: 0;
+    align-self: stretch;
+  }
+  body[data-workspace="polyrhythm"] .panel-visu:has(> #workspaceControls[open]) {
+    grid-template-areas: 'toolbar toolbar' 'stage stage' 'settings settings' 'presets presets';
+    grid-template-rows: max-content minmax(224px, 1fr) max-content max-content;
+  }
+  body[data-workspace="polyrhythm"] .panel-visu:has(> #workspacePresetBar[open]) {
+    grid-template-areas: 'toolbar toolbar' 'stage stage' 'settings settings' 'presets presets';
+    grid-template-rows: max-content minmax(224px, 1fr) max-content max-content;
+  }
+  body[data-workspace="polyrhythm"] .panel-visu > :is(#workspaceControls, #workspacePresetBar):not([open]) {
+    align-self: stretch;
+    box-sizing: border-box;
+    margin: 0;
+    height: 100%;
+    min-height: 52px;
+  }
+  body[data-workspace="polyrhythm"] .panel-visu > :is(#workspaceControls, #workspacePresetBar):not([open]) > summary {
+    min-height: 36px;
+    box-sizing: border-box;
+  }
+  body[data-workspace="polyrhythm"] .panel-visu:has(.poly-dot.voice-3) {
+    grid-template-rows: max-content minmax(288px, 1fr) max-content;
+  }
+  body[data-workspace="polyrhythm"] .panel-visu:has(.poly-dot.voice-3):has(> :is(#workspaceControls, #workspacePresetBar)[open]) {
+    grid-template-rows: max-content minmax(288px, 1fr) max-content max-content;
+  }
+  body[data-workspace="polyrhythm"] .panel-visu:has(.poly-dot.voice-3) > .sequencer-wrapper {
+    min-height: 0;
+    --ivory-poly-min-height: 0px;
+  }
+  body[data-workspace="polyrhythm"] .panel-visu:not(.score-view) .sequencer-wrapper #sequencerContainer {
+    max-width: min(100%, calc(100cqh - 10px));
+  }
+  body[data-workspace="polyrhythm"] .panel-visu > .visu-toolbar {
+    /* Auto tracks must not collapse to the former 38px minimum when
+       the viewport is too short to fit the instrument and disclosures. */
+    min-height: min-content;
+  }
+  body[data-workspace="polyrhythm"] .panel-visu .visu-toolbar:has(#workspaceTempoShortcut:not([hidden])) .visu-measure-info {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+  }
+  body[data-workspace="polyrhythm"] .panel-visu .visu-toolbar:has(#workspaceTempoShortcut:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 8px;
+  }
+  body[data-workspace="polyrhythm"] #sequencePane #sequenceAddMeasure {
+    min-height: 44px;
+  }
+  body[data-workspace="polyrhythm"] .panel-seq {
+    overflow-y: auto;
+  }
+}
+@media (min-width: 600px) and (max-width: 1100px) and (max-height: 500px) {
+  /* Very short landscape viewports scroll their workspace, not the
+     persistent transport. The two disclosures can never shrink to 2px. */
+  html#renaxApp body[data-workspace="polyrhythm"] .main-grid > .panel-visu.mobile-active {
+    --poly-landscape-rows: max-content max-content max-content;
+    --studio-landscape-dial-row: 1;
+    --studio-landscape-stage-min: 0px;
+    --studio-landscape-controls-min: 44px;
+    --studio-poly-landscape-clearance: 36px;
+    --poly-landscape-columns: minmax(210px, 30%) minmax(0, 1fr);
+    grid-template-rows: var(--poly-landscape-rows);
+    grid-template-columns: var(--poly-landscape-columns);
+    overflow-y: auto;
+  }
+  html#renaxApp body[data-workspace="polyrhythm"] .panel-visu > .visu-toolbar {
+    min-height: min-content;
+  }
+  html#renaxApp[data-theme] body[data-workspace="polyrhythm"] .panel-visu > #workspaceControls {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 44px;
+  }
+  html#renaxApp body[data-workspace="polyrhythm"] .panel-visu > #workspacePresetBar {
+    grid-column: 1;
+    grid-row: 3;
+    min-height: 44px;
+  }
+  html#renaxApp body[data-workspace="polyrhythm"] .panel-visu > .sequencer-wrapper {
+    grid-row: 1 / span 3;
+    --ivory-poly-min-height: 0px;
+    --ivory-dial-tools-position: relative;
+    --ivory-dial-tools-inset: auto;
+    min-height: 0;
+  }
+  html#renaxApp body[data-workspace="polyrhythm"] .panel-visu:has(.poly-dot.voice-3) > .sequencer-wrapper {
+    --ivory-poly-min-height: 0px;
+    --studio-landscape-stage-min: 0px;
+    min-height: 0;
+  }
+  body[data-workspace="polyrhythm"] .panel-visu:not(.score-view) .sequencer-wrapper #sequencerContainer {
+    --ivory-dial-clearance: 44px;
+  }
+  body[data-workspace="polyrhythm"] .panel-visu:not(.score-view) .poly-ratio-caption {
+    bottom: 2px;
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body[data-workspace="polyrhythm"] :is(#sequenceAddMeasure, #workspaceTempoShortcut, .poly-beat-pad) {
+    transition: transform 140ms ease-out;
+  }
+  body[data-workspace="polyrhythm"] :is(#sequenceAddMeasure, #workspaceTempoShortcut, .poly-beat-pad):active {
+    transform: scale(.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-workspace="polyrhythm"] :is(#sequenceAddMeasure, #workspaceTempoShortcut, .poly-beat-pad) {
+    transition: none;
+  }
+}

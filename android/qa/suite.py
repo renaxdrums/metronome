@@ -60,11 +60,11 @@ def save_report():
  for feature in matrix:
   expected=feature.get('required_tests',[])
   if expected:
-   if any(name not in by_name for name in expected):feature['status']='pending'
+   if any(name not in by_name for name in expected):feature['status']='not_run_in_api34_profile' if api=='34' else 'pending'
    elif all(by_name[name]['status']=='passed' for name in expected):feature['status']='passed'
    elif api=='36' and all(by_name[name]['status'] in ['passed','unsupported'] for name in expected):feature['status']='not_testable_headless'
    else:feature['status']='failed'
- report={'android_api':api,'instrumentation_separate_from_release_apk':True,'physical_device_tested':False,'audible_output_and_bluetooth_tested':False,'all_expected_functions_validated':all(x['status'] in ['passed','not_offered_on_current_site'] for x in matrix),'function_matrix':matrix,'external_launcher_boot_dialogs':launcher_boot_dialogs,'tests':results}
+ report={'android_api':api,'coverage_profile':'api34_compatibility' if api=='34' else 'api36_headless_clock_limited' if api=='36' else 'full','instrumentation_separate_from_release_apk':True,'physical_device_tested':False,'audible_output_and_bluetooth_tested':False,'all_expected_functions_validated':all(x['status'] in ['passed','not_offered_on_current_site'] for x in matrix),'function_matrix':matrix,'external_launcher_boot_dialogs':launcher_boot_dialogs,'tests':results}
  (out/'native-report.json').write_text(json.dumps(report,indent=2,ensure_ascii=False))
  return report
 def check(name,fn):
@@ -453,7 +453,8 @@ try:
   check('native_play_stop_'+mode,lambda mode=mode:mode_play_stop(mode))
  check('three_themes_five_languages',preferences)
  if api=='34':
-  stop_probe();start_probe('middle')
+  print('API 34 visual and musical-control compatibility profile complete; exhaustive export and persistence checks run on API 35',flush=True)
+  sys.exit(0)
  check('sequence_add_remove_measure',add_sequence)
  check('multitrack_add_track',add_multitrack)
  check('track_create_add_section',create_track)
@@ -466,8 +467,6 @@ try:
  check('native_mp3_export_and_signature',export_mp3)
  check('native_midi_export',export_midi)
  run_export_checks(voice_api,save_picker,out,wait_mp3_download)
- if api=='34':
-  stop_probe();start_probe('late')
  check('native_export_cancel_and_cleanup',export_cancel)
  check('native_export_above_20_MiB_bytes',export_large)
  check('screen_awake_only_during_playback',screen_policy)

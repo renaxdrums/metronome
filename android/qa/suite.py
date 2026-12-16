@@ -423,7 +423,7 @@ try:
  api=adb('shell','getprop','ro.build.version.sdk').stdout.decode().strip()
  # 1080 physical pixels at 480 dpi: a 360-CSS-pixel Android phone, not mdpi desktop geometry.
  meminfo=adb('shell','cat','/proc/meminfo').stdout.decode();memtotal=int(re.search(r'MemTotal:\s+(\d+)',meminfo).group(1))
- requested_mb=4096 if api=='34' else 6144
+ requested_mb=3072 if api=='34' else 6144
  (out/'device-memory.json').write_text(json.dumps({'MemTotal_kB':memtotal,'requested_MB':requested_mb}))
  require(memtotal>(requested_mb-1024)*1024,'Emulator did not allocate the intended '+str(requested_mb)+' MB RAM: '+str(memtotal)+' kB')
  adb('shell','wm','density','480')
@@ -440,7 +440,7 @@ try:
  request('rotate',landscape=False);wait('innerWidth<innerHeight')
  check('tempo_and_7_8_metric',tempo_and_metric)
  voice_api=(js,wait,tap,nav,set_value,check,require)
- run_control_checks(voice_api,api)
+ run_control_checks(voice_api)
  run_extended_checks(voice_api,request,type_ascii)
  run_voice_checks(voice_api)
  check('every_sound_bank_scheduled_and_output_signal',banks)

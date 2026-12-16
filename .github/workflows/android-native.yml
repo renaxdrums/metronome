@@ -23,7 +23,7 @@ jobs:
             target: default # AOSP image, as on API 35/36; release does not require Play services.
             gpu: swiftshader
             cores: 2
-            ram: 4096
+            ram: 3072
           - api: 35
             target: default
           - api: 36
@@ -53,11 +53,24 @@ jobs:
           NODE_PATH: ${{ runner.temp }}/renax-native-deps/node_modules
           RENAX_ANDROID_QA_TARGET: ${{ matrix.target_sdk || 35 }}
         run: python3 android/qa/build.py
+      - name: Start headless audio output for Android 36
+        if: matrix.api == 36
+        run: |
+          sudo apt-get install -y pulseaudio pulseaudio-utils
+          mkdir -p "$RUNNER_TEMP/renax-pulse"
+          chmod 700 "$RUNNER_TEMP/renax-pulse"
+          echo "XDG_RUNTIME_DIR=$RUNNER_TEMP/renax-pulse" >> "$GITHUB_ENV"
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/renax-pulse"
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=renax_ci
+          pactl set-default-sink renax_ci
+          pactl info
       - name: Test on Android
         uses: reactivecircus/android-emulator-runner@4c44018e59b437e86cdfc41da381398f93ed8808 # v2
         env:
           # Keep software rendering from taking every host thread during the audio checks.
           LP_NUM_THREADS: ${{ matrix.api == 34 && '2' || '' }}
+          QEMU_AUDIO_DRV: ${{ matrix.api == 36 && 'pa' || '' }}
         with:
           api-level: ${{ matrix.api }}
           target: ${{ matrix.target }}
@@ -65,8 +78,8 @@ jobs:
           cores: ${{ matrix.cores || 2 }}
           emulator-build: ${{ matrix.emulator_build }}
           ram-size: ${{ matrix.ram || 6144 }}
-          # Use the same headless audio setup across all API levels.
-          emulator-options: -no-window -gpu ${{ matrix.gpu || 'swiftshader' }} -feature -Vulkan -noaudio -no-boot-anim -camera-back none -no-snapshot -skin 1080x2340 -memory ${{ matrix.ram || 6144 }}
+          # API 36 runs through a virtual audio sink so its audio clock can advance.
+          emulator-options: -no-window -gpu ${{ matrix.gpu || 'swiftshader' }} -feature -Vulkan ${{ matrix.api == 36 && '' || '-noaudio' }} -no-boot-anim -camera-back none -no-snapshot -skin 1080x2340 -memory ${{ matrix.ram || 6144 }}
           disable-animations: true
           script: python3 android/qa/suite.py
       - name: Preserve host diagnostics after native testing

@@ -63,9 +63,9 @@
       // Track cards can sit at any scroll position. Keep the menu in its own
       // top-layer DOM, but size it against the actual viewport on every opening.
       const below=Math.max(0,innerHeight-rect.bottom-8),above=Math.max(0,rect.top-8);
-      const down=below>=Math.min(260,above),available=down?below:above;
+      const down=innerWidth>1100?below>=Math.min(220,above):above<48&&below>above,available=down?below:above;
       const width=Math.min(innerWidth-16,Math.max(rect.width,280));
-      const height=Math.min(420,Math.max(0,available-4));
+      const height=Math.min(220,Math.max(0,available-4));
       Object.assign(menu.style,{
         width:width+'px',
         left:Math.max(8,Math.min(rect.left,innerWidth-width-8))+'px',

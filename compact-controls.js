@@ -66,11 +66,13 @@
       const down=below>=Math.min(260,above),available=down?below:above;
       const width=Math.min(innerWidth-16,Math.max(rect.width,280));
       const height=Math.min(420,Math.max(0,available-4));
-      menu.style.width=width+'px';
-      menu.style.left=Math.max(8,Math.min(rect.left,innerWidth-width-8))+'px';
-      menu.style.top=Math.max(8,down?rect.bottom+4:rect.top-height-4)+'px';
-      menu.style.maxHeight=height+'px';
-      menu.style.overflowY='auto';
+      Object.assign(menu.style,{
+        width:width+'px',
+        left:Math.max(8,Math.min(rect.left,innerWidth-width-8))+'px',
+        top:Math.max(8,down?rect.bottom+4:rect.top-height-4)+'px',
+        maxHeight:height+'px',
+        overflowY:'auto'
+      });
       return;
     }
     // Only the two Citron editors opt into bounded, touch-sized lists. Other

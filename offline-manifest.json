@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "5a462c7b75e70ae9",
+  "revision": "d402085201979b4b",
   "resources": [
     {
       "path": "accessibility.css",
@@ -144,7 +144,7 @@
     },
     {
       "path": "compact-controls.js",
-      "sha256": "7546f0285644b7df262daca79cba4cd85a7c26c35816700a8fe53fcc92bb612e",
+      "sha256": "cc81e980cf276aee5ac98bf7a79c6b98861122499eed58680622dab1b12fd447",
       "text": true
     },
     {
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "a2f89c0d5ffe7d858d31aa03acffdde77defa31ce86a673bbba8c17ccf7a812a",
+      "sha256": "0ba51e99b3e8f15809a335f2a83b4516be82621f0c65d4f2ceebdc11f0fdfbcf",
       "text": true
     },
     {
@@ -404,7 +404,7 @@
     },
     {
       "path": "multi-metronome.js",
-      "sha256": "f7775fd2110085a0583710a594ba0a2b550ea02004f6e6fdb341e4101ef299de",
+      "sha256": "bc4c221f339a133fbce722163e7e46e9f6ed11880633f364918f4b53f27a983f",
       "text": true
     },
     {

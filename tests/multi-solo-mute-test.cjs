@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const {start}=require('./audio-harness.cjs');
+const {start,showMeasures}=require('./audio-harness.cjs');
 
 (async()=>{
  const h=await start();
@@ -35,5 +35,31 @@ const {start}=require('./audio-harness.cjs');
    assert.equal(await solo.getAttribute('aria-pressed'),'true');
    console.log('PASS Solo and Mute are exclusive during playback and in saved track state');
   }finally{await p.close();}
+  const mobile=await h.browser.newPage({viewport:{width:390,height:844},hasTouch:true});
+  try{
+   await mobile.goto(h.url);
+   await mobile.evaluate(()=>RENAX_WORKSPACE.go('multi'));
+   await showMeasures(mobile);
+   await mobile.locator('#multiPresetLibrary .multi-preset-open').first().click();
+   const bank=mobile.locator('#multiTracks .multi-track').first().locator('.multi-bank-row select');
+   const choices=await bank.locator('option:not([disabled])').evaluateAll(options=>options.map(o=>o.value).filter(value=>value!=='addLocalSamples'));
+   const selected=await bank.inputValue(),next=choices.includes('clic')&&selected!=='clic'?'clic':choices.find(value=>value!==selected);
+   assert(next,'A second sound must be available');
+   await mobile.evaluate(()=>RENAX_MULTI.start());
+   await mobile.waitForFunction(()=>isPlaying&&RENAX_MULTI.generation>0);
+   const generation=await mobile.evaluate(()=>RENAX_MULTI.generation);
+   const trigger=mobile.locator('#multiTracks .multi-track').first().locator('.multi-bank-row .numbox-button');
+   await trigger.click();
+   const menu=mobile.locator('#multiTracks .multi-track').first().locator('.multi-bank-row .numbox-menu');
+   await mobile.waitForFunction(()=>document.querySelector('.multi-bank-row .numbox-menu:popover-open'));
+   const bounds=await menu.evaluate(element=>element.getBoundingClientRect().toJSON());
+   assert(bounds.left>=0&&bounds.right<=390&&bounds.top>=0&&bounds.bottom<=844,JSON.stringify(bounds));
+   assert(await menu.evaluate(element=>{const r=element.getBoundingClientRect();return element.contains(document.elementFromPoint(r.left+20,r.top+20));}));
+   await menu.locator('.numbox-option').evaluateAll((options,value)=>options.find(o=>o.dataset.value===value)?.click(),next);
+   await mobile.waitForFunction(value=>document.querySelector('#multiTracks .multi-bank-row select')?.value===value&&!document.querySelector('#multiTracks .multi-bank-row select')?.disabled,next);
+   assert.equal(await mobile.evaluate(()=>isPlaying),true);
+   assert.equal(await mobile.evaluate(()=>RENAX_MULTI.generation),generation,'Sound changes must keep the transport running');
+   console.log('PASS mobile sound menu and live bank switching');
+  }finally{await mobile.close();}
  }finally{await h.browser.close();h.server?.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

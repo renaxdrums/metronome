@@ -258,14 +258,6 @@
       // Keep subdivision ticks on their own path so a simultaneous voice sample
       // cannot mask them inside the shared voice guard/mixer.
       const tickOut = audioCtx.createGain();
-      const exportTick=window.RENAX_MP3_VOICE_TICKS?.[state+':'+(isFirst?1:0)];
-      if(exportTick){
-        tickOut.gain.value=masterVolume*.38*Math.pow(10,4.5/20);
-        tickOut.connect(getAudioMixDestination(audioCtx));
-        const source=audioCtx.createBufferSource();source.buffer=exportTick;source.connect(tickOut);
-        scheduledVoiceSources.add(source);source.onended=()=>{scheduledVoiceSources.delete(source);source.disconnect();tickOut.disconnect();};source.start(time);
-        return;
-      }
       tickOut.gain.setValueAtTime(masterVolume * 0.38 * Math.pow(10, 4.5 / 20), time);
       tickOut.connect(getAudioMixDestination(audioCtx));
       oscTone(tickOut, time, {

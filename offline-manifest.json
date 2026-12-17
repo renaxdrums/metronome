@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "b2d06d44b88ef5a1",
+  "revision": "676fa7e0babca0c3",
   "resources": [
     {
       "path": "accessibility.css",
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "e0d094a5712a13cbfa27208997cfb4d624fc3112d81e26f772c064a0b202d80b",
+      "sha256": "e5f297a31c63c107a29885b3fd27d048f3e7e3f87758e1d294a2cf288c211271",
       "text": true
     },
     {
@@ -344,7 +344,7 @@
     },
     {
       "path": "metronome-audio.js",
-      "sha256": "cc60e7066bb1aac0b01b4cebceba2bebbb4792188352097f56214c4a36cc2c07",
+      "sha256": "120ff52d3cfbda02a5485fd9cf679ca4e0f7b6a308b2e6778961796ea8122623",
       "text": true
     },
     {
@@ -529,7 +529,7 @@
     },
     {
       "path": "song-export.js",
-      "sha256": "78e49735a7b12031e0896ea43cea65a9658b96a56237d23e9c324d900ce513fc",
+      "sha256": "5ab6adda5d7c3f44c3e75fdf579b5625119302245858d9cb9185a3421e18594b",
       "text": true
     },
     {

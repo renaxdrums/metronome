@@ -5,24 +5,6 @@
   const clone=value=>JSON.parse(JSON.stringify(value));
   const filename=name=>(name.trim().replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').replace(/[. ]+$/,'')||'Morceau')+'.mp3';
   const pause=()=>new Promise(resolve=>setTimeout(resolve,0));
-  let voiceTicksPromise=null;
-  async function prepareVoiceTicks(){
-    if(window.RENAX_MP3_VOICE_TICKS)return;
-    if(voiceTicksPromise)return voiceTicksPromise;
-    voiceTicksPromise=(async()=>{
-      const ticks={};
-      for(let state=1;state<=3;state++)for(const first of [false,true]){
-        const context=new OfflineAudioContext(1,Math.ceil(.052*RATE),RATE),oscillator=context.createOscillator(),gain=context.createGain();
-        const frequency=state===3?1450:state===2?1100:820,volume=(state===3?.64:state===2?.48:.36)*(first?1.08:1);
-        oscillator.type='triangle';oscillator.frequency.setValueAtTime(frequency,0);oscillator.frequency.exponentialRampToValueAtTime(frequency*.78,.018);
-        gain.gain.setValueAtTime(0,0);gain.gain.linearRampToValueAtTime(volume,.001);gain.gain.exponentialRampToValueAtTime(.0001,.032);
-        oscillator.connect(gain);gain.connect(context.destination);oscillator.start(0);oscillator.stop(.052);
-        ticks[state+':'+(first?1:0)]=await context.startRendering();
-      }
-      window.RENAX_MP3_VOICE_TICKS=ticks;
-    })().catch(error=>{voiceTicksPromise=null;throw error;});
-    return voiceTicksPromise;
-  }
   // Android browsers cannot reliably use the File System Access save picker.
   // A real, user-tappable Blob download link also works when the picker is absent.
   const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -35,7 +17,7 @@
     if(song.amorce){amorcePlan=amorcePlan||await RENAX_AMORCE.prepare(song);song={...song,sections:amorcePlan.sections};await prepareAllVoiceAudio();}
     else song={...song,sections:RENAX_SONGS.playbackSections(song)};
     const voice=!!SOUND_BANKS[bank].isVoice;
-    if(voice){await prepareAllVoiceAudio();await prepareVoiceTicks();}
+    if(voice)await prepareAllVoiceAudio();
     else {
       // Load the same CC0 one-shots as the live scheduler BEFORE swapping to
       // OfflineAudioContext; keep the original synth fallback if offline.

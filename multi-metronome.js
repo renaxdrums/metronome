@@ -122,7 +122,24 @@
   const duplicate=button('Dupliquer',()=>{if(tracks.length>=MAX_TRACKS)return;stopMetronome();edit(()=>{if(tracks.length>=MAX_TRACKS)return;const copy=clone(t);copy.id=uid();copy.name=t.name+' · copie';tracks.splice(tracks.indexOf(t)+1,0,copy);activeMeasureIndex=tracks.indexOf(copy);});});
   duplicate.disabled=tracks.length>=MAX_TRACKS;duplicate.title=duplicate.disabled?'Limite de 64 pistes atteinte.':'';
   menu.append(duplicate,button('Renommer',async()=>{const value=await requestName('Nom de la piste',t.name);if(value?.trim())edit(()=>t.name=value.trim().slice(0,100));}),button('Supprimer',()=>{if(isPlaying)stopMetronome();edit(()=>tracks.splice(tracks.indexOf(t),1));}));more.append(summary,menu);more.addEventListener('click',e=>e.stopPropagation());
-  head.append(name,sig,play,more);const bankRow=document.createElement('div');bankRow.className='multi-bank-row';const bankLabel=document.createElement('label');bankLabel.textContent='Son';const bank=document.createElement('select');bank.setAttribute('aria-label','Banque de sons · '+t.name);for(const o of soundBankSel.options){if(o.value==='addLocalSamples')continue;const option=o.cloneNode(true);option.removeAttribute('selected');bank.append(option);}bank.value=t.bank;bank.onchange=()=>{if(isPlaying)stopMetronome();edit(()=>t.bank=bank.value);if(i===activeMeasureIndex)choose(t);};bankLabel.append(bank);bankRow.append(bankLabel);
+  head.append(name,sig,play,more);const bankRow=document.createElement('div');bankRow.className='multi-bank-row';const bankLabel=document.createElement('label');bankLabel.textContent='Son';const bank=document.createElement('select');bank.setAttribute('aria-label','Banque de sons · '+t.name);for(const o of soundBankSel.options){if(o.value==='addLocalSamples')continue;const option=o.cloneNode(true);option.removeAttribute('selected');bank.append(option);}bank.value=t.bank;bank.onchange=async event=>{
+   // Keep the cursor's model and the open menu in place while preparing a new sound.
+   event.stopPropagation();
+   const next=bank.value,previous=t.bank;
+   if(next===previous)return;
+   bank.disabled=true;
+   try{
+    if(isPlaying){await ensureInstrumentBankReady(next);await ensureVoiceMetronomeReady(next);}
+    if(!tracks.includes(t)||!active)return;
+    commit();t.bank=next;
+    if(tracks[activeMeasureIndex]===t){currentBank=next;soundBankSel.value=next;syncNumbox(soundBankSel);}
+    commit();
+   }catch(error){
+    bank.value=previous;numboxWidgets.get(bank)?.sync();
+    console.error('MultiMétro: changement de son indisponible',error);
+    window.RENAX_FEEDBACK?.error('Ce son ne peut pas être chargé. La lecture continue.',error);
+   }finally{bank.disabled=false;}
+  };bankLabel.append(bank);bankRow.append(bankLabel);
   const mute=button(t.mute?'Réactiver la piste':'Couper la piste',()=>toggleMuteTrack(t));mute.className='multi-mute';mute.setAttribute('aria-pressed',String(t.mute));mute.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5ZM15 8q5 4 0 8"/>'+(t.mute?'<path d="m17 3 4 4M21 3l-4 4"/>':'')+'</svg>';const soloButton=button('Solo · '+t.name,()=>toggleSoloTrack(t));soloButton.className='multi-solo';soloButton.title='Écouter cette piste seule';soloButton.setAttribute('aria-pressed',String(solo===t.id));soloButton.disabled=!!starting;soloButton.textContent='S';bankRow.append(soloButton,mute);
   const preview=document.createElement('div');preview.className='measure-preview';for(let b=0;b<t.numerator;b++){const group=document.createElement('span');group.className='preview-beat';for(const state of t.beatStates[b]){const dot=document.createElement('span');dot.className='preview-dot';dot.dataset.state=state;group.append(dot);}preview.append(group);}
   const volumeRow=document.createElement('div');volumeRow.className='multi-volume-row';

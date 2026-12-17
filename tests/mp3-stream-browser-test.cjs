@@ -20,21 +20,12 @@ const { start, save } = require('./audio-harness.cjs');
       const raw=await p.evaluate(async bank=>{
         const m=createMeasure(4,4,123);m.beatSubdivisions=[1,3,5,7];m.beatStates=[[3],[2,1,3],[1,0,3,1,2],[1,2,3,0,1,2,3]];
         const song={id:'stream-test',name:'Boundary',sections:[{id:'a',label:'Long',count:12,measure:m}]};
-        const reference=await RENAX_MP3_EXPORT.isolatedRender(song,bank,.8);
-        // Independent voice decodes are not bit-identical in Chromium. Measure
-        // that native repeatability instead of mistaking decoder noise for a
-        // chunk-boundary regression.
-        const controls=[
-          await RENAX_MP3_EXPORT.isolatedRender(song,bank,.8),
-          await RENAX_MP3_EXPORT.isolatedRender(song,bank,.8)
-        ],chunks=[];
+        const reference=await RENAX_MP3_EXPORT.isolatedRender(song,bank,.8),chunks=[];
         const rendered=await RENAX_MP3_EXPORT.isolatedRender(song,bank,.8,chunk=>{chunks.push(chunk);});
-        function delta(parts){let count=0,max=0,squared=0;for(const part of parts)for(const value of part){const d=value-reference.pcm[count++];max=Math.max(max,Math.abs(d));squared+=d*d;}return {frames:count,max,rms:Math.sqrt(squared/count)};}
-        const baselines=controls.map(control=>delta([control.pcm])),baseline={max:Math.max(...baselines.map(d=>d.max)),rms:Math.max(...baselines.map(d=>d.rms))},streamed=delta(chunks);
-        return {song,score:reference.score,frames:reference.pcm.length,streamFrames:streamed.frames,max:streamed.max,rms:streamed.rms,baselineMax:baseline.max,baselineRms:baseline.rms,sameScore:controls.every(control=>JSON.stringify(reference.score)===JSON.stringify(control.score))&&JSON.stringify(reference.score)===JSON.stringify(rendered.score),maxChunk:Math.max(...chunks.map(c=>c.length))};
+        let count=0,max=0,squared=0;for(const chunk of chunks)for(const value of chunk){const d=value-reference.pcm[count++];max=Math.max(max,Math.abs(d));squared+=d*d;}
+        return {song,score:reference.score,frames:reference.pcm.length,streamFrames:count,max,rms:Math.sqrt(squared/count),sameScore:JSON.stringify(reference.score)===JSON.stringify(rendered.score),maxChunk:Math.max(...chunks.map(c=>c.length))};
       },bank);
-      assert.equal(raw.frames,raw.streamFrames);assert(raw.sameScore);
-      assert(raw.max<=raw.baselineMax*1.25+1e-5,JSON.stringify(raw));assert(raw.rms<=raw.baselineRms*1.25+1e-6,JSON.stringify(raw));assert(raw.maxChunk<=480000);
+      assert.equal(raw.frames,raw.streamFrames);assert(raw.sameScore);assert(raw.max<1e-5,JSON.stringify(raw));assert(raw.maxChunk<=480000);
       stream=false;await p.reload();await p.waitForFunction(()=>window.RENAX_MP3_EXPORT);
       const reference=await p.evaluate(async({song,bank})=>{const r=await RENAX_MP3_EXPORT.exportSong(song,bank,.8,()=>{},'boost');return {report:r.report,bytes:r.blob.size};},{song:raw.song,bank});
       stream=true;await p.reload();await p.waitForFunction(()=>window.RENAX_MP3_EXPORT);

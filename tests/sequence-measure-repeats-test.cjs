@@ -81,7 +81,9 @@ const { start, save, showMeasures } = require('./audio-harness.cjs');
           };
           for (let tick = 0; tick < 450 && events.length < 15; tick++) {
             scheduler();
-            clock += .12;
+            // This scenario verifies repeat traversal, not late-callback
+            // recovery. Keep the synthetic callback ahead of the next beat.
+            clock = Math.min(clock + .12, nextNoteTime - .01);
           }
           return events.slice(0, 15);
         } finally {

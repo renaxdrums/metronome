@@ -9,7 +9,7 @@
   // A real, user-tappable Blob download link also works when the picker is absent.
   const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   const canPickFile=typeof window.showSaveFilePicker==='function'&&!isMobile;
-  async function renderPCM(song,bank,volume,amorcePlan=null) {
+  async function renderPCM(song,bank,volume,amorcePlan=null,onChunk=null) {
     await window.RENAX_CUSTOM_SAMPLES?.ready;
     song=RENAX_SONGS.finiteExport(song);
     RENAX_SONGS.validateLibrary({version:1,profiles:[{id:'export',name:'Export',songs:[song]}]});
@@ -37,56 +37,61 @@
     const tail=voice?0:(SOUND_BANKS[bank].tail??(bank==='cloche'?.44:bank==='clic808'?.22:bank==='claves'?.075:bank==='beep'?.075:.055));
     const length=Math.ceil((lead+duration+tail)*RATE);
     if(!Number.isSafeInteger(length)||length>2147483647)throw Error('Morceau trop long pour le rendu audio de ce navigateur.');
-    const chunked=duration>=120&&!voice&&!amorcePlan,planned=[];
+    const streamed=typeof onChunk==='function',chunked=streamed||(duration>=120&&!voice&&!amorcePlan);
     if(!chunked)audioCtx=new OfflineAudioContext(1,length,RATE);
     currentBank=bank;masterVolume=volume;
     // Personal samples are decoded per context; never export silent fallback audio.
     if(!chunked&&window.RENAX_CUSTOM_SAMPLES?.isLocalBank(bank))await ensureInstrumentBankReady(bank);
-    if(amorcePlan)RENAX_AMORCE.begin(audioCtx,lead,amorcePlan);
+    if(amorcePlan&&!chunked)RENAX_AMORCE.begin(audioCtx,lead,amorcePlan);
     let time=lead,events=0,steps=0;
-    for(const section of song.sections){
-      const m=section.measure;
-      const group=voice&&m.denominator>=16?m.denominator/4:1;
-      for(let bar=0;bar<section.count;bar++) {
-        for(let beat=0;beat<m.numerator;beat++){
-          const beatDuration=RENAX_SONG_TEMPO.stepDuration(section,bar,beat,0,1);
-          const subdivisions=m.beatSubdivisions[beat];
+    function* grid(){
+      for(const section of song.sections){
+        const m=section.measure,group=voice&&m.denominator>=16?m.denominator/4:1;
+        for(let bar=0;bar<section.count;bar++)for(let beat=0;beat<m.numerator;beat++){
+          const beatDuration=RENAX_SONG_TEMPO.stepDuration(section,bar,beat,0,1),subdivisions=m.beatSubdivisions[beat];
           for(let sub=0;sub<subdivisions;sub++){
-            const state=m.beatStates[beat][sub];
-            if(!RENAX_AMORCE.step(time,state,beat===0&&sub===0,sub,beat)&&state){
-              const context={mode:'metronome',isMainBeat:sub===0,isOtherStrongBeat:isOtherStrongBeat(m,beat,sub),beatNumber:beat%group===0?Math.floor(beat/group)+1:0,subIndex:sub,beatDurationSec:beatDuration*group};
-              if(chunked)planned.push({time,state,first:beat===0&&sub===0,countIn:!!m.countIn,context});
-              else if(m.countIn)playCountIn(time,beat===0&&sub===0);
-              else playClick(state,time,beat===0&&sub===0,context);
-              events++;
-            }
-            time+=RENAX_SONG_TEMPO.stepDuration(section,bar,beat,sub,subdivisions);
-            if(++steps%4096===0)await pause();
+            const state=m.beatStates[beat][sub],first=beat===0&&sub===0;
+            const event={time,state,first,countIn:!!m.countIn,beat,sub,context:{mode:'metronome',isMainBeat:sub===0,isOtherStrongBeat:isOtherStrongBeat(m,beat,sub),beatNumber:beat%group===0?Math.floor(beat/group)+1:0,subIndex:sub,beatDurationSec:beatDuration*group}};
+            time+=RENAX_SONG_TEMPO.stepDuration(section,bar,beat,sub,subdivisions);steps++;if(state)events++;yield event;
           }
         }
       }
     }
+    function playEvent(event,origin=0){
+      const at=event.time-origin;
+      if(!RENAX_AMORCE.step(at,event.state,event.first,event.sub,event.beat)&&event.state){
+        if(event.countIn)playCountIn(at,event.first);else playClick(event.state,at,event.first,event.context);
+      }
+    }
     if(chunked){
-      // Re-render the preceding natural decay at every boundary. The live mix
-      // uses a memoryless safety shaper, so overlapping tails remain identical.
-      const pcm=new Float32Array(length),block=10*RATE,overlap=Math.ceil(Math.max(tail,.1)+1)*RATE;
-      let first=0;
+      // Re-render only events in the preceding natural decay and the following
+      // voice pre-roll. No complete event plan or PCM allocation for long exports.
+      const pcm=streamed?null:new Float32Array(length),block=10*RATE;
+      const voiceTail=voice||amorcePlan?Math.max(1,...Object.values(VOICE_METRONOME_BUFFERS).flatMap(group=>Object.values(group).map(buffer=>buffer.duration))):0;
+      const overlap=Math.ceil(Math.max(tail,voiceTail,.1)+1)*RATE,preRoll=Math.ceil((voice||amorcePlan?Math.max(VOICE_MAX_ATTACK_SECONDS,RENAX_AMORCE.maxAttackSeconds):0)*RATE);
+      const cursor=grid();let next=cursor.next(),planned=[];
       for(let offset=0;offset<length;offset+=block){
-        const frames=Math.min(block,length-offset),origin=Math.max(0,offset-overlap),end=offset+frames;
+        const frames=Math.min(block,length-offset),origin=Math.max(0,offset-overlap),end=offset+frames,originSec=origin/RATE;
         audioCtx=new OfflineAudioContext(1,end-origin,RATE);
         if(window.RENAX_CUSTOM_SAMPLES?.isLocalBank(bank))await ensureInstrumentBankReady(bank);
-        while(first<planned.length&&planned[first].time*RATE<origin)first++;
-        for(let i=first;i<planned.length&&planned[i].time*RATE<end;i++){
-          const event=planned[i],at=event.time-origin/RATE;
-          if(event.countIn)playCountIn(at,event.first);
-          else playClick(event.state,at,event.first,event.context);
+        if(amorcePlan){const announcements=amorcePlan.announcements.filter(a=>lead+a.start<end/RATE&&lead+Math.max(a.end,a.blockStart)>originSec);RENAX_AMORCE.begin(audioCtx,lead-originSec,{...amorcePlan,announcements});}
+        planned=planned.filter(event=>event.time*RATE>=origin);
+        while(!next.done&&next.value.time*RATE<end+preRoll){
+          if(next.value.state&&next.value.time*RATE>=origin)planned.push(next.value);
+          if(steps%4096===0)await pause();next=cursor.next();
         }
-        const rendered=await audioCtx.startRendering();
-        pcm.set(rendered.getChannelData(0).subarray(offset-origin),offset);
+        for(const event of planned)playEvent(event,originSec);
+        if(voice)for(const source of scheduledVoiceSources)source.stop(Math.max(0,lead+duration-originSec));
+        const rendered=await audioCtx.startRendering(),chunk=rendered.getChannelData(0).subarray(offset-origin);
+        scheduledVoiceSources.clear();if(amorcePlan)RENAX_AMORCE.stop();
+        if(streamed)await onChunk(chunk.slice());else pcm.set(chunk,offset);
         await pause();
       }
+      // Last silent/rounding-only positions still belong to the score.
+      while(!next.done){if(steps%4096===0)await pause();next=cursor.next();}
       return {pcm,rate:RATE,score:{name:song.name,duration,lead,tail,events,steps,sections}};
     }
+    for(const event of grid()){playEvent(event);if(steps%4096===0)await pause();}
     if(voice)for(const source of scheduledVoiceSources)source.stop(lead+duration);
     const buffer=await audioCtx.startRendering();
     return {pcm:buffer.getChannelData(0),rate:RATE,score:{name:song.name,duration,lead,tail,events,steps,sections}};
@@ -95,7 +100,7 @@
     window.RENAX_MP3_RENDER={renderPCM};return;
   }
   function workerClient(){
-    const worker=new Worker(new URL('mp3-export-worker.js?v=20261016-output-level1',document.baseURI));
+    const worker=new Worker(new URL('mp3-export-worker.js?v=20261216-streaming1',document.baseURI));
     let busy=false;
     return {close:()=>worker.terminate(),call:(message,transfer=[])=>new Promise((resolve,reject)=>{
       if(busy){reject(Error('Analyse audio déjà en cours.'));return;}busy=true;
@@ -104,19 +109,67 @@
       worker.postMessage(message,transfer);
     })};
   }
-  async function isolatedRender(song,bank,volume){
+  async function isolatedRender(song,bank,volume,onChunk=null){
     const prepared=song.amorce?await RENAX_AMORCE.prepare(song):null;
     const frame=document.createElement('iframe');frame.hidden=true;frame.title='Rendu MP3';
     const url=new URL(location.href);url.searchParams.set('mp3-render','1');frame.src=url.href;
     try{
       await new Promise((resolve,reject)=>{frame.onload=resolve;frame.onerror=()=>reject(Error('Rendu audio indisponible.'));document.body.append(frame);});
       if(!frame.contentWindow.RENAX_MP3_RENDER)throw Error('Module de rendu audio indisponible.');
-      return await frame.contentWindow.RENAX_MP3_RENDER.renderPCM(song,bank,volume,prepared);
+      return await frame.contentWindow.RENAX_MP3_RENDER.renderPCM(song,bank,volume,prepared,onChunk);
     }finally{frame.remove();}
+  }
+  async function temporaryPCM(){
+    const prefix='renax-mp3-temporary-',name=prefix+Date.now()+'-'+crypto.randomUUID();
+    // Recover temporary files orphaned by a previous crash, not active exports.
+    if(typeof indexedDB.databases==='function')try{for(const entry of await indexedDB.databases())if(entry.name?.startsWith(prefix)&&Date.now()-Number(entry.name.slice(prefix.length).split('-')[0])>86400000)indexedDB.deleteDatabase(entry.name);}catch{}
+    const db=await new Promise((resolve,reject)=>{const request=indexedDB.open(name,1);request.onupgradeneeded=()=>request.result.createObjectStore('pcm');request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});
+    function request(mode,key,value){return new Promise((resolve,reject)=>{const tx=db.transaction('pcm',mode),store=tx.objectStore('pcm'),op=mode==='readwrite'?store.put(value,key):store.get(key);let result;op.onsuccess=()=>{result=op.result;};tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Stockage temporaire interrompu.'));});}
+    return {put:(key,value)=>request('readwrite',key,value),get:key=>request('readonly',key),close:()=>{db.close();indexedDB.deleteDatabase(name);}};
+  }
+  async function exportStreamed(song,bank,volume,progress,level){
+    const spool=await temporaryPCM();let client;
+    try{
+      client=workerClient();await client.call({op:'streamAnalyzeStart'});let chunks=0,framesDone=0;
+      const rendered=await isolatedRender(clone(song),bank,volume,async pcm=>{
+        framesDone+=pcm.length;await spool.put(chunks++,pcm);await client.call({op:'streamAnalyze',pcm},[pcm.buffer]);
+        progress('Rendu et analyse du morceau : '+Math.round(framesDone/RATE)+' s…');
+      });
+      const sourcePeak=(await client.call({op:'streamAnalyze',pcm:new Float32Array(0),final:true})).peak;
+      progress('Gain global et limiteur…');
+      const settings=await client.call({op:'streamLimitStart',rate:RATE,level,peak:sourcePeak});let limitedPeak=0,minGain=1;
+      for(let i=0;i<chunks;i++){
+        const pcm=await spool.get(i),limited=await client.call({op:'streamLimit',pcm,final:i===chunks-1},[pcm.buffer]);
+        await spool.put(i,limited.pcm);limitedPeak=limited.peak;minGain=limited.minGain;
+      }
+      const firstScale=limitedPeak>TARGET?TARGET/limitedPeak:1,scales=[firstScale];
+      const report={level:level==='boost'?'boost':'original',boostDb:settings.boostDb,sourceTruePeak:sourcePeak,gainDb:20*Math.log10(settings.gain),limiterMinGain:minGain,preEncodingTruePeak:Math.min(limitedPeak,TARGET)};
+      for(let attempt=0;attempt<5;attempt++){
+        progress('Encodage MP3 et vérification du niveau…');
+        const start=await client.call({op:'streamEncodeStart',rate:RATE,scales});let parts=[],decoded=null;
+        for(let i=0;i<chunks;i++){
+          const pcm=await spool.get(i),result=await client.call({op:'streamEncode',pcm,final:i===chunks-1},[pcm.buffer]);
+          if(result.bytes.length)parts.push(result.bytes);if(result.decoded)decoded=result.decoded;
+        }
+        const blob=new Blob(parts,{type:'audio/mpeg'});parts=[];
+        if(!start.streamVerification){
+          // Older engines lack incremental MP3 decoding. The PCM and limiter
+          // still use bounded storage; retain the exact approved verification.
+          const decoder=new OfflineAudioContext(1,1,RATE),audio=await decoder.decodeAudioData(await blob.arrayBuffer()),pcm=audio.getChannelData(0);
+          decoded={duration:audio.duration,peak:(await client.call({op:'peak',pcm},[pcm.buffer])).peak};
+        }
+        if(!decoded)throw Error('Vérification du niveau MP3 indisponible.');
+        if(decoded.peak<=TARGET)return {blob,report:{...report,decodedTruePeak:decoded.peak,decodedDuration:decoded.duration,score:rendered.score,bank,volume,bitrateKbps:320,rate:RATE}};
+        if(attempt===4)throw Error('Le niveau du MP3 ne peut pas être validé. Aucun fichier écrit.');
+        const correction=TARGET/decoded.peak*.995;scales.push(correction);report.gainDb+=20*Math.log10(correction);report.preEncodingTruePeak*=correction;
+      }
+    }finally{client?.close();spool.close();}
   }
   async function exportSong(song,bank,volume,progress=()=>{},level='original'){
     song=RENAX_SONGS.finiteExport(song);
     progress('Rendu du morceau complet…');
+    const duration=RENAX_SONGS.playbackSections(song).reduce((sum,section)=>sum+RENAX_SONG_TEMPO.duration(section),0);
+    if(duration>=120)return exportStreamed(song,bank,volume,progress,level);
     const rendered=await isolatedRender(clone(song),bank,volume),client=workerClient();
     try{
       progress('Gain global, limiteur et encodage MP3…');

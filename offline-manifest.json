@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "b1197d297accdc01",
+  "revision": "852811bce7678e76",
   "resources": [
     {
       "path": "accessibility.css",
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "8a450c60aa42e571e384fbedcfce40037d4201fb50d831bc00915f954326872f",
+      "sha256": "0ac2dc8bb21ab56cc12740894d64db41b7934878a105b70d23bb2d7db907170b",
       "text": true
     },
     {
@@ -354,7 +354,7 @@
     },
     {
       "path": "metronome-transport.js",
-      "sha256": "db6f65549e36c30c62f3bbf12135938a57252578e0058812a118166feac51cda",
+      "sha256": "f8d96e3607a3e10f133f608b90194c7eafd989f09d6ae963ae3eeb5b6b39f358",
       "text": true
     },
     {
@@ -379,7 +379,7 @@
     },
     {
       "path": "mp3-export-worker.js",
-      "sha256": "23371af93d917a4ce50c2607fa96c571d4d5d8d35df33e43234823fe716c94a2",
+      "sha256": "1eda341ce8f9060f057f84f04744c022f628c742f02421119b8f355b41ad5211",
       "text": true
     },
     {
@@ -529,7 +529,7 @@
     },
     {
       "path": "song-export.js",
-      "sha256": "83dec2ddb99e16ae3e66d4a9d664ad8f7c5b3907dd4e4d2405e9399726e3615e",
+      "sha256": "5ab6adda5d7c3f44c3e75fdf579b5625119302245858d9cb9185a3421e18594b",
       "text": true
     },
     {

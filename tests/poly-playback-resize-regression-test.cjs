@@ -52,7 +52,8 @@ const {start}=require('./audio-harness.cjs');
   assert(Math.max(...data.events.map(e=>e.late))<.05,JSON.stringify(data.events.filter(e=>e.late>=.05)));
   const visible=data.visual.filter(v=>v.start<data.hiddenAt);
   assert(visible.length>=2,JSON.stringify(data.visual));
-  assert(visible.every(v=>v.delay>=-.1&&v.delay<.08),JSON.stringify(visible));
+  // Allow one browser frame around the nominal 100 ms visual look-ahead.
+  assert(visible.every(v=>v.delay>=-.12&&v.delay<.08),JSON.stringify(visible));
   await p.evaluate(async()=>{
    stopMetronome();for(const m of measures)m.tempo=999;
    window.polyEvents=[];await startMetronome();

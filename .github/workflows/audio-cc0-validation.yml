@@ -215,6 +215,7 @@ jobs:
         run: |
           export CHROME_PATH="$(node -p "require('playwright').chromium.executablePath()")"
           node tests/timing-test.cjs
+          node tests/scheduler-late-recovery-test.cjs
           node tests/two-consonant-timing-test.cjs
           node tests/independent-voice-timing-test.cjs
           node tests/tooling-guards-test.cjs
@@ -237,6 +238,8 @@ jobs:
         run: |
           export CHROME_PATH="$(node -p "require('playwright').chromium.executablePath()")"
           node tests/mp3-export-test.cjs
+          node tests/mp3-stream-core-test.cjs
+          node tests/mp3-stream-browser-test.cjs
       - name: MP3 output level and export dialog
         if: steps.audio_impact.outputs.run_audio == 'true'
         run: |
@@ -374,6 +377,7 @@ jobs:
     needs: [sampled-audio, firebase, production, compatibility]
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     concurrency:
@@ -383,7 +387,21 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Confirm this commit is still the main branch head
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [ "$head" = "$GITHUB_SHA" ]; then
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'publish=false' >> "$GITHUB_OUTPUT"
+            echo 'Skipping stale deployment; the latest main commit has its own validation.'
+          fi
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+        if: steps.current.outputs.publish == 'true'
       - name: Publish verified production artifact
+        if: steps.current.outputs.publish == 'true'
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5

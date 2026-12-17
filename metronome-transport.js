@@ -69,6 +69,8 @@
       renderSubdivisionDots(m);
     }
 
+    // Do not replay an expired beat: advance the musical cursor without emitting
+    // late audio/visual events. A fresh beat retains its original clock position.
     function schedulerSafely() {
       try { scheduler(); } catch(error) { reportAudioFailure(error); }
     }
@@ -180,7 +182,9 @@
         if (pendingSequencePhaseEvents.length) timerID = setTimeout(schedulerSafely, lookahead);
         return;
       }
+      let processed=0;
       while (nextNoteTime < horizon) {
+        if (++processed>4096) { timerID=setTimeout(schedulerSafely,0); return; }
         if (playingMeasureIndex >= measures.length) { playingMeasureIndex = 0; currentStepInMeasure = 0; sequenceRepeatIndex = 0n; }
         const mIdx = playingMeasureIndex;
         const sIdx = currentStepInMeasure;
@@ -235,6 +239,7 @@
         if (phase.audible) {
           const soundAllowed = isSilentCycleAudible();
           const dispatch = () => {
+            if (phase.time<audioCtx.currentTime-.001) return;
             if (!window.RENAX_AMORCE?.step(phase.time,state,isFirst,subIndex,beat) && state > 0 && soundAllowed) {
               if(model.countIn)playCountIn(phase.time,isFirst);else playClick(state, phase.time, isFirst, {
                 mode: 'metronome',
@@ -651,7 +656,9 @@
       const horizon=audioCtx.currentTime+(document.hidden ? 2 : resizeAhead);
       // Keep the event positions stable for the active cycle. Structural edits
       // take effect on the next cycle; the Web Audio clock never stops.
+      let processed=0;
       while(nextNoteTime < horizon) {
+        if (++processed>4096) { timerID=setTimeout(schedulerSafely,0); return; }
         if(playingMeasureIndex>=measures.length){playingMeasureIndex=0; polyEventIndex=0;}
         const mIdx=playingMeasureIndex, m=measures[mIdx];
         if(!m){timerID=setTimeout(schedulerSafely,lookahead);return;}
@@ -663,22 +670,24 @@
         const events=cycle.events;
         if(polyEventIndex>=events.length) polyEventIndex=0;
         const e=events[polyEventIndex];
-        for(const hit of e.hits){
-          const voice=m.polyVoices[hit.voice];
-          // A lane removed during this cycle must not crash the scheduler.
-          if(!voice)continue;
-          const state=voice.states[hit.beat]?.[hit.sub]??0;
-          if(!state)continue;
-          const bankId=polyBankForVoice(m,hit.voice),bank=SOUND_BANKS[bankId]||SOUND_BANKS.clic;
-          const output=audioCtx.createGain();
-          // Preserve the two-voice peak budget when three or four lanes coincide.
-          const safety=m.polyVoices.length<=2?1:2/m.polyVoices.length;
-          output.gain.value=masterVolume*(BANK_GAINS[bankId]??1)*safety;
-          output.connect(bank.isVoice?getVoiceMixDestination(audioCtx):getAudioMixDestination(audioCtx));
-          bank.play(output,nextNoteTime,state,hit.beat===0&&hit.sub===0,{mode:'polyrhythm',isMainBeat:hit.sub===0,beatNumber:hit.beat+1,subIndex:hit.sub});
+        if(nextNoteTime>=audioCtx.currentTime-.001){
+          for(const hit of e.hits){
+            const voice=m.polyVoices[hit.voice];
+            // A lane removed during this cycle must not crash the scheduler.
+            if(!voice)continue;
+            const state=voice.states[hit.beat]?.[hit.sub]??0;
+            if(!state)continue;
+            const bankId=polyBankForVoice(m,hit.voice),bank=SOUND_BANKS[bankId]||SOUND_BANKS.clic;
+            const output=audioCtx.createGain();
+            // Preserve the two-voice peak budget when three or four lanes coincide.
+            const safety=m.polyVoices.length<=2?1:2/m.polyVoices.length;
+            output.gain.value=masterVolume*(BANK_GAINS[bankId]??1)*safety;
+            output.connect(bank.isVoice?getVoiceMixDestination(audioCtx):getAudioMixDestination(audioCtx));
+            bank.play(output,nextNoteTime,state,hit.beat===0&&hit.sub===0,{mode:'polyrhythm',isMainBeat:hit.sub===0,beatNumber:hit.beat+1,subIndex:hit.sub});
+          }
+          if(e.outer)window.RENAX_PLAYBACK?.recordBeat(audioCtx,nextNoteTime);
+          schedulePolyVisualUpdate(mIdx,e,nextNoteTime);
         }
-        if(e.outer)window.RENAX_PLAYBACK?.recordBeat(audioCtx,nextNoteTime);
-        schedulePolyVisualUpdate(mIdx,e,nextNoteTime);
         // Le numérateur est la pulsation de référence : sa vitesse reste fixée par le BPM.
         // Le dénominateur se répartit dans la même durée sans accélérer/ralentir le numérateur.
         const cycleSec=(m.numerator*60)/getEffectiveTempo(m);

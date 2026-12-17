@@ -59,6 +59,22 @@
     if(!wrap?.classList.contains('open')||(wrap.classList.contains('sound-bank-cards')&&!wrap.classList.contains('multi-sound-bank')))return;
     const menu=wrap.querySelector('.numbox-menu'),rect=button.getBoundingClientRect(),optionCount=menu.querySelectorAll('.numbox-option').length;
     menu.classList.add('compact-floating');
+    if(wrap.classList.contains('multi-sound-bank')){
+      // Track cards can sit at any scroll position. Keep the menu in its own
+      // top-layer DOM, but size it against the actual viewport on every opening.
+      const below=Math.max(0,innerHeight-rect.bottom-8),above=Math.max(0,rect.top-8);
+      const down=innerWidth>1100?below>=Math.min(220,above):above<48&&below>above,available=down?below:above;
+      const width=Math.min(innerWidth-16,Math.max(rect.width,280));
+      const height=Math.min(220,Math.max(0,available-4));
+      Object.assign(menu.style,{
+        width:width+'px',
+        left:Math.max(8,Math.min(rect.left,innerWidth-width-8))+'px',
+        top:Math.max(8,down?rect.bottom+4:rect.top-height-4)+'px',
+        maxHeight:height+'px',
+        overflowY:'auto'
+      });
+      return;
+    }
     // Only the two Citron editors opt into bounded, touch-sized lists. Other
     // controls retain their approved placement, sizing and top-layer behavior.
     const localLimit=parseFloat(getComputedStyle(menu).getPropertyValue('--editor-menu-limit')),bounded=Number.isFinite(localLimit);
@@ -85,7 +101,9 @@
   for(const wrap of metricWraps)metricObserver.observe(wrap,{attributes:true,attributeFilter:['class']});
   document.addEventListener('scroll',event=>{
     if(event.target.closest?.('.numbox-menu'))return;
-    for(const wrap of metricWraps){const button=wrap.querySelector('.numbox-button');if(button)positionMenu(button);}
+    for(const wrap of [...metricWraps,...document.querySelectorAll('.multi-sound-bank.open')]){
+      const button=wrap.querySelector('.numbox-button');if(button)positionMenu(button);
+    }
   },true);
   window.addEventListener('resize',()=>{
     // The automatic first-gesture fullscreen request may finish after a sound

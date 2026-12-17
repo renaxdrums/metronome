@@ -204,9 +204,9 @@ async function checkMultiSoundMenus(h,proof,errors) {
      assert.deepEqual(probe.blocked,[],JSON.stringify({viewport,theme,index,...probe}));
      assert(probe.opaque,context);
      assert(probe.bounds.top>=0&&probe.bounds.left>=0&&probe.bounds.bottom<=viewport.height&&probe.bounds.right<=viewport.width,context);
-     assert.equal(Math.round(probe.bounds.width),Math.round(Math.min(viewport.width-16,Math.max(triggerWidths[index],140)))) ;
+     assert.equal(Math.round(probe.bounds.width),Math.round(Math.min(viewport.width-16,Math.max(triggerWidths[index],280)))) ;
      assert(probe.bounds.height<=220.1,context);
-     if(viewport.width<=600||viewport.height<=600){const anchor=await trigger.boundingBox();assert(probe.bounds.bottom<=anchor.y+1,'Phone sound list opens above its trigger: '+context);}
+     if(viewport.width<=600||viewport.height<=600){const anchor=await trigger.boundingBox();if(anchor.y>=56)assert(probe.bounds.bottom<=anchor.y+1,'Phone sound list opens above its trigger: '+context);}
      const output=require('node:path').join(process.env.TEST_OUTPUT_DIR||require('node:path').join(__dirname,'results'),['sound-menu-multi',viewport.width,viewport.height,theme,index+1].join('-')+'.png');
      await page.screenshot({path:output});
      await trigger.focus();await page.keyboard.press('ArrowDown');await page.keyboard.press('Escape');

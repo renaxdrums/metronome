@@ -70,12 +70,12 @@
   ['#fullscreenBtn','Plein écran','Affiche l’instrument en plein écran pour une meilleure lisibilité.'],
   ['#index2SettingsBtn','Paramètres','Accède aux thèmes, langues et autres réglages de l’application.'],
   ['#directAccountBtn','Compte','Gère la connexion et les sauvegardes de ton compte.'],
-  ['[data-workspace="metronome"]','Métronome','Travaille ta régularité rythmique en suivant un clic.'],
-  ['[data-workspace="polyrhythm"]','Polyrythmie','Apprends à jouer plusieurs rythmes différents simultanément.'],
-  ['[data-workspace="training"]','Entraînement','Travaille ta technique en faisant évoluer le tempo.'],
-  ['[data-workspace="sequence"]','Séquenceur','Travaille des passages musicaux en enchaînant plusieurs mesures.'],
-  ['[data-workspace="multi"]','Multipiste','Crée et travaille plusieurs rythmes simultanément.'],
-  ['[data-workspace="tracks"]','Track','Prépare et travaille tes morceaux en organisant leurs différentes sections.']
+  ['[data-workspace="metronome"]','Métronome',''],
+  ['[data-workspace="polyrhythm"]','Polyrythmie',''],
+  ['[data-workspace="training"]','Entraînement',''],
+  ['[data-workspace="sequence"]','Séquenceur',''],
+  ['[data-workspace="multi"]','Multipiste',''],
+  ['[data-workspace="tracks"]','Track','']
  ];
  let active=false,target=null,originalTitle=null,previousDescription=null,showTimer=0,touchTarget=null;
  const hide=()=>{

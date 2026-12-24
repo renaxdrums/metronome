@@ -2,6 +2,61 @@
 const assert = require('node:assert/strict');
 const { start, showMeasures } = require('./audio-harness.cjs');
 
+
+// Regression for the guide stealing clicks from the Training timer, particularly
+// in the short landscape transport. Check real hit targets, not only CSS rules.
+async function verifyGuidePlacement(runtime) {
+  const viewports = [[1365,850],[1101,700],[834,1112],[390,844],[320,740],[768,355],[667,320]];
+  for (const [width,height] of viewports) {
+    const page = await runtime.browser.newPage({ viewport:{width,height}, hasTouch:width<=1100 });
+    try {
+      await page.goto(runtime.url);
+      await page.waitForFunction(() => window.RENAX_WORKSPACE && document.querySelector('#renaxGuideToggle'));
+      await page.evaluate(() => document.fonts.ready);
+      for (const theme of ['dark','light','ivory','avant']) {
+        await page.evaluate(theme => document.documentElement.dataset.theme=theme, theme);
+        for (const workspace of ['metronome','polyrhythm','training','sequence','multi','tracks']) {
+          await page.evaluate(workspace => RENAX_WORKSPACE.go(workspace), workspace);
+          const trainingPane=page.locator('#workspaceMobileViews [data-pane=training]');
+          if(workspace==='training' && await trainingPane.isVisible()) await trainingPane.click();
+          await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+          const result = await page.evaluate(() => {
+            const guide=document.getElementById('renaxGuideToggle'), transport=document.querySelector('.studio-transport');
+            const footer=guide.closest('footer');
+            const bounds=element => element?.getBoundingClientRect().toJSON();
+            const visible=element => !!element?.getClientRects().length && getComputedStyle(element).visibility==='visible';
+            const hit=element => {
+              const r=element.getBoundingClientRect();
+              return !!element.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+            };
+            const controls=[...transport.querySelectorAll('#playBtn,#trainBtn,#studioChooseTrack,#workspaceTimer')].filter(visible);
+            const overlaps=(a,b)=>a.left<b.right && a.right>b.left && a.top<b.bottom && a.bottom>b.top;
+            const g=bounds(guide), f=bounds(footer), t=bounds(transport);
+            return {guide:g,footer:f,transport:t,viewport:{width:innerWidth,height:innerHeight},guideHit:hit(guide),
+              controls:controls.map(element=>({id:element.id,bounds:bounds(element),hit:hit(element),overlap:overlaps(g,bounds(element))}))};
+          });
+          const context=JSON.stringify({width,height,theme,workspace,result});
+          assert(result.guide.width>0 && result.guide.height>0 && result.guideHit,context);
+          assert(result.guide.left>=0 && result.guide.top>=0 && result.guide.right<=result.viewport.width+1 && result.guide.bottom<=result.viewport.height+1,context);
+          assert(result.footer.right-result.guide.right<=16 && result.guide.right<=result.footer.right+1,context);
+          for (const control of result.controls) {
+            assert(!control.overlap && control.hit,context);
+            if(control.id!=='workspaceTimer') assert(Math.abs((control.bounds.left+control.bounds.right)/2-(result.transport.left+result.transport.right)/2)<=2,context);
+          }
+          if(workspace==='metronome'||workspace==='training') {
+            const guide=page.locator('#renaxGuideToggle');
+            await guide.click();
+            assert.equal(await guide.getAttribute('aria-pressed'),'true',context);
+            await guide.click();
+            assert.equal(await guide.getAttribute('aria-pressed'),'false',context);
+          }
+        }
+      }
+      console.log(`Guide placement: ${width}x${height}, four themes, six workspaces, PASS`);
+    } finally { await page.close(); }
+  }
+}
+
 (async () => {
   const runtime = await start({ onboarding: true });
   const errors = [];
@@ -108,6 +163,8 @@ const { start, showMeasures } = require('./audio-harness.cjs');
     await page.evaluate(() => RENAX_WORKSPACE.go('multi'));
     assert.notEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('renax.multimetro.v1')).presets[0]?.name), 'Démo');
     assert.deepEqual(errors, []);
+    await page.close();
+    await verifyGuidePlacement(runtime);
     console.log('Onboarding demo, guide and existing-library preservation checks passed.');
   } finally {
     await runtime.browser.close();

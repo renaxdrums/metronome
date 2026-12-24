@@ -8,7 +8,9 @@
  button.setAttribute('aria-label','Activer le guide interactif');
  button.title='Guide interactif';
  button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg>';
- footer.append(button);
+ // Keep the guide in the transport grid on small screens; the desktop
+ // positioning remains relative to the footer.
+ (footer.querySelector('.studio-transport')||footer).append(button);
  const tip=document.createElement('div');tip.id='renaxGuideTooltip';tip.setAttribute('role','tooltip');
  tip.setAttribute('popover','manual');tip.dataset.noTranslate='';tip.hidden=true;
  const heading=document.createElement('strong'),description=document.createElement('span');

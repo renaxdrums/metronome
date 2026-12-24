@@ -1,0 +1,79 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { start, showMeasures } = require('./audio-harness.cjs');
+
+(async () => {
+  const runtime = await start({ onboarding: true });
+  const errors = [];
+  try {
+    for (const viewport of [{ width: 1365, height: 850 }, { width: 390, height: 844 }]) {
+      const touch = viewport.width < 500;
+      const page = await runtime.browser.newPage({ viewport, hasTouch: touch, isMobile: touch });
+      page.on('pageerror', error => errors.push(error.message));
+      await page.goto(runtime.url);
+      await page.waitForFunction(() => window.RENAX_WORKSPACE_PRESETS && window.RENAX_MULTI && window.RENAX_SONGS);
+      assert.deepEqual(await page.evaluate(() => measures.map(m => [m.numerator, m.denominator, m.tempo, m.beatSubdivisions])),
+        [[4, 4, 120, [1, 1, 1, 1]]]);
+      const libraries = await page.evaluate(() => RENAX_WORKSPACE_PRESETS.libraries);
+      assert.deepEqual(libraries.metronome.map(p => p.name), ['Preset Démo 1', 'Preset Démo 2']);
+      assert.deepEqual(libraries.metronome[1].state.measures[0].beatStates, [[1,1],[1,0,3,3],[1,2,0,3],[1,1,3,0]]);
+      assert.deepEqual(libraries.polyrhythm[0].state.measures[0].polyVoices.map(v => v.count), [5,4,3]);
+      assert.equal(libraries.training.length, 0);
+      assert.equal(libraries.sequence[0].name, 'Démo');
+      const guide = page.locator('#renaxGuideToggle');
+      assert(await guide.isVisible(), 'Guide button is visible');
+      await guide.click();
+      assert.equal(await guide.getAttribute('aria-pressed'), 'true');
+      const bpm = page.locator('#bpmDisplay');
+      if (touch) await bpm.tap(); else await bpm.hover();
+      await page.waitForFunction(() => !document.querySelector('#renaxGuideTooltip').hidden &&
+        document.querySelector('#renaxGuideTooltip strong').textContent === 'Tempo (BPM)');
+      const tipBox = await page.locator('#renaxGuideTooltip').boundingBox();
+      assert(tipBox && tipBox.x >= 0 && tipBox.y >= 0 && tipBox.x + tipBox.width <= viewport.width + 1 &&
+        tipBox.y + tipBox.height <= viewport.height + 1);
+      await guide.click();
+      assert.equal(await guide.getAttribute('aria-pressed'), 'false');
+      await page.evaluate(() => RENAX_WORKSPACE.go('sequence'));
+      await showMeasures(page);
+      assert.deepEqual(await page.evaluate(() => measures.map(m => [m.numerator,m.denominator,m.tempo,m.beatSubdivisions])),
+        [[4,4,120,[1,1,1,1]],[5,8,120,[1,1,1,1,1]]]);
+      await page.locator('#sequenceAddMeasure').click();
+      assert.deepEqual(await page.evaluate(() => measures[2].beatSubdivisions), [1,1,1,1]);
+      await page.evaluate(() => RENAX_WORKSPACE.go('multi'));
+      const multi = await page.evaluate(() => JSON.parse(localStorage.getItem('renax.multimetro.v1')));
+      assert.equal(multi.presets[0].name, 'Démo');
+      assert.deepEqual(multi.tracks.map(t => [t.bank,t.numerator,t.denominator,t.volume,t.mute]),
+        [['userElectric',4,4,.76,false],['gospelKick',4,4,1,false],['gospelSnare',4,4,1,false],
+         ['beep',5,8,.61,false],['userViii',7,8,1,false],['voiceMale',4,4,1,true]]);
+      const playlist = await page.evaluate(() => RENAX_SONGS.library.profiles[0]);
+      assert.equal(playlist.name, 'Démo Playlist');
+      assert.equal(playlist.songs[0].name, 'Démo');
+      assert.equal(playlist.songs[0].amorce, true);
+      assert.deepEqual(playlist.songs[0].countIn, { count:1, numerator:4, denominator:4 });
+      assert.deepEqual(playlist.songs[0].sections.map(s => s.count), [2,2,2,2,2,1,2,1]);
+      assert(playlist.songs[0].sections.every(s => s.measure.tempo === 120 && s.measure.numerator === 4 && s.measure.denominator === 4));
+      await page.close();
+    }
+    const page = await runtime.browser.newPage();
+    await page.addInitScript(() => {
+      localStorage.setItem('renax.workspacePresets.v1', JSON.stringify({
+        version:1,libraries:{metronome:[],polyrhythm:[],training:[],sequence:[]},selected:{}
+      }));
+      localStorage.setItem('renax.multimetro.v1', JSON.stringify({version:1,tracks:[],presets:[],selectedPreset:'',bpm:120}));
+      localStorage.setItem('renax-drums-songs-v1', JSON.stringify({version:1,activeProfile:'mine',profiles:[{id:'mine',name:'Ma playlist',songs:[]}]}));
+    });
+    await page.goto(runtime.url);
+    await page.waitForFunction(() => window.RENAX_WORKSPACE_PRESETS && window.RENAX_SONGS);
+    assert(Object.values(await page.evaluate(() => RENAX_WORKSPACE_PRESETS.libraries)).every(p => p.length === 0));
+    assert.equal(await page.evaluate(() => RENAX_SONGS.library.profiles[0].name), 'Ma playlist');
+    await page.evaluate(() => RENAX_WORKSPACE.go('sequence'));
+    assert.equal(await page.evaluate(() => measures.length), 1);
+    await page.evaluate(() => RENAX_WORKSPACE.go('multi'));
+    assert.notEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('renax.multimetro.v1')).presets[0]?.name), 'Démo');
+    assert.deepEqual(errors, []);
+    console.log('Onboarding demo, guide and existing-library preservation checks passed.');
+  } finally {
+    await runtime.browser.close();
+    runtime.server?.close();
+  }
+})().catch(error => { console.error(error); process.exit(1); });

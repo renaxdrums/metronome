@@ -712,7 +712,7 @@
     ];
     function sequencePhaseConfig(m) {
       const steps = m && Number.isSafeInteger(m.phaseSteps) && m.phaseSteps > 0 ? m.phaseSteps : 0;
-      const denominator = m && Number.isSafeInteger(m.phaseDivision) && m.phaseDivision > 0 ? m.phaseDivision : 16;
+      const denominator = m && Number.isSafeInteger(m.phaseDivision) && m.phaseDivision > 0 ? m.phaseDivision : 8;
       return { steps, denominator };
     }
     function openSequencePhaseDialog(m, index) {

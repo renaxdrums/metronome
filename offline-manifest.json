@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "852811bce7678e76",
+  "revision": "d1dfa3e8b6e6e834",
   "resources": [
     {
       "path": "accessibility.css",
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "0ac2dc8bb21ab56cc12740894d64db41b7934878a105b70d23bb2d7db907170b",
+      "sha256": "4abc9f653a54b70c839ed0d5f3bf0c99413157e91a43d2f8a65d67a74aedc94e",
       "text": true
     },
     {
@@ -349,12 +349,12 @@
     },
     {
       "path": "metronome-core.js",
-      "sha256": "a64cffa6f8e7b72e1d3e397ab53cbb3f6dc9d1ebb3193cc96b479806063881d2",
+      "sha256": "711b663332bb6d42bd023c8e7df7a36c2cb50540fdb6c61073999ca17aa10a81",
       "text": true
     },
     {
       "path": "metronome-transport.js",
-      "sha256": "f8d96e3607a3e10f133f608b90194c7eafd989f09d6ae963ae3eeb5b6b39f358",
+      "sha256": "54f1ea026b64b984537bc872c23a7bf7bb96741a37751970be3dc828c2241fce",
       "text": true
     },
     {
@@ -404,7 +404,7 @@
     },
     {
       "path": "multi-metronome.js",
-      "sha256": "bc4c221f339a133fbce722163e7e46e9f6ed11880633f364918f4b53f27a983f",
+      "sha256": "7ef2aab8612d3ce6973381e46c9b62fd8545c189180d7d60cdf2c0792ed7a247",
       "text": true
     },
     {
@@ -440,6 +440,16 @@
     {
       "path": "offline-cache.js",
       "sha256": "f41c06ec6200ebc6023c24da74523491eefcfe91b3bb2c000ebd1d8b9cf9ce5c",
+      "text": true
+    },
+    {
+      "path": "onboarding-guide.css",
+      "sha256": "c28da3e04387b467c8bca2c85d6a66865b0199c85f3df8f6c28f8fa3621239f8",
+      "text": true
+    },
+    {
+      "path": "onboarding-guide.js",
+      "sha256": "022a2a9a29e26e0d4223b4f42836e54d7784d92dc9809d0dd238693b7ad00c01",
       "text": true
     },
     {
@@ -539,7 +549,7 @@
     },
     {
       "path": "songs-index2.js",
-      "sha256": "2110814c8be47d463c16a504debf8a549631f80e1784ab5f1155f04ab46c4e78",
+      "sha256": "05645fee31d08e8a979a9e89365b3d645ecefd8bd3f1284de2d15372bed38b8f",
       "text": true
     },
     {
@@ -679,7 +689,7 @@
     },
     {
       "path": "workspace-layout.js",
-      "sha256": "4a1ee59d6c1c1b2d235dabb20c8be7a5f6ad14e4ff85dcf6973aedded4aafcac",
+      "sha256": "387c6cf346fe712a11c98e05649e7a693b882fbd68b985156e6c8c41b42585be",
       "text": true
     }
   ]

@@ -1,3 +1,15 @@
+(()=>{
+/* Factory presets: independent copies, installed only on a fresh preset library. */
+const renaxDemoState = (kind, variant=1) => {
+ const simple=(numerator,denominator,states)=>({numerator,denominator,tempo:120,beatSubdivisions:states.map(beat=>beat.length),beatStates:states});
+ const plain=(numerator,denominator)=>simple(numerator,denominator,Array.from({length:numerator},()=>[1]));
+ let models;
+ if(kind==='sequence')models=[plain(4,4),plain(5,8)];
+ else if(kind==='polyrhythm'){
+  const m=createPolyMeasure(5,4,120);m.polyVoiceCount=3;ensurePolyStates(m);m.polyVoices[2].count=3;ensurePolyStates(m);models=[m];
+ }else models=[simple(4,4,variant===2?[[1,1],[1,0,3,3],[1,2,0,3],[1,1,3,0]]:[[1,1],[1,0,1,1],[1,1,0,1],[1,1,0,0]])];
+ return {measures:models,index:0,bank:'userMetroclic',silent:false,click:3,quiet:1};
+};
 /* Workspace presentation: original musical controls and engines are reused. */
 (()=>{
  const nativeMode=document.getElementById('modeSwitch'),songTabs=document.querySelector('.song-tabs'),multiTabs=document.querySelector('.multi-mode-tabs'),visu=document.querySelector('.panel-visu'),footer=document.querySelector('footer'),params=document.querySelector('.panel-params'),trainHost=document.getElementById('mobileTrainingHost'),_seqPanel=document.querySelector('.panel-seq');
@@ -41,7 +53,27 @@
  musicalStates.set('metronome',captureMusic());
  function restoreMusic(workspace){
   let state=musicalStates.get(workspace);
-  if(!state){const m=createMeasure(4,4,120);m.beatSubdivisions=[1,1,1,1];m.beatStates=[[1],[1],[1],[1]];state={measures:[m],index:0,bank:initialBank,silent:false,click:3,quiet:1};musicalStates.set(workspace,state);}
+  if(!state){
+   if(workspace==='sequence'){
+    try{
+     const raw=localStorage.getItem('renax.workspacePresets.v1');
+     // Do not change the first view of an existing personal preset library.
+     if(raw===null||JSON.parse(raw)?.selected?.sequence==='renax-demo-sequence-v1'){
+      const stored=raw&&JSON.parse(raw).libraries?.sequence?.find(p=>p.id==='renax-demo-sequence-v1');
+      if(!raw)state=renaxDemoState('sequence');
+      else if(stored){
+       const candidate=stored.state;
+       if(candidate&&Array.isArray(candidate.measures)&&candidate.measures.length>=1&&candidate.measures.length<=8&&
+        Number.isInteger(candidate.index)&&candidate.index>=0&&candidate.index<candidate.measures.length&&SOUND_BANKS[candidate.bank]&&
+        candidate.measures.every(m=>m&&Number.isInteger(m.numerator)&&m.numerator>=1&&m.numerator<=20&&[2,4,8,16,32].includes(m.denominator)&&Number.isFinite(m.tempo)&&m.tempo>=2&&m.tempo<=999&&Array.isArray(m.beatSubdivisions)&&m.beatSubdivisions.length===m.numerator&&Array.isArray(m.beatStates)&&m.beatStates.length===m.numerator&&m.beatSubdivisions.every((n,b)=>allowedSubdivisions(m.denominator).includes(n)&&Array.isArray(m.beatStates[b])&&m.beatStates[b].length===n&&m.beatStates[b].every(v=>[0,1,2,3].includes(v)))))
+        state=JSON.parse(JSON.stringify(candidate));
+      }
+     }
+    }catch{state=null;}
+   }
+   if(!state){const m=createMeasure(4,4,120);m.beatSubdivisions=[1,1,1,1];m.beatStates=[[1],[1],[1],[1]];state={measures:[m],index:0,bank:initialBank,silent:false,click:3,quiet:1};}
+   musicalStates.set(workspace,state);
+  }
   metronomeMeasures=state.measures;measures=metronomeMeasures;activeMeasureIndex=Math.max(0,Math.min(state.index,measures.length-1));playingMeasureIndex=activeMeasureIndex;currentStepInMeasure=0;
   currentBank=state.bank;soundBankSel.value=currentBank;syncNumbox(soundBankSel);
   clickMeasures=state.click;silentMeasures=state.quiet;clickMeasureCountSel.value=String(clickMeasures);silentMeasureCountSel.value=String(silentMeasures);syncNumbox(clickMeasureCountSel);syncNumbox(silentMeasureCountSel);setSilentMode(state.silent);
@@ -400,6 +432,12 @@
    database={version:1,libraries:stored.libraries,selected:stored.selected||{}};
   }
  }catch(error){blocked=true;notice='Presets illisibles : la sauvegarde existante est conservée.';console.warn('RENAX presets:',error);}
+ const freshLibrary=lastRaw===null&&!blocked;
+ if(freshLibrary){
+  database.libraries.metronome=[1,2].map(n=>({id:'renax-demo-metronome-'+n+'-v1',name:'Preset Démo '+n,state:renaxDemoState('metronome',n)}));
+  for(const kind of ['polyrhythm','sequence'])database.libraries[kind]=[{id:'renax-demo-'+kind+'-v1',name:'Démo',state:renaxDemoState(kind)}];
+  database.selected.sequence='renax-demo-sequence-v1';
+ }
  const panel=document.createElement('details');panel.id='workspacePresetBar';panel.setAttribute('aria-label','Presets du module');
  const caption=document.createElement('summary');caption.className='workspace-preset-title';
  const content=document.createElement('div');content.className='workspace-preset-content';
@@ -620,6 +658,7 @@
  compact.addEventListener('change',refreshLayout);
  window.addEventListener('resize',placePresetPanel);
  window.addEventListener('storage',event=>{if(event.key===KEY&&event.newValue!==lastRaw){blocked=true;notify('Autre onglet détecté : sauvegarde verrouillée.');render();}});
+ if(freshLibrary)write();
  window.RENAX_WORKSPACE_PRESETS=Object.freeze({get libraries(){return deepCopy(database.libraries);},refresh:render});
  render();
 })();
@@ -664,3 +703,5 @@
  window.addEventListener('resize',invalidate);document.fonts?.ready.then(invalidate);queue();
 })();
 
+
+})();

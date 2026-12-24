@@ -468,10 +468,10 @@
 <script src="numbox-controls.js?v=f8254cc747d7"></script>
   <script src="metronome-audio.js?v=120ff52d3cfb"></script>
   <script src="sequence-parallel.js?v=b1f30a8b0ef6"></script>
-  <script src="metronome-core.js?v=a64cffa6f8e7"></script>
+  <script src="metronome-core.js?v=711b663332bb"></script>
   <link rel="stylesheet" href="playback-support.css?v=87b2fe9d2986">
   <script src="playback-support.js?v=906fd4c12e7e"></script>
-  <script src="metronome-transport.js?v=f8d96e3607a3"></script>
+  <script src="metronome-transport.js?v=54f1ea026b64"></script>
   <script src="pro-sound-bank.js?v=e61a6f72dcfe"></script>
 <script>/* Start with Metroclic on a fresh load; saved sound order is restored separately. */
 (()=>{const menu=document.getElementById("soundBank"),first=menu.querySelector('option[value="userMetroclic"]');if(first){menu.prepend(first);menu.value="userMetroclic";currentBank="userMetroclic";numboxWidgets.get(menu)?.rebuild();}})();
@@ -482,7 +482,7 @@
 <script src="local-backup.js?v=6fb6848845c2"></script>
   <script src="amorce-song.js?v=8ce54d637c8f"></script>
   <script src="song-tempo-ramp.js?v=482b1f3317b1"></script>
-  <script src="songs-index2.js?v=2110814c8be4"></script>
+  <script src="songs-index2.js?v=05645fee31d0"></script>
   <script type="module" src="cloud-backup.js?v=36ef77f33073"></script>
   <script type="module" src="playlist-sharing.js?v=5364843a9a26"></script>
   <script>
@@ -625,14 +625,16 @@ bpmSlider.addEventListener('input',sync);bpmSlider.addEventListener('change',syn
 new MutationObserver(sync).observe(bpmDisplay,{childList:true});new MutationObserver(sync).observe(bpmSlider,{attributes:true,attributeFilter:['disabled']});sync();
 })();</script>
 <script src="multi-clock.js?v=200171f7f4fd"></script>
-<script src="multi-metronome.js?v=bc4c221f339a"></script>
+<script src="multi-metronome.js?v=7ef2aab8612d"></script>
 <script src="offline-cache.js?v=f41c06ec6200"></script>
 <script src="interface-translations.js?v=9ad0b48d77f4"></script>
 <script src="vendor/i18next-25.6.0.js?v=6077ce0b0640"></script>
 <script src="interface-locales.js?v=ee62ed85cdca"></script>
 <link rel="stylesheet" href="interface-language.css?v=3995c298df9e">
 <script src="interface-language.js?v=291439ae445e"></script>
-<script src="workspace-layout.js?v=4a1ee59d6c1c"></script>
+<script src="workspace-layout.js?v=387c6cf346fe"></script>
+<link rel="stylesheet" href="onboarding-guide.css?v=c28da3e04387">
+<script src="onboarding-guide.js?v=022a2a9a29e2"></script>
 <script src="header-pro-layout.js?v=846f55f40f2c"></script>
 <script type="module" src="musician-tools.mjs?v=78971960685a"></script>
 <script src="avant-garde-motion.js?v=502d1d826916"></script>

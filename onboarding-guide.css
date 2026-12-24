@@ -1,0 +1,37 @@
+/* The footer keeps its approved transport; the guide occupies unused edge space. */
+html#renaxApp body[data-studio=unified] footer:has(#renaxGuideToggle) {
+ position:relative;
+}
+#renaxGuideToggle {
+ display:grid;place-items:center;position:absolute;right:4px;bottom:18px;
+ width:38px;height:38px;padding:0;flex:0 0 38px;border:1px solid var(--studio-line,var(--border));
+ border-radius:12px;background:var(--studio-surface,var(--panel));color:var(--studio-muted,var(--text));
+ cursor:pointer;transition:background .15s,color .15s,border-color .15s;
+}
+#renaxGuideToggle svg {width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;}
+#renaxGuideToggle:hover,#renaxGuideToggle[aria-pressed=true] {
+ color:var(--studio-accent,var(--cyan));border-color:var(--studio-accent,var(--cyan));
+ background:color-mix(in srgb,var(--studio-accent,var(--cyan)) 12%,var(--studio-surface,var(--panel)));
+}
+#renaxGuideToggle:focus-visible {outline:2px solid var(--studio-accent,var(--cyan));outline-offset:3px;}
+#renaxGuideTooltip {
+ position:fixed;inset:auto;left:var(--guide-x,10px);top:var(--guide-y,10px);margin:0;box-sizing:border-box;z-index:10000;
+ width:max-content;max-width:min(310px,calc(100vw - 20px));padding:10px 13px;
+ border:1px solid var(--studio-line,var(--border));border-inline-start:3px solid var(--studio-accent,var(--cyan));
+ border-radius:10px;background:var(--studio-surface,var(--panel));color:var(--studio-ink,var(--text));
+ pointer-events:none;box-shadow:0 6px 24px #0005;font:500 12px/1.45 var(--font);text-align:left;
+}
+#renaxGuideTooltip[hidden] {display:none;}
+#renaxGuideTooltip strong {display:block;font:700 12px/1.3 var(--font);color:var(--studio-accent,var(--cyan));}
+#renaxGuideTooltip span:not([hidden]) {display:block;margin-top:5px;}
+@media(max-width:1100px){
+ html#renaxApp body[data-studio=unified] footer:has(#renaxGuideToggle) {
+  flex-direction:row;align-items:center;gap:6px;
+ }
+ html#renaxApp body[data-studio=unified] footer:has(#renaxGuideToggle) .studio-transport {flex:1;min-width:0;}
+ #renaxGuideToggle {position:static;width:42px;height:42px;flex-basis:42px;}
+}
+@media(max-height:600px) and (max-width:1100px){
+ #renaxGuideToggle {width:34px;height:34px;flex-basis:34px;border-radius:8px;}
+}
+@media(prefers-reduced-motion:reduce){#renaxGuideToggle{transition:none;}}

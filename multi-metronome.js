@@ -7,6 +7,23 @@
  const defaultTrack=(name='Piste 1')=>({...createMeasure(4,4,tempo),id:uid(),name,bank:currentBank,mute:false,volume:1,beatSubdivisions:[1,1,1,1],beatStates:[[1],[1],[1],[1]]});
  function validate(t){if(!t||!Array.isArray(t))throw Error('Preset incompatible.');return t.map((m,i)=>{if(!m||!Number.isInteger(m.numerator)||m.numerator<1||m.numerator>20||![2,4,8,16,32].includes(m.denominator)||m.beatSubdivisions?.length!==m.numerator||m.beatStates?.length!==m.numerator)throw Error('Preset incompatible.');for(let b=0;b<m.numerator;b++)if(!Number.isInteger(m.beatSubdivisions[b])||m.beatSubdivisions[b]<1||m.beatSubdivisions[b]>8||m.beatStates[b]?.length!==m.beatSubdivisions[b]||m.beatStates[b].some(s=>![0,1,2,3].includes(s)))throw Error('Preset incompatible.');return {...clone(m),id:m.id||uid(),name:String(m.name||'Piste '+(i+1)).slice(0,100),bank:SOUND_BANKS[m.bank]||String(m.bank||'').startsWith('localSample:')?m.bank:'clic',mute:!!m.mute,volume:Number.isFinite(m.volume)?Math.max(0,Math.min(1,m.volume)):1};});}
  try{lastStorageRaw=localStorage.getItem(KEY);const data=JSON.parse(lastStorageRaw||'null');if(data){tracks=validate(data.tracks);draftTempo=Math.max(2,Math.min(999,Number(data.bpm||data.tracks?.[0]?.tempo)||tempo));collapsedTracks=new Set(data.collapsedTracks||[]);presets=(data.presets||[]).map(p=>({...p,tracks:validate(p.tracks)}));selectedPreset=presets.some(p=>p.id===data.selectedPreset)?data.selectedPreset:'';nextPresetNumber=Math.max(1,Number(data.nextPresetNumber)||1,...presets.map(p=>(Number(p.number)||Number(p.name.match(/^Preset\s+(\d+)$/i)?.[1])||0)+1));if(!selectedPreset&&!Object.hasOwn(data,'selectedPreset')){const matches=presets.filter(p=>p.tracks.some(t=>tracks.some(current=>current.id===t.id)));if(matches.length===1)selectedPreset=matches[0].id;}}}catch(error){storageReadOnly=true;storageError='Sauvegarde multipiste illisible : source conservée. Exportez-la avant toute récupération.';console.warn('MultiMétro: sauvegarde conservée mais non chargée',error);}
+ if(lastStorageRaw===null&&!storageReadOnly){
+  const specifications=[
+   ['userElectric',4,.76,false,[[0,2],[0,1,1,0],[0,1,0,0],[1,0,0,1]]],
+   ['gospelKick',4,1,false,[[1,0,0,1],[1],[1,0,0,1],[1]]],
+   ['gospelSnare',4,1,false,[[0],[1],[0],[1]]],
+   ['beep',8,.61,false,[[1],[1],[1],[2],[1,1]]],
+   ['userViii',8,1,false,[[1,2],[1],[1],[3,0],[1],[1],[1,0,3,0,0,1]]],
+   ['voiceMale',4,1,true,[[1],[1],[1],[1]]]
+  ];
+  tracks=specifications.map(([bank,denominator,volume,mute,states],i)=>({
+   ...createMeasure(states.length,denominator,120),id:uid(),name:'Piste '+(i+1),bank,volume,mute,
+   beatSubdivisions:states.map(beat=>beat.length),beatStates:states
+  }));
+  draftTempo=120;
+  const demo={id:'renax-demo-multi-v1',name:'Démo',bpm:120,tracks:clone(tracks)};
+  presets=[demo];selectedPreset=demo.id;
+ }
  if(!tracks.length)tracks=[defaultTrack()];
  const tabs=document.createElement('div');tabs.className='multi-mode-tabs';tabs.setAttribute('role','tablist');
  const sequence=document.createElement('button'),multi=document.createElement('button');for(const [button,label] of [[sequence,'Séquenceur'],[multi,'MultiMétro']]){button.type='button';button.innerHTML=(button===multi?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16M8 3v4M15 10v4M10 17v4"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h4v4H4zM10 5h4v4h-4zM16 5h4v4h-4zM4 15h16M4 19h16"/></svg>')+'<span>'+label+'</span>';button.setAttribute('role','tab');tabs.append(button);}sequence.onclick=()=>switchMode(false);multi.onclick=()=>switchMode(true);normalTitle.before(tabs);normalTitle.hidden=true;

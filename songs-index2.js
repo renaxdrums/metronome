@@ -30,13 +30,21 @@
   const blankSection=()=>({id:id(),label:'Couplet 1',count:4,measure:createMeasure(4,4,120)});
   const blankSong=()=>({id:id(),name:'Nouveau track',chainNext:false,sections:[blankSection()]});
   const defaultLibrary=()=>({version:1,activeProfile:null,profiles:[{id:id(),name:'Mon profil',songs:[]}]});
+  function demoLibrary(){
+    const sections=[['Introduction',2],['Couplet 1',2],['Refrain 1',2],['Couplet 2',2],['Refrain 2',2],['Bridge',1],['solo',2],['refrain final',1]].map(([label,count])=>({
+      id:id(),label,count,measure:{...createMeasure(4,4,120),beatSubdivisions:[1,1,1,1],beatStates:[[1],[1],[1],[1]]}
+    }));
+    const song={id:id(),name:'Démo',chainNext:false,amorce:true,amorceDefaultLanguage:'fr',countIn:{count:1,numerator:4,denominator:4},sections};
+    const playlist={id:id(),name:'Démo Playlist',songs:[song]};
+    return {version:1,activeProfile:playlist.id,profiles:[playlist]};
+  }
   let persistTimer=null,persistFailed=false,songReloadDepth=0;
   let library,selectedSong=null,loaded=null,endTimer=null,songView='home',openSectionId=null,storageStatus='Enregistrement automatique';
   // Session-only preferences, not part of the saved library.
   let lastTrackSelection=null;
   let groupSong=null,groupAnchor=null,groupIds=new Set(),groupGesture=null,groupFaderPointer=null,groupTouchTap=null;
   const preparedChainPlans=new Map();
-  try { library=JSON.parse(RENAX_STORAGE.read())||defaultLibrary();validateLibrary(library); }
+  try { library=JSON.parse(RENAX_STORAGE.read())||(RENAX_STORAGE.scope==='guest'?demoLibrary():defaultLibrary());validateLibrary(library); }
   catch (_error) { RENAX_STORAGE.markCorrupt();library=defaultLibrary();storageStatus='Sauvegarde locale illisible : la source a été conservée. Exportez vos données avant de continuer.'; }
   if(!library.profiles.some(p=>p.id===library.activeProfile))library.activeProfile=library.profiles[0].id;
   function validateLibrary(data) {

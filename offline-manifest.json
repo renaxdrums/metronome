@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "73616fe4f8cde3cf",
+  "revision": "5db67b29d97db2b8",
   "resources": [
     {
       "path": "accessibility.css",
@@ -139,7 +139,7 @@
     },
     {
       "path": "cloud-backup.js",
-      "sha256": "36ef77f330738925c79251f1044a839d9abea0ee58d261d9c092355ce2c8257a",
+      "sha256": "7f8544b59d878a1adb95a844829075e01ccddd4e678092090b30671e0fcbdb87",
       "text": true
     },
     {
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "4b163be2d6c5d5cf57c935df0869e99bf8f19b6d75cec7155813c7ba1797fe09",
+      "sha256": "09a91a8809f9576303ff80803f0f2314576f44270719dc980fb958dd1147652a",
       "text": true
     },
     {
@@ -444,7 +444,7 @@
     },
     {
       "path": "onboarding-guide.css",
-      "sha256": "2a9690ab33ed99897895b89dac7720fbda44fe22ad02bb44b23f1ab451b364c2",
+      "sha256": "ef5a5c263f79a5118dc07aea5b9bfbafca6af517ca2d0b7f690744a5a476cf4a",
       "text": true
     },
     {
@@ -549,7 +549,7 @@
     },
     {
       "path": "songs-index2.js",
-      "sha256": "05645fee31d08e8a979a9e89365b3d645ecefd8bd3f1284de2d15372bed38b8f",
+      "sha256": "29386f2898dcf2295cdafdec5f7cf26794c9f191c9e447df9d1145789041631f",
       "text": true
     },
     {

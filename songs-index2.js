@@ -38,13 +38,15 @@
     const playlist={id:id(),name:'Démo Playlist',songs:[song]};
     return {version:1,activeProfile:playlist.id,profiles:[playlist]};
   }
+  const factoryDemoKey='renax-track-factory-demo-v1';
+  let factoryDemo=null;
   let persistTimer=null,persistFailed=false,songReloadDepth=0;
   let library,selectedSong=null,loaded=null,endTimer=null,songView='home',openSectionId=null,storageStatus='Enregistrement automatique';
   // Session-only preferences, not part of the saved library.
   let lastTrackSelection=null;
   let groupSong=null,groupAnchor=null,groupIds=new Set(),groupGesture=null,groupFaderPointer=null,groupTouchTap=null;
   const preparedChainPlans=new Map();
-  try { library=JSON.parse(RENAX_STORAGE.read())||(RENAX_STORAGE.scope==='guest'?demoLibrary():defaultLibrary());validateLibrary(library); }
+  try { library=JSON.parse(RENAX_STORAGE.read());if(!library){library=RENAX_STORAGE.scope==='guest'?demoLibrary():defaultLibrary();if(RENAX_STORAGE.scope==='guest')factoryDemo=clone(library.profiles[0]);}validateLibrary(library); }
   catch (_error) { RENAX_STORAGE.markCorrupt();library=defaultLibrary();storageStatus='Sauvegarde locale illisible : la source a été conservée. Exportez vos données avant de continuer.'; }
   if(!library.profiles.some(p=>p.id===library.activeProfile))library.activeProfile=library.profiles[0].id;
   function validateLibrary(data) {
@@ -1088,5 +1090,5 @@ const p=profile();if(!p.songs.some(s=>s.id===selectedSong))selectedSong=null;
   }).catch(error=>console.warn('Récupération de secours indisponible',error));
   window.addEventListener('pagehide',()=>{saveLoadedPattern();persist();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)flushPending();});
-  try{RENAX_STORAGE.write(library);}catch{status('Sauvegarde locale impossible : exporte ta bibliothèque.');}
+  try{RENAX_STORAGE.write(library);if(factoryDemo)localStorage.setItem(factoryDemoKey,JSON.stringify(factoryDemo));}catch{status('Sauvegarde locale impossible : exporte ta bibliothèque.');}
 })();

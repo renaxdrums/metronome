@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "d1dfa3e8b6e6e834",
+  "revision": "73616fe4f8cde3cf",
   "resources": [
     {
       "path": "accessibility.css",
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "4abc9f653a54b70c839ed0d5f3bf0c99413157e91a43d2f8a65d67a74aedc94e",
+      "sha256": "4b163be2d6c5d5cf57c935df0869e99bf8f19b6d75cec7155813c7ba1797fe09",
       "text": true
     },
     {
@@ -444,12 +444,12 @@
     },
     {
       "path": "onboarding-guide.css",
-      "sha256": "c28da3e04387b467c8bca2c85d6a66865b0199c85f3df8f6c28f8fa3621239f8",
+      "sha256": "2a9690ab33ed99897895b89dac7720fbda44fe22ad02bb44b23f1ab451b364c2",
       "text": true
     },
     {
       "path": "onboarding-guide.js",
-      "sha256": "022a2a9a29e26e0d4223b4f42836e54d7784d92dc9809d0dd238693b7ad00c01",
+      "sha256": "969b2eded709a23499172713f38702126255f72183265c47703c30073bd50572",
       "text": true
     },
     {

@@ -35,3 +35,24 @@ html#renaxApp body[data-studio=unified] footer:has(#renaxGuideToggle) {
  #renaxGuideToggle {width:34px;height:34px;flex-basis:34px;border-radius:8px;}
 }
 @media(prefers-reduced-motion:reduce){#renaxGuideToggle{transition:none;}}
+
+/* Only the timer digits participate in hit testing; the overlay stays transparent. */
+#workspaceTimer #trainTimer {pointer-events:auto;}
+#bpmDisplay[aria-disabled=false] {cursor:pointer;}
+#bpmDisplay[role=button]:focus-visible {outline:2px solid var(--studio-accent,var(--cyan));outline-offset:3px;border-radius:4px;}
+#renaxTempoDialog {
+ box-sizing:border-box;width:min(290px,calc(100vw - 32px));padding:20px;
+ border:1px solid var(--studio-line,var(--border));border-radius:14px;
+ background:var(--studio-surface,var(--panel));color:var(--studio-ink,var(--text));
+ font:500 14px/1.4 var(--font);box-shadow:0 12px 40px #0006;
+}
+#renaxTempoDialog::backdrop {background:#0007;}
+#renaxTempoDialog form {display:grid;gap:14px;}
+#renaxTempoDialog input {
+ width:100%;box-sizing:border-box;min-height:44px;padding:8px;
+ border:1px solid var(--studio-line,var(--border));border-radius:8px;
+ background:var(--studio-surface,var(--panel));color:var(--studio-accent,var(--cyan));
+ text-align:center;font:700 26px/1.2 var(--font);
+}
+#renaxTempoDialog .renax-tempo-actions {display:flex;justify-content:flex-end;gap:8px;}
+#renaxTempoDialog .renax-tempo-actions button {min-height:44px;}

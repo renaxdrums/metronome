@@ -31,12 +31,45 @@ const { start, showMeasures } = require('./audio-harness.cjs');
       const tipBox = await page.locator('#renaxGuideTooltip').boundingBox();
       assert(tipBox && tipBox.x >= 0 && tipBox.y >= 0 && tipBox.x + tipBox.width <= viewport.width + 1 &&
         tipBox.y + tipBox.height <= viewport.height + 1);
+      const inspect = async (control, title, detail) => {
+        if (touch) await control.tap(); else await control.hover();
+        await page.waitForFunction(({ title, detail }) => {
+          const tip = document.querySelector('#renaxGuideTooltip');
+          return !tip.hidden && tip.querySelector('strong').textContent === title &&
+            tip.querySelector('span').textContent === detail;
+        }, { title, detail });
+      };
+      const numerator = 'Nombre de temps dans la mesure.';
+      const denominator = 'Indique la figure de note qui sert d’unité de base pour construire la mesure.';
+      await inspect(page.locator('.numbox-custom:has(> #activeNumerator) > .numbox-button'), 'Numérateur', numerator);
+      await inspect(page.locator('.numbox-custom:has(> #activeDenominator) > .numbox-button'), 'Dénominateur', denominator);
+      await inspect(page.locator('#trainTimer'), 'Chronomètre', 'Indique le temps écoulé depuis le démarrage du métronome.');
+      if (!touch) await inspect(page.locator('#workspaceNav [data-workspace=sequence]'), 'Séquenceur', '');
       await guide.click();
       assert.equal(await guide.getAttribute('aria-pressed'), 'false');
+      await bpm.click();
+      const entry = page.locator('#renaxTempoInput');
+      assert(await entry.isVisible(), 'Manual tempo entry opens');
+      await entry.fill('138');
+      await entry.press('Enter');
+      await page.waitForFunction(() => document.querySelector('#bpmSlider').value === '138' && measures[0].tempo === 138);
+      await bpm.click();
+      await entry.fill('1000');
+      await entry.press('Enter');
+      assert(await entry.isVisible(), 'Out-of-range tempo rejected');
+      await entry.fill('120');
+      await entry.press('Enter');
+      await page.waitForFunction(() => measures[0].tempo === 120);
       await page.evaluate(() => RENAX_WORKSPACE.go('sequence'));
       await showMeasures(page);
       assert.deepEqual(await page.evaluate(() => measures.map(m => [m.numerator,m.denominator,m.tempo,m.beatSubdivisions])),
         [[4,4,120,[1,1,1,1]],[5,8,120,[1,1,1,1,1]]]);
+      await guide.click();
+      const blockNum = page.locator('.sequence-signature-row .numbox-button').first();
+      const blockDen = page.locator('.sequence-signature-row .numbox-button').nth(1);
+      await inspect(blockNum, 'Numérateur', numerator);
+      await inspect(blockDen, 'Dénominateur', denominator);
+      await guide.click();
       await page.locator('#sequenceAddMeasure').click();
       assert.deepEqual(await page.evaluate(() => measures[2].beatSubdivisions), [1,1,1,1]);
       await page.evaluate(() => RENAX_WORKSPACE.go('multi'));

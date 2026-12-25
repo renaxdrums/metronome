@@ -637,6 +637,24 @@ async function baselineRoute(page, url, ref = baseline) {
               await p.evaluate(
                 () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
               );
+              if (!i && !referenceAgainstItself && module === 'Entraînement') {
+                // Approved compact mobile label: on desktop the full label is unchanged.
+                // Recreate only its inline wrapper in the historical reference.
+                // The exact pixels and every rendered computed property stay mandatory.
+                await p.evaluate(() => {
+                  const button = document.getElementById('trainBtn');
+                  if (button.querySelector('.train-label-full')) return;
+                  if (
+                    button.children.length ||
+                    button.textContent.trim() !== "Démarrer l'entraînement"
+                  )
+                    throw Error('Unexpected historical training button');
+                  const label = document.createElement('span');
+                  label.className = 'train-label-full';
+                  label.textContent = button.textContent;
+                  button.replaceChildren(label);
+                });
+              }
               const name = [width, theme, module, i ? 'after' : 'before'].join('-') + '.png';
               shots.push(
                 await p.screenshot({

@@ -139,7 +139,7 @@ html#renaxApp[data-theme="avant"] body :is(
 ) {
   color:var(--ag-muted) !important;
   font-weight:650 !important;
-  letter-spacing:.065em !important;
+  letter-spacing:var(--ag-label-tracking,.065em) !important;
 }
 html#renaxApp[data-theme="avant"] body :is(#bpmDisplay,.tempo-display) {
   color:var(--ag-ink) !important;

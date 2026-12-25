@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "72496a57ef4140fc",
+  "revision": "b4619ade4dedc016",
   "resources": [
     {
       "path": "accessibility.css",
@@ -129,7 +129,7 @@
     },
     {
       "path": "avant-garde-theme.css",
-      "sha256": "9bf338598e191a93fc220fc855f19355b72f11371a849d3976be5ddd03d5ac5e",
+      "sha256": "e2e5b2e1e34116675548122a79e45cae1a5bac90e1d5339f850c64d4b3ee6aae",
       "text": true
     },
     {
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "d0090c2907df9b5b9efaf9baac175ed693b59e95074429fd2e1706a42287afaf",
+      "sha256": "473deaaa1a9b294e211e0772fb9d5bf0bfc44ae0b6c69a07b9e6100b93e83db8",
       "text": true
     },
     {
@@ -444,7 +444,7 @@
     },
     {
       "path": "onboarding-guide.css",
-      "sha256": "9dbabac1ed270993b3717543c6f950982e2631da3a7a5479fd949f60534931bb",
+      "sha256": "acea412abd41221ec1217b4423e9e45726e33122503170a30b497b3683891cb0",
       "text": true
     },
     {

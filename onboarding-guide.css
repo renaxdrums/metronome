@@ -57,6 +57,25 @@ html#renaxApp body[data-studio=unified] footer:has(#renaxGuideToggle) {
  html#renaxApp[data-theme] body[data-studio=unified] .studio-transport .workspace-timer-label svg {display:none;}
  html#renaxApp[data-theme] body[data-studio=unified] .studio-transport #trainTimer {font-size:16px;}
 }
+/* The accessible native training button keeps its full desktop label.
+   On compact transports the single-line label and icon share the same row. */
+#trainBtn .train-label-compact {display:none;}
+@media(max-width:500px), (max-width:1100px) and (max-height:600px) and (orientation:landscape){
+ html#renaxApp body[data-studio=unified] .studio-transport #trainBtn {
+  display:flex;flex-direction:row;flex-wrap:nowrap;gap:3px;padding-inline:3px;white-space:nowrap;
+ }
+ html#renaxApp body[data-studio=unified] .studio-transport #trainBtn .train-label-full {display:none;}
+ html#renaxApp body[data-studio=unified] .studio-transport #trainBtn .train-label-compact {
+  display:block;font:650 clamp(10px,3vw,12px)/1.1 var(--font);letter-spacing:0;text-transform:none;
+ }
+ html#renaxApp body[data-studio=unified] .studio-transport #trainBtn::before {
+  content:"";display:block;flex:0 0 10px;width:10px;height:12px;margin:0;background:currentColor;clip-path:polygon(15% 0,100% 50%,15% 100%);
+ }
+ html#renaxApp body[data-studio=unified] .studio-transport #trainBtn.active::before {height:10px;clip-path:none;border-radius:1px;}
+}
+@media(max-width:1100px) and (max-height:600px) and (orientation:landscape){
+ html#renaxApp body[data-studio=unified] .studio-transport #trainBtn .train-label-compact {font-size:10px;}
+}
 @media(prefers-reduced-motion:reduce){#renaxGuideToggle{transition:none;}}
 
 /* Only the timer digits participate in hit testing; the overlay stays transparent. */

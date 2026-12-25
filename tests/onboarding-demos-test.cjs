@@ -32,7 +32,18 @@ async function verifyGuidePlacement(runtime) {
             const controls=[...transport.querySelectorAll('#playBtn,#trainBtn,#studioChooseTrack,#workspaceTimer')].filter(visible);
             const overlaps=(a,b)=>a.left<b.right && a.right>b.left && a.top<b.bottom && a.bottom>b.top;
             const g=bounds(guide), f=bounds(footer), t=bounds(transport);
-            return {guide:g,footer:f,transport:t,viewport:{width:innerWidth,height:innerHeight},guideHit:hit(guide),
+            const train=controls.find(element=>element.id==='trainBtn');
+            let trainingLabel=null;
+            if(train){
+              const labels=[...train.querySelectorAll('.train-label-full,.train-label-compact')].filter(visible);
+              const label=labels[0],range=document.createRange(),b=bounds(train);
+              range.selectNodeContents(label);
+              const text=range.getBoundingClientRect();
+              trainingLabel={count:labels.length,compact:label.classList.contains('train-label-compact'),
+                lines:range.getClientRects().length,inside:text.left>=b.left-1&&text.right<=b.right+1&&text.top>=b.top-1&&text.bottom<=b.bottom+1,
+                accessible:train.getAttribute('aria-label')};
+            }
+            return {guide:g,footer:f,transport:t,viewport:{width:innerWidth,height:innerHeight},guideHit:hit(guide),trainingLabel,
               controls:controls.map(element=>({id:element.id,bounds:bounds(element),hit:hit(element),overlap:overlaps(g,bounds(element))}))};
           });
           const context=JSON.stringify({width,height,theme,workspace,result});
@@ -42,6 +53,13 @@ async function verifyGuidePlacement(runtime) {
           for (const control of result.controls) {
             assert(!control.overlap && control.hit,context);
             if(control.id!=='workspaceTimer') assert(Math.abs((control.bounds.left+control.bounds.right)/2-(result.transport.left+result.transport.right)/2)<=2,context);
+          }
+          if(workspace==='training'){
+            const label=result.trainingLabel;
+            const compact=width<=500||(width<=1100&&height<=600&&width>height);
+            assert(label && label.count===1 && label.compact===compact && label.inside,context);
+            if(compact) assert.equal(label.lines,1,context);
+            assert.equal(label.accessible,"Démarrer l'entraînement",context);
           }
           const timerControl=result.controls.find(control=>control.id==='workspaceTimer');
           const transportControl=result.controls.find(control=>control.id!=='workspaceTimer');

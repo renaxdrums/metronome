@@ -195,7 +195,7 @@
           <input type="number" id="trainEnd" min="2" max="999" step="1" value="140" inputmode="numeric">
           <span class="unit">BPM</span>
         </div>
-        <button class="btn-train" id="trainBtn" type="button">Démarrer l'entraînement</button>
+        <button class="btn-train" id="trainBtn" type="button" aria-label="Démarrer l'entraînement"><span class="train-label-full">Démarrer l'entraînement</span><span class="train-label-compact">Démarrer</span></button>
       </div>
     </div>
 
@@ -471,7 +471,7 @@
   <script src="metronome-core.js?v=711b663332bb"></script>
   <link rel="stylesheet" href="playback-support.css?v=87b2fe9d2986">
   <script src="playback-support.js?v=906fd4c12e7e"></script>
-  <script src="metronome-transport.js?v=54f1ea026b64"></script>
+  <script src="metronome-transport.js?v=2abe7c1d14b1"></script>
   <script src="pro-sound-bank.js?v=e61a6f72dcfe"></script>
 <script>/* Start with Metroclic on a fresh load; saved sound order is restored separately. */
 (()=>{const menu=document.getElementById("soundBank"),first=menu.querySelector('option[value="userMetroclic"]');if(first){menu.prepend(first);menu.value="userMetroclic";currentBank="userMetroclic";numboxWidgets.get(menu)?.rebuild();}})();
@@ -632,8 +632,8 @@ new MutationObserver(sync).observe(bpmDisplay,{childList:true});new MutationObse
 <script src="interface-locales.js?v=ee62ed85cdca"></script>
 <link rel="stylesheet" href="interface-language.css?v=3995c298df9e">
 <script src="interface-language.js?v=291439ae445e"></script>
-<script src="workspace-layout.js?v=387c6cf346fe"></script>
-<link rel="stylesheet" href="onboarding-guide.css?v=bd9487f9ca7f">
+<script src="workspace-layout.js?v=e98f572643d0"></script>
+<link rel="stylesheet" href="onboarding-guide.css?v=fec6449e2e84">
 <script src="onboarding-guide.js?v=bbb1283d6e6d"></script>
 <script src="header-pro-layout.js?v=846f55f40f2c"></script>
 <script type="module" src="musician-tools.mjs?v=78971960685a"></script>

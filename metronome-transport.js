@@ -1029,13 +1029,17 @@
       trainBtn.title = blocked ? 'Arrête la lecture avant de démarrer l’entraînement' : '';
       window.RENAX_TRAINING?.update();
       if (training.engaged) {
-        trainBtn.textContent = "Arrêter l'entraînement";
+        trainBtn.querySelector('.train-label-full').textContent = "Arrêter l'entraînement";
+        trainBtn.querySelector('.train-label-compact').textContent = "Arrêter";
+        trainBtn.setAttribute('aria-label', "Arrêter l'entraînement");
         trainBtn.classList.add('active');
         panicBtn.textContent = "Arrêter";
         panicBtn.setAttribute("aria-label", "Arrêter l'entraînement");
         panicBtn.title = "Arrêter l'entraînement";
       } else {
-        trainBtn.textContent = "Démarrer l'entraînement";
+        trainBtn.querySelector('.train-label-full').textContent = "Démarrer l'entraînement";
+        trainBtn.querySelector('.train-label-compact').textContent = "Démarrer";
+        trainBtn.setAttribute('aria-label', "Démarrer l'entraînement");
         trainBtn.classList.remove('active');
         panicBtn.textContent = "Reset";
         panicBtn.setAttribute("aria-label", "Reset");

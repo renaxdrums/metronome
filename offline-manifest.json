@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "e3b45ce73e4b5ab3",
+  "revision": "6eeeba75a0d1bbd4",
   "resources": [
     {
       "path": "accessibility.css",
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "5e5d24da7e758b2c224c1049a76edd6e971fb0c0b32b5df2dbd72b09c2ecf901",
+      "sha256": "eb0648d7c4331496535584d9b7bf50538812b494ee00be862f596c7b610f85a9",
       "text": true
     },
     {
@@ -354,7 +354,7 @@
     },
     {
       "path": "metronome-transport.js",
-      "sha256": "54f1ea026b64b984537bc872c23a7bf7bb96741a37751970be3dc828c2241fce",
+      "sha256": "2abe7c1d14b1ff2bd9e24dbd83967dcc55ef6db8befaed7f7138fed54981975b",
       "text": true
     },
     {
@@ -444,7 +444,7 @@
     },
     {
       "path": "onboarding-guide.css",
-      "sha256": "bd9487f9ca7f858c5b73cef483c24d3592636ab5a45ec38250d3710a98738b07",
+      "sha256": "fec6449e2e849d85100bafe163b241f3de724d02327cb4143dae92774b782ef2",
       "text": true
     },
     {
@@ -689,7 +689,7 @@
     },
     {
       "path": "workspace-layout.js",
-      "sha256": "387c6cf346fe712a11c98e05649e7a693b882fbd68b985156e6c8c41b42585be",
+      "sha256": "e98f572643d05f0b6315cdac50c438b8b55713fd7fa4518548dc5c412208b478",
       "text": true
     }
   ]

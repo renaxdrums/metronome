@@ -58,7 +58,7 @@ async function verifyGuidePlacement(runtime) {
               const px=value=>Number.parseFloat(value)||0;
               const ctx=document.createElement('canvas').getContext('2d');
               ctx.font=after.font;
-              const label=play.dataset.transportLabel||'';
+              const label=after.content.replace(/^"|"$/g,'')||play.dataset.transportLabel||'';
               playLabel={label,nowrap:after.whiteSpace==='nowrap',textWidth:ctx.measureText(label).width+px(after.letterSpacing)*label.length,
                 available:play.clientWidth-px(style.paddingLeft)-px(style.paddingRight)-px(before.width)-px(before.borderLeftWidth)-px(before.borderRightWidth)-2*px(style.columnGap)};
             }
@@ -77,6 +77,7 @@ async function verifyGuidePlacement(runtime) {
           const narrow=width<=380||(width<=1100&&height<=600&&width>height);
           if(narrow && result.playLabel){
             assert(result.playLabel.nowrap,context);
+            if(workspace==='tracks') assert.match(result.playLabel.label,/^(Lire|Play)$/,context);
             if(/^(Lire|Play|Stop|Arrêter)$/.test(result.playLabel.label)) assert(result.playLabel.textWidth<=result.playLabel.available+1,context);
           }
           if(narrow && result.chooseLabel){

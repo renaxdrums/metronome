@@ -55,6 +55,32 @@ async function seed(page){await page.evaluate(async value=>{await RENAX_STORAGE.
   assert.equal(await quota.evaluate(()=>JSON.parse(localStorage.getItem('renax-index2-store-v1:guest')).library.profiles[0].songs[0].name),'Retain unsaved title');
   proof.push({quotaFailure:'unsaved edit retained, scope switch blocked, successful retry persisted title'});await quota.close();
 
+  // The actual import dialog must not overwrite a failed-save status or the primary copy.
+  for(const failure of ['quota','conflict']){
+    const imported=await fresh();await seed(imported);
+    await imported.evaluate(()=>RENAX_SONGS.restoreNavigation({pane:'songs',view:'profile'}));
+    await imported.getByRole('button',{name:'Sauvegarde locale',exact:true}).click();
+    const previous=await imported.evaluate(failure=>{
+      const key='renax-index2-store-v1:guest';
+      if(failure==='conflict'){
+        const newer=JSON.parse(localStorage.getItem(key));newer.library.profiles[0].name='Other tab';
+        localStorage.setItem(key,JSON.stringify(newer));
+      }else{
+        const set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===key)throw new DOMException('Injected quota','QuotaExceededError');return set.call(this,k,v)};
+      }
+      return localStorage.getItem(key);
+    },failure);
+    await imported.locator('#profilePane input[type=file]').setInputFiles({name:'import.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture()))});
+    await imported.getByRole('dialog').getByRole('button',{name:'Importer',exact:true}).click();
+    await imported.waitForFunction(()=>RENAX_SONGS.library.profiles.length===2);
+    assert.match(await imported.locator('#songStatus').textContent(),/Sauvegarde locale impossible|Copie de secours/);
+    assert.equal(await imported.evaluate(()=>localStorage.getItem('renax-index2-store-v1:guest')),previous);
+    const exporting=imported.waitForEvent('download');await imported.getByRole('button',{name:'Exporter',exact:true}).click();
+    const download=await exporting;
+    assert.equal(JSON.parse(require('node:fs').readFileSync(await download.path(),'utf8')).profiles.length,2);
+    proof.push({importFailed:failure,primaryPreserved:true,exportable:true});await imported.close();
+  }
+
   // A stale tab cannot overwrite the newer tab, even when it closes.
   const context=await h.browser.newContext(),a=await context.newPage();await a.goto(h.url);await a.waitForFunction(()=>window.RENAX_SONGS);await seed(a);
   const b=await context.newPage();await b.goto(h.url);await b.waitForFunction(()=>window.RENAX_SONGS);
@@ -70,9 +96,19 @@ async function seed(page){await page.evaluate(async value=>{await RENAX_STORAGE.
   await openTracks(guide);await guide.evaluate(()=>RENAX_SONGS.restoreNavigation({pane:'songs',view:'detail',song:'s',profile:'p'}));
   const fallback=await guide.evaluate(async()=>{const begin=RENAX_AMORCE.begin;let once=true;RENAX_AMORCE.begin=(...args)=>{if(once){once=false;throw Error('Injected late guide failure')}return begin(...args)};await startMetronome();const result={playing:isPlaying,preparing:RENAX_SONGS.preparing,caption:playBtn.textContent};stopMetronome();RENAX_AMORCE.begin=begin;return result});
   assert(fallback.playing);assert.equal(fallback.preparing,false);assert(!fallback.caption.includes('Préparation'));
-  await guide.evaluate(()=>{RENAX_AMORCE.prepare=()=>new Promise(resolve=>window._resolveGuide=resolve);window._startPromise=startMetronome()});await guide.waitForFunction(()=>!!window._resolveGuide);
-  const cancelled=await guide.evaluate(async()=>{stopMetronome();_resolveGuide(_plan);await _startPromise;return {playing:isPlaying,preparing:RENAX_SONGS.preparing}});
-  assert.deepEqual(cancelled,{playing:false,preparing:false});proof.push({guideFallback:fallback,cancelled});
+  await guide.evaluate(()=>{const start=startMetronome;startMetronome=function(...args){return window._startPromise=start.apply(this,args);};});
+  for(const viewport of [{width:1280,height:850},{width:390,height:844}]){
+    await guide.setViewportSize(viewport);
+    await guide.evaluate(()=>{window._resolveGuide=null;RENAX_AMORCE.prepare=()=>new Promise(resolve=>window._resolveGuide=resolve);});
+    await guide.locator('#playBtn').click();await guide.waitForFunction(()=>!!window._resolveGuide&&RENAX_SONGS.preparing&&playBtn.getAttribute('aria-label')==='Annuler');
+    assert.equal(await guide.locator('#playBtn').getAttribute('aria-label'),'Annuler');
+    await guide.locator('#playBtn').click();
+    const cancelled=await guide.evaluate(async()=>{_resolveGuide(_plan);await _startPromise;return {playing:isPlaying,preparing:RENAX_SONGS.preparing}});
+    assert.deepEqual(cancelled,{playing:false,preparing:false});
+    await guide.evaluate(()=>{RENAX_AMORCE.prepare=async()=>_plan;});
+    await guide.locator('#playBtn').click();await guide.waitForFunction(()=>isPlaying);await guide.locator('#playBtn').click();
+    proof.push({guideFallback:fallback,cancelled,viewport,restart:true});
+  }
   const grouping=await guide.evaluate(()=>{const saved=renderVoiceCount,rows=[];try{for(const [n,d]of [[4,4],[16,16],[16,32]]){const trace=[];renderVoiceCount=(_gender,_out,_time,_state,_first,context)=>trace.push({number:context.beatNumber,seconds:context.beatDurationSec});audioCtx=new OfflineAudioContext(1,48000*5,48000);const measure={numerator:n,denominator:d,tempo:60},duration=n*4/d,plan={announcements:[{index:0,start:0,target:0,blockStart:duration,measure}],speeches:[{pcm:new Float32Array(2400),sampleRate:24000}]};RENAX_AMORCE.begin(audioCtx,.1,plan);for(let beat=0;beat<n;beat++)RENAX_AMORCE.step(.1+beat*4/d,1,beat===0,0,beat);RENAX_AMORCE.stop();rows.push({n,d,trace});}}finally{renderVoiceCount=saved;}return rows});
   assert.deepEqual(grouping.map(row=>row.trace.map(item=>item.number)),[[2,3,4],[2,3,4],[2]]);assert(grouping.every(row=>row.trace.every(item=>item.seconds===1)));proof.push({guideQuarterGrouping:grouping});await guide.close();
   assert.deepEqual(errors,[]);save('resilience-results.json',{proof,errors});console.log('PASS missing voice, retry, debounced writes, account flush, stale tabs and guide cancellation/fallback');

@@ -507,6 +507,8 @@ async function baselineRoute(page, url, ref = baseline) {
             // in the historical reference. Keep every other pixel/style strict.
             await p.addStyleTag({
               content:
+                // Approved centered numeric value, with symmetric chevron clearance.
+                'html#renaxApp body[data-studio=unified] .studio-deck .studio-metric .numbox-button{--studio-metric-button-padding:4px 12px}' +
                 'html#renaxApp body[data-studio=unified] footer:has(#renaxGuideToggle){position:relative}' +
                 '#renaxGuideToggle{display:grid;place-items:center;position:absolute;right:4px;bottom:18px;width:38px;height:38px;padding:0;flex:0 0 38px;border:1px solid var(--studio-line,var(--border));border-radius:12px;background:var(--studio-surface,var(--panel));color:var(--studio-muted,var(--text));cursor:pointer;transition:background .15s,color .15s,border-color .15s}' +
                 '#renaxGuideToggle svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round}',

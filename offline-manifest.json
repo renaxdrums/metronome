@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "b4619ade4dedc016",
+  "revision": "4b3b368b21b18724",
   "resources": [
     {
       "path": "accessibility.css",
@@ -259,7 +259,7 @@
     },
     {
       "path": "entry-sequence-edit-transport.css",
-      "sha256": "a9ba420e34a1f6c86dd07890a8a4fec2c9489f4c79f70e8f8d0aad11cb086fde",
+      "sha256": "c35ee191fceda80f656e90a4444167686e5a686f4f704333f29fe691f1f3800e",
       "text": true
     },
     {
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "473deaaa1a9b294e211e0772fb9d5bf0bfc44ae0b6c69a07b9e6100b93e83db8",
+      "sha256": "734fc7bbc156bf132f20091b73b0f148a6f7c500ad7a3e6964e86e532b107ac2",
       "text": true
     },
     {
@@ -304,7 +304,7 @@
     },
     {
       "path": "interface-language.js",
-      "sha256": "291439ae445e10c0a4dc7431a06531a4ab527889e066ee43c6e4f11b68363d0a",
+      "sha256": "cf344d7f2589283c2534273b253268a46a3a994f0d5ac149a030028df552c781",
       "text": true
     },
     {
@@ -354,7 +354,7 @@
     },
     {
       "path": "metronome-transport.js",
-      "sha256": "2abe7c1d14b1ff2bd9e24dbd83967dcc55ef6db8befaed7f7138fed54981975b",
+      "sha256": "7cbb779d53050ee3d0a1ac191e84301a19ccebfff56fe14600c2373c1d1974a8",
       "text": true
     },
     {
@@ -444,7 +444,7 @@
     },
     {
       "path": "onboarding-guide.css",
-      "sha256": "acea412abd41221ec1217b4423e9e45726e33122503170a30b497b3683891cb0",
+      "sha256": "1b2562b049cb74e2b1a5bca141486f09a2f73dd22bc960da8dcc8ae164af24c8",
       "text": true
     },
     {
@@ -509,7 +509,7 @@
     },
     {
       "path": "rhythm-score.js",
-      "sha256": "e3f571b1fa5a17d4d51ddc874c7be1bd0b2d7b14aa3b85f7396f50ee9fde4034",
+      "sha256": "ff1c9b2f0ed1d454000c00c341ef23f863a6c71dc53113e86c996f090826e1f7",
       "text": true
     },
     {
@@ -549,7 +549,7 @@
     },
     {
       "path": "songs-index2.js",
-      "sha256": "29386f2898dcf2295cdafdec5f7cf26794c9f191c9e447df9d1145789041631f",
+      "sha256": "c93d5c696e5662af8d2c17d385818d36be20d3016658af917a50e145ddd0d1fa",
       "text": true
     },
     {
@@ -579,7 +579,7 @@
     },
     {
       "path": "studio-system.css",
-      "sha256": "1c16b718a4b166343f9b83c0552e76ce72efc601d0b6763b69886f13676e9bed",
+      "sha256": "565d03ddc75ee1a7add6b2a056be467125c56d4661925d5dd2fe46365c37eaf9",
       "text": true
     },
     {

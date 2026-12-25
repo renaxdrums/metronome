@@ -68,7 +68,7 @@ html#renaxApp body[data-studio=unified] footer:has(#renaxGuideToggle) {
   --studio-play-padding:3px 4px;gap:3px;
  }
  html#renaxApp[data-theme] body[data-studio=unified] .studio-transport #playBtn::after {
-  font:650 10px/1.1 var(--font);letter-spacing:0;white-space:nowrap;
+  content:attr(data-transport-compact-label);font:650 10px/1.1 var(--font);letter-spacing:0;white-space:nowrap;
   min-width:0;overflow:hidden;text-overflow:ellipsis;
  }
  html#renaxApp[data-theme] body[data-studio=unified] .studio-transport #studioChooseTrack:not([hidden]) {

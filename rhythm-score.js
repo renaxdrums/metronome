@@ -71,10 +71,14 @@
    if(Math.abs(nextWidth-fitWidth)>2){fitWidth=nextWidth;lastKey='';refresh();}
    scale=Math.min(scale,heightScale);
   }
+  // A dense score must remain readable while editing on a phone. Keep its
+  // single stave and scroll inside the score card instead of shrinking notes.
+  const compactEditor=editing&&matchMedia('(max-width:600px) and (orientation:portrait)').matches;
+  if(compactEditor)scale=Math.max(scale,.8);
   if(!Number.isFinite(scale)||scale<=0)return;
   svg.style.width=(w*scale)+'px';
   svg.style.height=(h*scale)+'px';
-  svg.style.marginInline='auto';
+  svg.style.marginInline=w*scale>availableWidth+1?'0':'auto';
   positionPulse();
  }
  function layout(){const style=getComputedStyle(wrapper),controls=toolsPanel.offsetHeight+10;wrapper.style.setProperty('--score-controls-height',controls+'px');wrapper.style.setProperty('--score-circle-space',`${Math.max(40,wrapper.clientHeight-(enabled?controls:16)-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom))}px`);resizeCanvas();updateRingRadius();fitScore();refresh();}

@@ -1255,6 +1255,7 @@
 
     playBtn.addEventListener('click', () => {
       if (playBtn.disabled) return;
+      if (window.RENAX_SONGS?.preparing) { stopMetronome(); return; }
       if (isPlaying) {
         if (training.active) stopMetronome({ keepTrainingMode: true });
         else stopMetronome();
@@ -1270,6 +1271,7 @@
       if (e.code === 'Space') {
         e.preventDefault();
         if (playBtn.disabled) return;
+        if (window.RENAX_SONGS?.preparing) { stopMetronome(); return; }
         if (isPlaying) {
           if (training.active) stopMetronome({ keepTrainingMode: true });
           else stopMetronome();

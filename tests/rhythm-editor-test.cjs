@@ -287,8 +287,9 @@ const { start } = require('./audio-harness.cjs');
       assert(d.score.bottom <= d.panel.bottom + 1);
       const staveCount = await page.locator('.rhythm-score .vf-stave').count();
       assert.equal(staveCount, 1);
+      const compactEditor = viewport.width <= 600 && viewport.height > viewport.width;
       assert(
-        await page.evaluate(() => {
+        await page.evaluate((compactEditor) => {
           const s = document
               .getElementById('rhythmScore')
               .querySelector('svg')
@@ -298,21 +299,30 @@ const { start } = require('./audio-harness.cjs');
             head = document.querySelector('.studio-stage-head').getBoundingClientRect(),
             panel = document.querySelector('.panel-visu').getBoundingClientRect();
           return (
-            s.bottom <= h.bottom + 1 &&
+            (compactEditor || s.bottom <= h.bottom + 1) &&
             menu.top >= head.bottom - 1 &&
             menu.bottom <= h.top + 1 &&
             menu.left >= panel.left - 1 &&
             menu.right <= panel.right + 1
           );
-        }),
+        }, compactEditor),
         'Notation toolbar must occupy its own row between the instrument header and score',
       );
       assert(
-        await page.evaluate(
-          () =>
-            document.getElementById('rhythmScore').scrollWidth <=
-            document.getElementById('rhythmScore').clientWidth + 1,
-        ),
+        await page.evaluate((compact) => {
+          const host = document.getElementById('rhythmScore');
+          if (!compact) return host.scrollWidth <= host.clientWidth + 1;
+          const svg = host.querySelector('svg');
+          const scale = svg.getBoundingClientRect().width / Number(svg.getAttribute('width'));
+          if (scale < .79 || host.scrollWidth <= host.clientWidth) return false;
+          host.scrollLeft = host.scrollWidth;
+          const last = [...svg.querySelectorAll('[data-event]')].at(-1);
+          const bounds = last?.getBoundingClientRect(), card = host.getBoundingClientRect();
+          const reachable = bounds && bounds.right <= card.right + 1 && bounds.left >= card.left - 1;
+          host.scrollLeft = 0;
+          return !!reachable;
+        }, compactEditor),
+        'Dense phone score must remain readable and scroll only within its card',
       );
       await page.screenshot({ path: '/tmp/editor-' + viewport.width + '.png' });
     }

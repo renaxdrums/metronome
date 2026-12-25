@@ -34,7 +34,9 @@ html#renaxApp body[data-studio=unified] footer:has(#renaxGuideToggle) {
  }
 }
 @media(max-width:500px){
- html#renaxApp[data-theme] body[data-studio=unified] .studio-transport:has(>#workspaceTimer) {
+ /* Reserve the same symmetric transport columns in every workspace, even
+    when the circular metronome displays its timer inside the visualizer. */
+ html#renaxApp[data-theme] body[data-studio=unified] .studio-transport {
   grid-template-columns:minmax(0,1fr) min(clamp(136px,46%,192px),max(76px,calc(100% - 218px))) minmax(0,1fr);
  }
  html#renaxApp[data-theme] body[data-studio=unified] .studio-transport .workspace-timer-label {font-size:8px;gap:2px;overflow-wrap:anywhere;}
@@ -48,7 +50,7 @@ html#renaxApp body[data-studio=unified] footer:has(#renaxGuideToggle) {
 @media(max-width:1100px) and (max-height:600px) and (orientation:landscape){
  /* The landscape transport occupies a narrow column. Allocate at least
     80px per side where available without moving the timer or Play. */
- html#renaxApp[data-theme] body[data-studio=unified] .studio-transport:has(>#workspaceTimer) {
+ html#renaxApp[data-theme] body[data-studio=unified] .studio-transport {
   grid-template-columns:minmax(0,1fr) min(max(64px,48%),max(64px,calc(100% - 170px))) minmax(0,1fr);
  }
  html#renaxApp[data-theme] body[data-studio=unified] .studio-transport .workspace-timer-label {font-size:8px;gap:0;overflow-wrap:anywhere;}

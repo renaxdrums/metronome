@@ -13,8 +13,9 @@
  (footer.querySelector('.studio-transport')||footer).append(button);
  const tip=document.createElement('div');tip.id='renaxGuideTooltip';tip.setAttribute('role','tooltip');
  tip.setAttribute('popover','manual');tip.dataset.noTranslate='';tip.hidden=true;
- const heading=document.createElement('strong'),description=document.createElement('span');
- tip.append(heading,description);document.body.append(tip);
+ const heading=document.createElement('strong'),description=document.createElement('span'),hint=document.createElement('small');
+ hint.className='guide-touch-hint';hint.hidden=true;hint.textContent='Retouche pour utiliser cette commande.';
+ tip.append(heading,description,hint);document.body.append(tip);
  // The selectors target native controls, including dynamically generated numboxes.
  const clock=document.getElementById('trainTimer');
  if(clock){clock.tabIndex=0;clock.setAttribute('aria-label','Chronomètre');}
@@ -34,6 +35,10 @@
   ['.multi-volume-row input','Volume','Règle le niveau sonore de cette piste.'],
   ['#scoreMetronomeBtn','Vue circulaire','Visualise les temps et leurs subdivisions autour du cercle. Le curseur suit la pulsation.'],
   ['#scorePartitionBtn','Vue partition','Affiche le motif rythmique en notation musicale.'],
+  ['#scoreEditBtn','Éditer la partition','Ouvre les outils de notation pour modifier les figures, les silences et les subdivisions. Touche une note pour la sélectionner.'],
+  ['#scoreFreeMeasureBtn','Mesure libre','Active ou désactive le mode de saisie libre de la mesure.'],
+  ['#workspaceMobileViews [data-pane=visu]','Visualisation','Affiche le séquenceur circulaire ou la partition du module actif.'],
+  ['#workspaceMobileViews [data-pane=training]','Paramètres','Affiche les réglages de ton entraînement.'],
   ['#panicBtn','Réinitialiser','Rétablis le rythme de la mesure active. Dans le séquenceur, seule la mesure sélectionnée est réinitialisée.'],
   ['#undoBtn','Annuler','Reviens à la dernière modification du module actif.'],
   ['.step','Éditer un temps','Sélectionne le temps pour choisir son nombre de subdivisions et régler chaque clic ou accent.'],
@@ -89,7 +94,7 @@
   ['#workspaceNav button[data-workspace="multi"]','Multipiste',''],
   ['#workspaceNav button[data-workspace="tracks"]','Track','']
  ];
- let active=false,target=null,originalTitle=null,previousDescription=null,showTimer=0,touchTarget=null;
+ let active=false,target=null,originalTitle=null,previousDescription=null,showTimer=0,touchTarget=null,touchPassTarget=null;
  const hide=()=>{
   clearTimeout(showTimer);showTimer=0;
   if(target){
@@ -107,6 +112,10 @@
   if(!control&&!titled)return null;
   const el=control||titled;
   const native=el.matches('.numbox-button')?el.closest('.numbox-custom')?.querySelector('select,input'):el;
+  if(el.matches('#workspaceMobileViews [data-pane=seq]')){
+   const pane={multi:['Pistes','Affiche les pistes : ajoute une piste, sélectionne-la et règle son rythme, son niveau et son son.'],tracks:['Playlist','Affiche la playlist et les morceaux pour modifier leurs sections.'],sequence:['Mesures','Affiche les mesures du séquenceur pour les sélectionner et les modifier.']}[document.body.dataset.workspace];
+   if(pane)return {element:el,label:pane[0],detail:pane[1]};
+  }
   const topic=topics.find(([sel])=>el.matches(sel)||native?.matches(sel));
   if(topic){
    if(el.id==='bpmDisplay'&&el.getAttribute('aria-disabled')==='true')return {element:el,label:topic[1],detail:'Nombre de battements par minute. La saisie manuelle est indisponible pendant le contrôle automatique du tempo.'};
@@ -119,15 +128,35 @@
   if(!target||!target.isConnected){hide();return;}
   const r=target.getBoundingClientRect(),width=tip.offsetWidth,height=tip.offsetHeight,margin=10;
   if(!r.width||!r.height||r.bottom<0||r.top>innerHeight){hide();return;}
-  const x=Math.max(margin,Math.min(innerWidth-width-margin,r.left+(r.width-width)/2));
-  let y=r.bottom+8;if(y+height>innerHeight-margin)y=r.top-height-8;
-  tip.style.setProperty('--guide-x',x+'px');tip.style.setProperty('--guide-y',Math.max(margin,Math.min(innerHeight-height-margin,y))+'px');
+  const maxX=Math.max(margin,innerWidth-width-margin),maxY=Math.max(margin,innerHeight-height-margin),gap=8;
+  const clamp=(n,max)=>Math.max(margin,Math.min(max,n));
+  const visibleRect=element=>{
+   if(element.closest('#renaxGuideTooltip')||getComputedStyle(element).visibility!=='visible')return null;
+   const b=element.getBoundingClientRect();return b.width&&b.height&&b.right>0&&b.bottom>0&&b.left<innerWidth&&b.top<innerHeight?b:null;
+  };
+  // Avoid covering command rows (including the pencil and reset toolbar).
+  // Search around their edges as well as the target's immediate neighbors.
+  const obstacles=[...document.querySelectorAll('button,input,select,summary,a[href],[role="button"],.studio-stage-head,.studio-workbar,.studio-deck,.studio-transport')].map(visibleRect).filter(Boolean);
+  const artwork=[...document.querySelectorAll('#rhythmScore,#sequencerContainer')].map(visibleRect).filter(Boolean);
+  const xs=new Set([clamp(r.left+(r.width-width)/2,maxX),clamp(r.left,maxX),clamp(r.right-width,maxX),clamp(r.right+gap,maxX),clamp(r.left-width-gap,maxX),margin,maxX]);
+  const ys=new Set([clamp(r.bottom+gap,maxY),clamp(r.top-height-gap,maxY),margin,maxY]);
+  for(const b of [...obstacles,...artwork]){ys.add(clamp(b.bottom+gap,maxY));ys.add(clamp(b.top-height-gap,maxY));}
+  const intersection=(x,y,b)=>Math.max(0,Math.min(x+width,b.right)-Math.max(x,b.left))*Math.max(0,Math.min(y+height,b.bottom)-Math.max(y,b.top));
+  let best=null;
+  for(const x of xs)for(const y of ys){
+   const overlap=obstacles.reduce((n,b)=>n+intersection(x,y,b),0)+intersection(x,y,r)*4;
+   const visual=artwork.reduce((n,b)=>n+intersection(x,y,b),0);
+   const distance=Math.hypot(x+width/2-r.left-r.width/2,y+height/2-r.top-r.height/2);
+   const score=overlap*10000+visual*2+distance;
+   if(!best||score<best.score)best={x,y,score};
+  }
+  tip.style.setProperty('--guide-x',best.x+'px');tip.style.setProperty('--guide-y',best.y+'px');
  }
  function show(info,delay=0){
   if(!info||info.element===target)return;
   hide();target=info.element;originalTitle=target.getAttribute('title');previousDescription=target.getAttribute('aria-describedby');
   if(originalTitle!==null)target.removeAttribute('title');
-  heading.textContent=info.label;description.textContent=info.detail;description.hidden=!info.detail;
+  heading.textContent=info.label;description.textContent=info.detail;description.hidden=!info.detail;hint.hidden=!info.touchHint;
   const reveal=()=>{
    if(!target||!target.isConnected)return hide();
    const ids=[previousDescription,tip.id].filter(Boolean).join(' ');target.setAttribute('aria-describedby',ids);
@@ -136,27 +165,35 @@
   if(delay)showTimer=setTimeout(reveal,delay);else reveal();
  }
  function setActive(value){
-  active=value;hide();touchTarget=null;
+  active=value;hide();touchTarget=null;touchPassTarget=null;
   button.setAttribute('aria-pressed',String(value));button.setAttribute('aria-label',value?'Désactiver le guide interactif':'Activer le guide interactif');
   button.title=value?'Guide activé':'Guide interactif';
-  if(value)show({element:button,label:'Guide interactif activé',detail:matchMedia('(hover: none)').matches?'Touche une commande pour afficher son aide. Désactive le guide pour reprendre les réglages.':'Survole une commande ou place le focus dessus pour découvrir son rôle. Clique sur i pour quitter.'});
+  if(value)show({element:button,label:'Guide interactif activé',detail:matchMedia('(hover: none)').matches?'Touche une commande pour afficher son aide, puis retouche-la pour l’utiliser.':'Survole une commande ou place le focus dessus pour découvrir son rôle. Clique sur i pour quitter.'});
  }
  button.addEventListener('click',()=>setActive(!active));
  document.addEventListener('pointerover',event=>{if(event.pointerType==='touch')return;const info=resolve(event.target);if(info)show(info,active?160:450);else hide();});
  document.addEventListener('pointerout',event=>{if(event.pointerType==='touch'||!target)return;if(!target.contains(event.relatedTarget))hide();});
- document.addEventListener('focusin',event=>{const info=resolve(event.target);if(info&&(active||event.target.matches(':focus-visible')))show(info);});
+ document.addEventListener('focusin',event=>{if(touchPassTarget?.contains(event.target))return;const info=resolve(event.target);if(info&&(active||event.target.matches(':focus-visible')))show(info);});
  document.addEventListener('focusout',event=>{if(target&&!target.contains(event.relatedTarget))hide();});
  document.addEventListener('pointerdown',event=>{
+  touchTarget=null;touchPassTarget=null;
   if(event.pointerType!=='touch'){hide();return;}
   if(!active||button.contains(event.target)){hide();return;}
-  const info=resolve(event.target);touchTarget=info?.element||null;
-  if(info){event.preventDefault();event.stopImmediatePropagation();show(info);}
+  const info=resolve(event.target);
+  if(!info){hide();return;}
+  // The second tap on the explained control follows the native pointer and
+  // click path. No simulated click, no change to the editor/audio handlers.
+  if(target===info.element&&!tip.hidden){touchPassTarget=info.element;hide();return;}
+  touchTarget=info.element;
+  event.preventDefault();event.stopImmediatePropagation();show({...info,touchHint:true});
  },true);
  document.addEventListener('click',event=>{
-  if(active&&touchTarget&&touchTarget.contains(event.target)&&event.detail!==0){event.preventDefault();event.stopImmediatePropagation();touchTarget=null;}
+  if(touchPassTarget?.contains(event.target)){touchPassTarget=null;hide();return;}
+  if(active&&touchTarget&&touchTarget.contains(event.target)&&event.detail!==0){event.preventDefault();event.stopImmediatePropagation();}
+  touchTarget=null;
  },true);
- document.addEventListener('pointercancel',()=>{touchTarget=null;hide();});
- document.addEventListener('keydown',event=>{if(event.key==='Escape'){hide();touchTarget=null;}},true);
+ document.addEventListener('pointercancel',()=>{touchTarget=null;touchPassTarget=null;hide();});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'){hide();touchTarget=null;touchPassTarget=null;}},true);
  document.addEventListener('scroll',hide,true);
  addEventListener('resize',hide);addEventListener('blur',hide);document.addEventListener('fullscreenchange',hide);
  // Preserve top-layer hit testing: never leave a tooltip over a newly opened menu.

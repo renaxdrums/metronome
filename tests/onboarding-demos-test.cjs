@@ -43,6 +43,9 @@ async function verifyGuidePlacement(runtime) {
             assert(!control.overlap && control.hit,context);
             if(control.id!=='workspaceTimer') assert(Math.abs((control.bounds.left+control.bounds.right)/2-(result.transport.left+result.transport.right)/2)<=2,context);
           }
+          const timerControl=result.controls.find(control=>control.id==='workspaceTimer');
+          const transportControl=result.controls.find(control=>control.id!=='workspaceTimer');
+          if(timerControl && transportControl) assert(timerControl.bounds.left>=transportControl.bounds.right-1,context);
           if(workspace==='metronome'||workspace==='training') {
             const guide=page.locator('#renaxGuideToggle');
             await guide.click();
@@ -137,6 +140,51 @@ async function verifyGuidePlacement(runtime) {
       assert.deepEqual(multi.tracks.map(t => [t.bank,t.numerator,t.denominator,t.volume,t.mute]),
         [['userElectric',4,4,.76,false],['gospelKick',4,4,1,false],['gospelSnare',4,4,1,false],
          ['beep',5,8,.61,false],['userViii',7,8,1,false],['voiceMale',4,4,1,true]]);
+      // Actual Multipiste interaction: the guide must neither obscure its
+      // tools nor prevent the user from switching panes or editing the score.
+      const partition=page.locator('#scorePartitionBtn');
+      if(await partition.getAttribute('aria-pressed')!=='true') await partition.click();
+      await page.waitForFunction(()=>document.querySelector('#rhythmScore svg') && !document.querySelector('#scoreEditBtn').hidden);
+      const pencil=page.locator('#scoreEditBtn');
+      const noToolbarOverlap=async()=>{
+        const collisions=await page.evaluate(()=>{
+          const tip=document.querySelector('#renaxGuideTooltip').getBoundingClientRect();
+          return ['#scoreMetronomeBtn','#scorePartitionBtn','#scoreEditBtn','#panicBtn','#undoBtn'].filter(selector=>{
+            const b=document.querySelector(selector)?.getBoundingClientRect();
+            return b&&b.width&&b.height&&tip.left<b.right&&tip.right>b.left&&tip.top<b.bottom&&tip.bottom>b.top;
+          });
+        });
+        assert.deepEqual(collisions,[],'Guide must not cover the partition toolbar');
+      };
+      await guide.click();
+      assert.equal(await guide.getAttribute('aria-pressed'),'true');
+      if(touch){
+        const tracksTab=page.locator('#workspaceMobileViews [data-pane=seq]');
+        await inspect(tracksTab,'Pistes','Affiche les pistes : ajoute une piste, sélectionne-la et règle son rythme, son niveau et son son.');
+        assert.equal(await page.evaluate(()=>document.body.dataset.mobilePane),'visu');
+        assert(await page.locator('#renaxGuideTooltip .guide-touch-hint').isVisible());
+        await noToolbarOverlap();
+        await tracksTab.tap();
+        await page.waitForFunction(()=>document.body.dataset.mobilePane==='seq');
+        await page.evaluate(()=>RENAX_WORKSPACE.go('multi'));
+        await page.waitForFunction(()=>document.body.dataset.mobilePane==='visu');
+      }
+      await inspect(pencil,'Éditer la partition','Ouvre les outils de notation pour modifier les figures, les silences et les subdivisions. Touche une note pour la sélectionner.');
+      assert.equal(await pencil.getAttribute('aria-pressed'),'false');
+      if(touch){
+        await noToolbarOverlap();
+        await pencil.tap();
+      }else await pencil.click();
+      await page.waitForFunction(()=>document.querySelector('#scoreEditBtn').getAttribute('aria-pressed')==='true' &&
+        !document.querySelector('#rhythmEditor').hidden && document.querySelector('#rhythmEditor').children.length>0);
+      assert(await page.locator('#rhythmEditor').isVisible(),'Editor opens with the guide still active');
+      assert.equal(await guide.getAttribute('aria-pressed'),'true');
+      await guide.click();
+      if(touch) await pencil.tap();else await pencil.click();
+      await page.waitForFunction(()=>document.querySelector('#rhythmEditor').hidden);
+      if(touch) await pencil.tap();else await pencil.click();
+      await page.waitForFunction(()=>!document.querySelector('#rhythmEditor').hidden);
+      console.log('Multipiste guide and native score editor: '+viewport.width+'x'+viewport.height+' PASS');
       const playlist = await page.evaluate(() => RENAX_SONGS.library.profiles[0]);
       assert.equal(playlist.name, 'Démo Playlist');
       assert.equal(playlist.songs[0].name, 'Démo');

@@ -43,7 +43,27 @@ async function verifyGuidePlacement(runtime) {
                 lines:range.getClientRects().length,inside:text.left>=b.left-1&&text.right<=b.right+1&&text.top>=b.top-1&&text.bottom<=b.bottom+1,
                 accessible:train.getAttribute('aria-label')};
             }
-            return {guide:g,footer:f,transport:t,viewport:{width:innerWidth,height:innerHeight},guideHit:hit(guide),trainingLabel,
+            const play=controls.find(element=>element.id==='playBtn');
+            const choose=controls.find(element=>element.id==='studioChooseTrack');
+            const timerLabel=transport.querySelector('.workspace-timer-label');
+            const measureLabel=element=>{
+              const range=document.createRange();
+              range.selectNodeContents(element);
+              const rects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);
+              return {lines:new Set(rects.map(r=>Math.round(r.top))).size,rect:range.getBoundingClientRect().toJSON()};
+            };
+            let playLabel=null;
+            if(play){
+              const style=getComputedStyle(play), after=getComputedStyle(play,'::after'), before=getComputedStyle(play,'::before');
+              const px=value=>Number.parseFloat(value)||0;
+              const ctx=document.createElement('canvas').getContext('2d');
+              ctx.font=after.font;
+              const label=play.dataset.transportLabel||'';
+              playLabel={label,nowrap:after.whiteSpace==='nowrap',textWidth:ctx.measureText(label).width+px(after.letterSpacing)*label.length,
+                available:play.clientWidth-px(style.paddingLeft)-px(style.paddingRight)-px(before.width)-px(before.borderLeftWidth)-px(before.borderRightWidth)-2*px(style.columnGap)};
+            }
+            return {playLabel,chooseLabel:choose?measureLabel(choose):null,
+              timerLabel:visible(timerLabel)?measureLabel(timerLabel):null,guide:g,footer:f,transport:t,viewport:{width:innerWidth,height:innerHeight},guideHit:hit(guide),trainingLabel,
               controls:controls.map(element=>({id:element.id,bounds:bounds(element),hit:hit(element),overlap:overlaps(g,bounds(element))}))};
           });
           const context=JSON.stringify({width,height,theme,workspace,result});
@@ -53,6 +73,21 @@ async function verifyGuidePlacement(runtime) {
           for (const control of result.controls) {
             assert(!control.overlap && control.hit,context);
             if(control.id!=='workspaceTimer') assert(Math.abs((control.bounds.left+control.bounds.right)/2-(result.transport.left+result.transport.right)/2)<=2,context);
+          }
+          const narrow=width<=380||(width<=1100&&height<=600&&width>height);
+          if(narrow && result.playLabel){
+            assert(result.playLabel.nowrap,context);
+            if(/^(Lire|Play|Stop|Arrêter)$/.test(result.playLabel.label)) assert(result.playLabel.textWidth<=result.playLabel.available+1,context);
+          }
+          if(narrow && result.chooseLabel){
+            const r=result.chooseLabel.rect, b=result.controls.find(c=>c.id==='studioChooseTrack').bounds;
+            assert(result.chooseLabel.lines<=2 && r.top>=b.top-1 && r.bottom<=b.bottom+1 && r.left>=b.left-1 && r.right<=b.right+1,context);
+          }
+          if((width<=500||narrow) && result.timerLabel){
+            assert(result.timerLabel.lines===1,context);
+            assert(result.timerLabel.rect.right<=result.guide.left+1,context);
+            const center=result.controls.find(c=>c.id!=='workspaceTimer');
+            if(center) assert(result.timerLabel.rect.left>=center.bounds.right-1,context);
           }
           if(workspace==='training'){
             const label=result.trainingLabel;

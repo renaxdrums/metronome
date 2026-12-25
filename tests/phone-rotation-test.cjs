@@ -33,6 +33,25 @@ const { start, save, openControls } = require('./audio-harness.cjs');
         await cdp.send('Browser.setWindowBounds', { windowId, bounds: { windowState: 'normal' } });
         await p.setViewportSize({ width, height });
         await p.waitForTimeout(200);
+        const stopLabel = await p.locator('#playBtn').evaluate((button) => {
+          const style = getComputedStyle(button);
+          const label = getComputedStyle(button, '::after');
+          const icon = getComputedStyle(button, '::before');
+          const px = (value) => Number.parseFloat(value) || 0;
+          const ctx = document.createElement('canvas').getContext('2d');
+          ctx.font = label.font;
+          const text = button.dataset.transportLabel || '';
+          return {
+            text,
+            nowrap: label.whiteSpace === 'nowrap',
+            width: ctx.measureText(text).width + px(label.letterSpacing) * text.length,
+            available: button.clientWidth - px(style.paddingLeft) - px(style.paddingRight) -
+              px(icon.width) - px(icon.borderLeftWidth) - px(icon.borderRightWidth) -
+              2 * px(style.columnGap),
+          };
+        });
+        assert(stopLabel.text && stopLabel.nowrap && stopLabel.width <= stopLabel.available + 1,
+          JSON.stringify({ theme, width, height, stopLabel }));
         const state = await p.evaluate(() => {
           const box = (selector) =>
             document.querySelector(selector).getBoundingClientRect().toJSON();

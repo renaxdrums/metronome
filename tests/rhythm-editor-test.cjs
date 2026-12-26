@@ -314,11 +314,13 @@ const { start } = require('./audio-harness.cjs');
           if (!compact) return host.scrollWidth <= host.clientWidth + 1;
           const svg = host.querySelector('svg');
           const scale = svg.getBoundingClientRect().width / Number(svg.getAttribute('width'));
-          if (scale < .79 || host.scrollWidth <= host.clientWidth) return false;
+          if (scale < 0.79 || host.scrollWidth <= host.clientWidth) return false;
           host.scrollLeft = host.scrollWidth;
           const last = [...svg.querySelectorAll('[data-event]')].at(-1);
-          const bounds = last?.getBoundingClientRect(), card = host.getBoundingClientRect();
-          const reachable = bounds && bounds.right <= card.right + 1 && bounds.left >= card.left - 1;
+          const bounds = last?.getBoundingClientRect(),
+            card = host.getBoundingClientRect();
+          const reachable =
+            bounds && bounds.right <= card.right + 1 && bounds.left >= card.left - 1;
           host.scrollLeft = 0;
           return !!reachable;
         }, compactEditor),

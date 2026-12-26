@@ -252,7 +252,10 @@ def signature_numboxes():
  nav('metronome');rows=[]
  original=js('({theme:document.documentElement.dataset.theme,n:activeNumeratorSel.value,d:activeDenominatorSel.value})')
  def theme_select(theme):
-  tap('#index2SettingsBtn');click('[data-appearance="'+theme+'"]');wait('document.documentElement.dataset.theme',lambda x:x==theme);tap('#index2SettingsBtn')
+  expanded='document.querySelector("#index2SettingsBtn").getAttribute("aria-expanded")'
+  if js(expanded)!='true':tap('#index2SettingsBtn')
+  wait(expanded,lambda x:x=='true');click('[data-appearance="'+theme+'"]');wait('document.documentElement.dataset.theme',lambda x:x==theme)
+  tap('#index2SettingsBtn');wait(expanded,lambda x:x=='false')
  try:
   for landscape in [False,True]:
    request('rotate',landscape=landscape);wait('innerWidth>innerHeight',lambda x:x==landscape)
@@ -268,8 +271,13 @@ def signature_numboxes():
      wait('document.getElementById('+json.dumps(id)+').value',lambda x:x==value)
      wait('document.querySelector('+json.dumps(trigger)+').getAttribute("aria-expanded")==="false"')
     report=js('''(()=>{const items=[...document.querySelectorAll('#metroSigGroup .numbox-button')];return items.map(button=>{const text=button.querySelector('span'),range=document.createRange();range.selectNodeContents(text);const r=range.getBoundingClientRect(),b=button.getBoundingClientRect();return {value:text.textContent.trim(),width:b.width,center:Math.abs((r.left+r.right-b.left-b.right)/2),inside:r.left>=b.left+1&&r.right<=b.right-9}})})()''')
-    require([r['value'] for r in report]==['20','32'] and abs(report[0]['width']-report[1]['width'])<=1 and all(r['inside'] and r['center']<=1.5 for r in report),'Native fraction alignment invalid: '+str(report))
-    rows.append({'orientation':'landscape' if landscape else 'portrait','theme':theme,'metrics':report,'native_touch_selection':True})
+    row={'orientation':'landscape' if landscape else 'portrait','theme':theme,'viewport':js('({width:innerWidth,height:innerHeight,scale:devicePixelRatio})'),'metrics':report,'native_touch_selection':True}
+    valid=[r['value'] for r in report]==['20','32'] and abs(report[0]['width']-report[1]['width'])<=1 and all(r['inside'] and r['center']<=1.5 for r in report)
+    if not valid:
+     # Capture the failing orientation/theme before the cleanup rotates it away.
+     (out/('metric-numboxes-'+row['orientation']+'-'+theme+'.png')).write_bytes(adb('exec-out','screencap','-p',check=False).stdout)
+    require(valid,'Native fraction alignment invalid: '+str(row))
+    rows.append(row)
   return rows
  finally:
   request('rotate',landscape=False);wait('innerWidth<innerHeight');theme_select(original['theme']);set_value('#activeDenominator',original['d']);set_value('#activeNumerator',original['n'])
@@ -401,15 +409,16 @@ def background():
  nav('metronome');set_value('#bpmSlider',120,'input');tap('#playBtn');wait('isPlaying')
  js('(()=>{window.__qaBackgroundTimes=[];window.__qaBackgroundClick=playClick;playClick=function(...args){__qaBackgroundTimes.push(args[1]);return __qaBackgroundClick(...args)};return true})()')
  try:
-  request('home')
+  require(request('home'),'Android Home action failed')
+  wait('document.hidden')
   for _ in range(3):time.sleep(10)
-  request('resume');wait('document.hasFocus()')
+  request('resume');wait('document.hasFocus()&&!document.hidden')
   state=js('({playing:isPlaying,audio:audioCtx.state,times:__qaBackgroundTimes})')
   require(state['playing'] and state['audio']=='running','Playback stopped in background')
   require(len(state['times'])>=55,'Insufficient scheduled beats during 30-second background test')
   intervals=[b-a for a,b in zip(state['times'],state['times'][1:])]
   error=max(abs(x-.5) for x in intervals)
-  require(error<1e-5,'Background beat grid changed')
+  require(error<1e-5,'Background beat grid changed: '+str({'max_grid_error_seconds':error,'irregular_intervals':[{'time':a,'interval':b-a} for a,b in zip(state['times'],state['times'][1:]) if abs(b-a-.5)>=1e-5],'times':state['times']}))
   return {'continuous_seconds':30,'scheduled_beats':len(state['times']),'max_grid_error_seconds':error,'resume':True}
  finally:
   request('resume');js('(()=>{playClick=__qaBackgroundClick;return true})()')

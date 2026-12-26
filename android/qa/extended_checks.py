@@ -1,5 +1,5 @@
 """Native WebView checks for editing, transport rules and every exposed preference."""
-import json, time
+import json, time, sys
 
 
 def run_extended_checks(api, api_request, type_ascii):
@@ -67,9 +67,19 @@ def run_extended_checks(api, api_request, type_ascii):
                 js('(()=>{window.__qaVolumePeak=null;const data=new Float32Array(__qaVolumeAnalyser.fftSize),start=performance.now();let peak=0;const timer=setInterval(()=>{__qaVolumeAnalyser.getFloatTimeDomainData(data);if(performance.now()-start>300)for(const x of data)peak=Math.max(peak,Math.abs(x));if(performance.now()-start>900){clearInterval(timer);__qaVolumePeak=peak}},20);return true})()')
                 peak=wait('window.__qaVolumePeak',lambda x:x is not None);peaks.append({'volume':value,'peak':peak})
             require(all(peak['peak']>1e-5 for peak in peaks) and all(event['volume']==1 for event in js('__qaVolumeEvents')),'Fixed master gain must remain audible, including legacy volume input: '+str(peaks)+'; events='+str(js('__qaVolumeEvents')))
+            require(js('isPlaying'),'Playback stopped unexpectedly during the fixed-gain check')
+            # Keep the measured graph intact until the trusted native Stop.
+            tap('#playBtn');wait('!isPlaying')
             return peaks
         finally:
-            js('(()=>{getAudioMixDestination(audioCtx).disconnect(__qaVolumeAnalyser);__qaVolumeAnalyser.disconnect();__qaVolumeSink.stream.getTracks().forEach(t=>t.stop());playClick=__qaVolumeClick;return true})()');tap('#playBtn');wait('!isPlaying');set_value('#bpmSlider',120,'input');set_value('#volumeSlider',100,'input')
+            failed=sys.exc_info()[0] is not None
+            try:
+                # Only cleanup may stop directly after a failed native gesture;
+                # the original failure is still raised and recorded by check().
+                js('(()=>{try{if(isPlaying)stopMetronome()}finally{playClick=__qaVolumeClick;getAudioMixDestination(audioCtx).disconnect(__qaVolumeAnalyser);__qaVolumeAnalyser.disconnect();__qaVolumeSink.stream.getTracks().forEach(t=>t.stop())}return true})()');set_value('#bpmSlider',120,'input');set_value('#volumeSlider',100,'input')
+            except Exception as error:
+                if not failed:raise
+                print('Fixed-gain cleanup also failed: '+str(error),flush=True)
 
     def reset_undo():
         nav('metronome');set_value('#bpmSlider',126,'input');time.sleep(.35);set_value('#bpmSlider',174,'input');time.sleep(.35)
@@ -359,7 +369,7 @@ def run_extended_checks(api, api_request, type_ascii):
         ('native_long_press_block_reorder',native_block_reorder),
         ('native_tap_tempo_measured_intervals',tap_tempo),
         ('native_tempo_stepper_boundaries',step_limits),
-        ('volume_zero_mutes_actual_signal',volume_output),
+        ('fixed_master_gain_remains_audible',volume_output),
         ('reset_and_undo_controls',reset_undo),
         ('all_silent_cycle_count_options',silent_options),
         ('bravura_partition_editor_and_grouping',score_editor),

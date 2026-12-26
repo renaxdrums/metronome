@@ -192,8 +192,9 @@ public final class Probe extends Instrumentation {
         pointer(location[0]+(int)Math.round(r.getDouble("x")*scale),location[1]+(int)Math.round(r.getDouble("y")*scale));
         if(acknowledge){
           long clickDeadline=SystemClock.uptimeMillis()+5000;
-          while(((Number)evaluate("window.__qaNativeTapCount")).intValue()!=i+1){
-            if(SystemClock.uptimeMillis()>=clickDeadline)throw new TimeoutException("Native tap "+(i+1)+" did not produce exactly one trusted click");
+          int observed;
+          while((observed=((Number)evaluate("window.__qaNativeTapCount")).intValue())!=i+1){
+            if(SystemClock.uptimeMillis()>=clickDeadline)throw new TimeoutException("Native tap "+(i+1)+" on "+q.getString("selector")+" did not produce exactly one trusted click (expected="+(i+1)+", observed="+observed+", target="+r+")");
             SystemClock.sleep(20);
           }
         }

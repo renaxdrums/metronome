@@ -37,10 +37,10 @@
   },
   {
     "feature": "volume",
-    "description": "101 valeurs et silence réel à zéro",
+    "description": "101 valeurs de compatibilité : gain maître fixe, signal vérifié",
     "required_tests": [
       "volume_controls_zero_to_full",
-      "volume_zero_mutes_actual_signal"
+      "fixed_master_gain_remains_audible"
     ]
   },
   {

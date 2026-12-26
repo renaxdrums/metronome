@@ -12,7 +12,9 @@
  // positioning remains relative to the footer.
  (footer.querySelector('.studio-transport')||footer).append(button);
  const tip=document.createElement('div');tip.id='renaxGuideTooltip';tip.setAttribute('role','tooltip');
- tip.setAttribute('popover','manual');tip.dataset.noTranslate='';tip.hidden=true;
+ // Older Android WebViews have neither the Popover API nor :popover-open.
+ const hasPopover=typeof tip.showPopover==='function'&&typeof tip.hidePopover==='function';
+ if(hasPopover)tip.setAttribute('popover','manual');tip.dataset.noTranslate='';tip.hidden=true;
  const heading=document.createElement('strong'),description=document.createElement('span'),hint=document.createElement('small');
  hint.className='guide-touch-hint';hint.hidden=true;hint.textContent='Retouche pour utiliser cette commande.';
  tip.append(heading,description,hint);document.body.append(tip);
@@ -102,7 +104,7 @@
    if(previousDescription===null)target.removeAttribute('aria-describedby');else target.setAttribute('aria-describedby',previousDescription);
   }
   target=null;originalTitle=null;previousDescription=null;
-  if(tip.matches(':popover-open'))tip.hidePopover();tip.hidden=true;
+  if(hasPopover&&tip.matches(':popover-open'))tip.hidePopover();tip.hidden=true;
  };
  function resolve(element){
   if(!(element instanceof Element)||element.closest('#renaxGuideTooltip,.numbox-menu,#renaxTempoDialog'))return null;
@@ -160,7 +162,7 @@
   const reveal=()=>{
    if(!target||!target.isConnected)return hide();
    const ids=[previousDescription,tip.id].filter(Boolean).join(' ');target.setAttribute('aria-describedby',ids);
-   tip.hidden=false;if(typeof tip.showPopover==='function')tip.showPopover();position();
+   tip.hidden=false;if(hasPopover)tip.showPopover();position();
   };
   if(delay)showTimer=setTimeout(reveal,delay);else reveal();
  }

@@ -521,6 +521,15 @@ html#renaxApp body[data-studio=unified] .studio-deck #tempoRangeExtend {
   html#renaxApp body[data-studio=unified] .studio-deck #bpmDisplay { font-size:32px; }
   html#renaxApp body[data-studio=unified] .studio-deck .control-group:has(#soundBank) .numbox-button { height:32px; min-height:32px; }
 }
+/* In a narrow landscape side deck the label competes with the two digits
+   and chevrons. Use the existing stacked-label layout without narrowing the
+   controls, the sound column, or changing the approved wider layout. */
+@media(max-width:800px) and (orientation:landscape) and (max-height:420px) {
+  html#renaxApp body[data-studio=unified]:not(.poly-mode) .studio-deck .studio-metric {
+    flex-direction:column; align-items:stretch; justify-content:flex-start; gap:4px;
+  }
+  html#renaxApp body[data-studio=unified] .studio-deck .studio-metric #metroSigGroup { flex:0 1 auto; }
+}
 @media(max-width:720px) and (orientation:portrait) {
   html#renaxApp[data-theme=dark] body[data-studio=unified] .studio-deck {
     --deck-line:color-mix(in srgb,var(--studio-line) 75%,transparent);

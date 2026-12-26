@@ -22,7 +22,10 @@ async function probe(menu) {
   const out = path.resolve(process.env.TEST_OUTPUT_DIR || 'tests/results/numbox-foreground');
   fs.mkdirSync(out, {recursive:true});
   try {
-    for (const [width,height] of [[320,740],[390,844],[844,390],[834,1112],[1440,900]]) {
+    // Include a narrow landscape viewport close to the native 1080×2340/3
+    // WebView after system insets, without rerunning all workspaces there.
+    for (const [width,height] of [[320,740],[390,844],[844,390],[834,1112],[1440,900],[732,336]]) {
+      const narrowLandscape=width===732&&height===336;
       const p = await h.browser.newPage({viewport:{width,height},hasTouch:width<=1100});
       p.on('pageerror', error => errors.push(error.message));
       await p.goto(h.url);
@@ -33,7 +36,7 @@ async function probe(menu) {
       await p.evaluate(() => document.fonts.ready);
       for (const theme of ['dark','light','ivory','avant']) {
         await p.evaluate(value => document.documentElement.dataset.theme=value, theme);
-        for (const workspace of ['metronome','polyrhythm','training','sequence','multi','tracks']) {
+        for (const workspace of narrowLandscape?['metronome']:['metronome','polyrhythm','training','sequence','multi','tracks']) {
           await p.evaluate(value => RENAX_WORKSPACE.go(value), workspace);
           if (workspace==='tracks') {
             await newTrack(p);
@@ -52,7 +55,7 @@ async function probe(menu) {
           await openControls(p);
           console.log('NUMBOX_FOREGROUND',JSON.stringify({width,height,theme,workspace}));
           if(workspace==='metronome'){
-            const values=await p.evaluate(()=>{
+            const {values,contained}=await p.evaluate(()=>{
               const saved=[activeNumeratorSel.value,activeDenominatorSel.value];
               const set=(select,value)=>{select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}));};
               set(activeNumeratorSel,'20');set(activeDenominatorSel,'32');
@@ -61,12 +64,18 @@ async function probe(menu) {
                 const r=range.getBoundingClientRect(),b=button.getBoundingClientRect();
                 return {value:text.textContent,width:b.width,center:Math.abs((r.left+r.right-b.left-b.right)/2),inside:r.left>=b.left+1&&r.right<=b.right-9};
               });
+              const metric=document.querySelector('.studio-metric'),area=metric.getBoundingClientRect();
+              const contained=[...metric.querySelectorAll('.studio-metric-label,#metroSigGroup,#metroSigGroup .numbox-button')].every(element=>{
+                const rect=element.getBoundingClientRect();
+                return rect.left>=area.left-1&&rect.right<=area.right+1&&rect.top>=area.top-1&&rect.bottom<=area.bottom+1;
+              });
               set(activeDenominatorSel,saved[1]);set(activeNumeratorSel,saved[0]);
-              return metrics;
+              return {values:metrics,contained};
             });
             assert.deepEqual(values.map(metric=>metric.value.trim()),["20","32"]);
             assert(Math.abs(values[0].width-values[1].width)<=1,JSON.stringify(values));
             for(const metric of values) assert(metric.inside&&metric.center<=1.5,JSON.stringify({width,height,theme,metric}));
+            if(narrowLandscape) assert(contained,'Signature label and controls must fit inside the metric column');
           }
           const triggers = p.locator('.numbox-button');
           let count = 0;
@@ -135,6 +144,6 @@ async function probe(menu) {
     }
     assert.deepEqual(errors,[]);
     save('numbox-foreground-results.json',{results,errors});
-    console.log('PASS numbox foreground: four themes, six workspaces, five viewports, real hit testing and negative controls',results.length);
+    console.log('PASS numbox foreground: four themes, six workspaces, five standard viewports plus narrow landscape, real hit testing and negative controls',results.length);
   } finally { await h.browser.close();h.server?.close(); }
 })().catch(error=>{console.error(error);process.exitCode=1;});

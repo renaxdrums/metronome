@@ -243,11 +243,44 @@ def modes(landscape):
 
 def preferences():
  nav('metronome');tap('#index2SettingsBtn')
- for theme in ['dark','light','ivory']:
+ for theme in ['dark','light','avant','ivory']:
   click('[data-appearance="'+theme+'"]');wait('document.documentElement.dataset.theme',lambda x:x==theme)
  for language in ['fr','en','es','de','it']:
   click('[data-language="'+language+'"]');wait('document.documentElement.lang',lambda x:x==language)
- click('[data-language="fr"]');tap('#index2SettingsBtn');return {'themes':3,'languages':5}
+ click('[data-language="fr"]');tap('#index2SettingsBtn');return {'themes':4,'languages':5}
+def signature_numboxes():
+ nav('metronome');rows=[]
+ original=js('({theme:document.documentElement.dataset.theme,n:activeNumeratorSel.value,d:activeDenominatorSel.value})')
+ def theme_select(theme):
+  expanded='document.querySelector("#index2SettingsBtn").getAttribute("aria-expanded")'
+  if js(expanded)!='true':tap('#index2SettingsBtn')
+  wait(expanded,lambda x:x=='true');click('[data-appearance="'+theme+'"]');wait('document.documentElement.dataset.theme',lambda x:x==theme)
+  tap('#index2SettingsBtn');wait(expanded,lambda x:x=='false')
+ try:
+  for landscape in [False,True]:
+   request('rotate',landscape=landscape);wait('innerWidth>innerHeight',lambda x:x==landscape)
+   for theme in ['dark','light','ivory','avant']:
+    theme_select(theme)
+    set_value('#activeNumerator',19);set_value('#activeDenominator',16)
+    for id,value in [('activeNumerator','20'),('activeDenominator','32')]:
+     trigger='#'+id+' ~ .numbox-button'
+     menu='#'+id+' ~ .numbox-menu'
+     tap(trigger);wait('document.querySelector('+json.dumps(trigger)+').getAttribute("aria-expanded")==="true"')
+     # The probe verifies the menu option wins native hit testing before each tap.
+     tap(menu+' .numbox-option[data-value="'+value+'"]')
+     wait('document.getElementById('+json.dumps(id)+').value',lambda x:x==value)
+     wait('document.querySelector('+json.dumps(trigger)+').getAttribute("aria-expanded")==="false"')
+    report=js('''(()=>{const items=[...document.querySelectorAll('#metroSigGroup .numbox-button')];return items.map(button=>{const text=button.querySelector('span'),range=document.createRange();range.selectNodeContents(text);const r=range.getBoundingClientRect(),b=button.getBoundingClientRect();return {value:text.textContent.trim(),width:b.width,center:Math.abs((r.left+r.right-b.left-b.right)/2),inside:r.left>=b.left+1&&r.right<=b.right-9}})})()''')
+    row={'orientation':'landscape' if landscape else 'portrait','theme':theme,'viewport':js('({width:innerWidth,height:innerHeight,scale:devicePixelRatio})'),'metrics':report,'native_touch_selection':True}
+    valid=[r['value'] for r in report]==['20','32'] and abs(report[0]['width']-report[1]['width'])<=1 and all(r['inside'] and r['center']<=1.5 for r in report)
+    if not valid:
+     # Capture the failing orientation/theme before the cleanup rotates it away.
+     (out/('metric-numboxes-'+row['orientation']+'-'+theme+'.png')).write_bytes(adb('exec-out','screencap','-p',check=False).stdout)
+    require(valid,'Native fraction alignment invalid: '+str(row))
+    rows.append(row)
+  return rows
+ finally:
+  request('rotate',landscape=False);wait('innerWidth<innerHeight');theme_select(original['theme']);set_value('#activeDenominator',original['d']);set_value('#activeNumerator',original['n'])
 def add_sequence():
  nav('sequence');before=js('Number(document.querySelector("#measureCount").value)');tap('#sequenceAddMeasure');wait('Number(document.querySelector("#measureCount").value)',lambda x:x==before+1)
  set_value('#measureCount',before);return {'before':before,'after_add':before+1,'restored':before}
@@ -376,15 +409,16 @@ def background():
  nav('metronome');set_value('#bpmSlider',120,'input');tap('#playBtn');wait('isPlaying')
  js('(()=>{window.__qaBackgroundTimes=[];window.__qaBackgroundClick=playClick;playClick=function(...args){__qaBackgroundTimes.push(args[1]);return __qaBackgroundClick(...args)};return true})()')
  try:
-  request('home')
+  require(request('home'),'Android Home action failed')
+  wait('document.hidden')
   for _ in range(3):time.sleep(10)
-  request('resume');wait('document.hasFocus()')
+  request('resume');wait('document.hasFocus()&&!document.hidden')
   state=js('({playing:isPlaying,audio:audioCtx.state,times:__qaBackgroundTimes})')
   require(state['playing'] and state['audio']=='running','Playback stopped in background')
   require(len(state['times'])>=55,'Insufficient scheduled beats during 30-second background test')
   intervals=[b-a for a,b in zip(state['times'],state['times'][1:])]
   error=max(abs(x-.5) for x in intervals)
-  require(error<1e-5,'Background beat grid changed')
+  require(error<1e-5,'Background beat grid changed: '+str({'max_grid_error_seconds':error,'irregular_intervals':[{'time':a,'interval':b-a} for a,b in zip(state['times'],state['times'][1:]) if abs(b-a-.5)>=1e-5],'times':state['times']}))
   return {'continuous_seconds':30,'scheduled_beats':len(state['times']),'max_grid_error_seconds':error,'resume':True}
  finally:
   request('resume');js('(()=>{playClick=__qaBackgroundClick;return true})()')
@@ -451,7 +485,8 @@ try:
  check('native_touch_play_stop_audio_context',play_stop)
  for mode in ['polyrhythm','training','sequence','multi']:
   check('native_play_stop_'+mode,lambda mode=mode:mode_play_stop(mode))
- check('three_themes_five_languages',preferences)
+ check('four_themes_five_languages',preferences)
+ check('metric_numboxes_native_touch_and_alignment',signature_numboxes)
  if api=='34':
   print('API 34 visual and musical-control compatibility profile complete; exhaustive export and persistence checks run on API 35',flush=True)
   sys.exit(0)

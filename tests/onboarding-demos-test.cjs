@@ -3,6 +3,55 @@ const assert = require('node:assert/strict');
 const { start, showMeasures } = require('./audio-harness.cjs');
 
 
+// Reproduce the legacy WebView contract: neither API methods nor its selector.
+async function verifyLegacyWebView(runtime) {
+  const page = await runtime.browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  try {
+    await page.addInitScript(() => {
+      for (const name of ['showPopover', 'hidePopover', 'togglePopover']) {
+        Object.defineProperty(HTMLElement.prototype, name, { configurable: true, value: undefined });
+      }
+      const matches = Element.prototype.matches;
+      Element.prototype.matches = function(selector) {
+        if (selector.includes(':popover-open')) throw new DOMException('Unsupported selector', 'SyntaxError');
+        return matches.call(this, selector);
+      };
+    });
+    await page.goto(runtime.url);
+    await page.waitForFunction(() => window.RENAX_WORKSPACE && document.querySelector('#renaxGuideToggle'));
+    // Settle the automatic first-gesture fullscreen transition before showing help.
+    await page.locator('#workspaceNav [data-workspace=metronome]').tap();
+    await page.waitForFunction(() => !document.documentElement.dataset.renaxAutoFullscreenPending);
+    await page.evaluate(() => document.fonts.ready);
+    const guide = page.locator('#renaxGuideToggle');
+    const tooltip = page.locator('#renaxGuideTooltip');
+    const bpm = page.locator('#bpmDisplay');
+    await guide.tap();
+    assert(await tooltip.isVisible());
+    await bpm.tap();
+    await page.waitForFunction(() => !document.querySelector('#renaxGuideTooltip').hidden &&
+      document.querySelector('#renaxGuideTooltip strong').textContent === 'Tempo (BPM)');
+    assert(await tooltip.isVisible(), 'Legacy tooltip uses fixed positioning');
+    await bpm.tap();
+    assert(await page.locator('#renaxTempoDialog').isVisible(), 'Second tap opens tempo entry');
+    await page.locator('#renaxTempoDialog [data-tempo-cancel]').tap();
+    await guide.tap();
+    assert.equal(await guide.getAttribute('aria-pressed'), 'false');
+    const wrap = page.locator('.numbox-custom:has(> #activeNumerator)');
+    const trigger = wrap.locator('> .numbox-button');
+    await trigger.tap();
+    await wrap.locator('.numbox-option[data-value="7"]').tap();
+    await page.waitForFunction(() => document.getElementById('activeNumerator').value === '7');
+    assert.equal(await trigger.getAttribute('aria-expanded'), 'false');
+    await page.locator('#workspaceNav [data-workspace=polyrhythm]').tap();
+    await page.waitForFunction(() => document.body.dataset.workspace === 'polyrhythm');
+    assert.equal(await page.locator('.app-error-notice').count(), 0);
+    assert.deepEqual(errors, [], 'Legacy WebView must not query unsupported :popover-open');
+  } finally { await page.close(); }
+}
+
 // Regression for the guide stealing clicks from the Training timer, particularly
 // in the short landscape transport. Check real hit targets, not only CSS rules.
 async function verifyGuidePlacement(runtime) {
@@ -118,6 +167,7 @@ async function verifyGuidePlacement(runtime) {
   const runtime = await start({ onboarding: true });
   const errors = [];
   try {
+    await verifyLegacyWebView(runtime);
     for (const viewport of [{ width: 1365, height: 850 }, { width: 390, height: 844 }]) {
       const touch = viewport.width < 500;
       const page = await runtime.browser.newPage({ viewport, hasTouch: touch, isMobile: touch });

@@ -1,5 +1,6 @@
 name: Android native application
 on:
+  workflow_dispatch:
   pull_request:
     paths: ['android/**', '.github/workflows/android-native.yml']
   push:

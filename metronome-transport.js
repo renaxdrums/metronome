@@ -176,7 +176,12 @@
     function scheduler() {
       if (appMode === 'polyrhythm') { schedulerPolyrhythm(); return; }
       const voiceLead = SOUND_BANKS[currentBank]?.isVoice || window.RENAX_AMORCE?.active ? Math.max(VOICE_MAX_ATTACK_SECONDS,window.RENAX_AMORCE?.maxAttackSeconds || 0) : 0;
-      const horizon = audioCtx.currentTime + scheduleAheadTime + voiceLead;
+      // The native WebView may batch hidden-page timers to intervals longer than
+      // the foreground lookahead. Fill a bounded buffer (as in polyrhythm) only
+      // for the plain metronome while the Android application is backgrounded.
+      const nativeBackground = document.hidden && window.__renaxNativeSave &&
+        document.body.dataset.workspace === 'metronome';
+      const horizon = audioCtx.currentTime + (nativeBackground ? 2 : scheduleAheadTime) + voiceLead;
       flushSequencePhaseEvents(horizon);
       if (sequencePlaybackEnding) {
         if (pendingSequencePhaseEvents.length) timerID = setTimeout(schedulerSafely, lookahead);
@@ -700,7 +705,8 @@
     }
 
     document.addEventListener('visibilitychange',()=>{
-      if(!isPlaying||appMode!=='polyrhythm'||window.RENAX_MULTI?.active)return;
+      if(!isPlaying||window.RENAX_MULTI?.active)return;
+      if(appMode!=='polyrhythm'&&!(window.__renaxNativeSave&&document.body.dataset.workspace==='metronome'))return;
       clearTimeout(timerID);schedulerSafely();
     });
     window.addEventListener('resize',()=>{

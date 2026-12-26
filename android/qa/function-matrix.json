@@ -10,10 +10,11 @@
   },
   {
     "feature": "metric",
-    "description": "100 métriques et 361 polyrythmies",
+    "description": "100 métriques, 361 polyrythmies et numbox de signature (4 thèmes, 2 orientations, toucher natif)",
     "required_tests": [
       "all_100_metric_options",
-      "all_361_polyrhythm_ratios"
+      "all_361_polyrhythm_ratios",
+      "metric_numboxes_native_touch_and_alignment"
     ]
   },
   {
@@ -159,7 +160,7 @@
     "feature": "settings",
     "description": "Thèmes, langues, roue dentée, correction Bluetooth",
     "required_tests": [
-      "three_themes_five_languages",
+      "four_themes_five_languages",
       "preferences_gear_and_bluetooth_storage"
     ]
   },

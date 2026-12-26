@@ -1029,13 +1029,17 @@
       trainBtn.title = blocked ? 'Arrête la lecture avant de démarrer l’entraînement' : '';
       window.RENAX_TRAINING?.update();
       if (training.engaged) {
-        trainBtn.textContent = "Arrêter l'entraînement";
+        trainBtn.querySelector('.train-label-full').textContent = "Arrêter l'entraînement";
+        trainBtn.querySelector('.train-label-compact').textContent = "Arrêter";
+        trainBtn.setAttribute('aria-label', "Arrêter l'entraînement");
         trainBtn.classList.add('active');
         panicBtn.textContent = "Arrêter";
         panicBtn.setAttribute("aria-label", "Arrêter l'entraînement");
         panicBtn.title = "Arrêter l'entraînement";
       } else {
-        trainBtn.textContent = "Démarrer l'entraînement";
+        trainBtn.querySelector('.train-label-full').textContent = "Démarrer l'entraînement";
+        trainBtn.querySelector('.train-label-compact').textContent = "Démarrer";
+        trainBtn.setAttribute('aria-label', "Démarrer l'entraînement");
         trainBtn.classList.remove('active');
         panicBtn.textContent = "Reset";
         panicBtn.setAttribute("aria-label", "Reset");
@@ -1202,7 +1206,14 @@
       if (appMode === 'polyrhythm') {
         while (measures.length < n) measures.push(createPolyMeasure(5, 4, tempo));
       } else {
-        while (measures.length < n) measures.push(createMeasure(4, 4));
+        while (measures.length < n) {
+          const measure = createMeasure(4, 4);
+          if (document.body.dataset.workspace === 'sequence') {
+            measure.beatSubdivisions = Array(measure.numerator).fill(1);
+            measure.beatStates = Array.from({length:measure.numerator}, () => [1]);
+          }
+          measures.push(measure);
+        }
       }
       if (measures.length > n) measures.length = n;
       activeMeasureIndex = Math.min(activeMeasureIndex, measures.length - 1);
@@ -1244,6 +1255,7 @@
 
     playBtn.addEventListener('click', () => {
       if (playBtn.disabled) return;
+      if (window.RENAX_SONGS?.preparing) { stopMetronome(); return; }
       if (isPlaying) {
         if (training.active) stopMetronome({ keepTrainingMode: true });
         else stopMetronome();
@@ -1259,6 +1271,7 @@
       if (e.code === 'Space') {
         e.preventDefault();
         if (playBtn.disabled) return;
+        if (window.RENAX_SONGS?.preparing) { stopMetronome(); return; }
         if (isPlaying) {
           if (training.active) stopMetronome({ keepTrainingMode: true });
           else stopMetronome();

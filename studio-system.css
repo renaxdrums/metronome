@@ -134,7 +134,7 @@ html#renaxApp body[data-studio=unified] .studio-deck #tapBtn .key-hint { display
 html#renaxApp body[data-studio=unified] .studio-metric { grid-area:metric; }
 html#renaxApp body[data-studio=unified] .studio-metric .sig-group { min-height:44px; gap:4px; min-width:0; margin:0; padding:0; align-items:center; justify-content:flex-start; }
 html#renaxApp body[data-studio=unified] .studio-metric #metroSigGroup .numbox-custom { flex:1; max-width:72px; min-width:0; }
-html#renaxApp body[data-studio=unified] .studio-deck .studio-metric .numbox-button { font-size:17px; font-weight:700; font-variant-numeric:tabular-nums; }
+html#renaxApp body[data-studio=unified] .studio-deck .studio-metric .numbox-button { font-size:17px; font-weight:700; font-variant-numeric:tabular-nums; --studio-metric-button-padding:4px 12px; }
 html#renaxApp body[data-studio=unified] .studio-metric #polyControls.active { display:flex; }
 html#renaxApp body[data-studio=unified][data-workspace=polyrhythm] #polyControls>:is(.numbox-custom,.slash) { display:none; }
 html#renaxApp body[data-studio=unified][data-workspace=polyrhythm] #polyControls .poly-voice-count { font-size:0; min-width:0; width:100%; }
@@ -507,7 +507,9 @@ html#renaxApp body[data-studio=unified] .studio-deck #tempoRangeExtend {
   }
   html#renaxApp body[data-studio=unified] .studio-deck .studio-metric-label { font-size:10px; }
   html#renaxApp body[data-studio=unified] .studio-deck .studio-metric .sig-group { flex:1; min-height:32px; justify-content:flex-start; }
-  html#renaxApp body[data-studio=unified] .studio-deck .studio-metric .numbox-button { height:32px; min-height:32px; font-size:14px; --studio-metric-button-padding:0 12px 0 3px; }
+  html#renaxApp body[data-studio=unified]:not(.poly-mode) .studio-deck .studio-metric { justify-content:flex-end; }
+  html#renaxApp body[data-studio=unified] .studio-deck .studio-metric #metroSigGroup { flex:0 1 156px; }
+  html#renaxApp body[data-studio=unified] .studio-deck .studio-metric .numbox-button { height:32px; min-height:32px; font-size:14px; --studio-metric-button-padding:0 10px; }
   html#renaxApp body[data-studio=unified] .studio-deck .workspace-tempo-group {
     grid-template-columns:minmax(0,1fr) minmax(85px,31%); grid-template-rows:12px 30px 28px; gap:2px 8px;
   }

@@ -10,6 +10,18 @@ let account=null,sdk=null,auth=null,db=null,unsubscribe=null,generation=0,runnin
 let pendingLocalChoice=null;
 const rememberKey='renax-index2-remember-auth';
 const guestAutoOwnerKey='renax-index2-guest-auto-owner-v1';
+// An untouched factory playlist is provided locally for learning, not user data
+// to restore into an account. Any edited/renamed demo remains eligible.
+function guestLibraryForAutomaticRecovery(){
+  const guest=storage.guestLibrary();
+  if(!guest)return null;
+  let factory=null;
+  try{factory=JSON.parse(localStorage.getItem('renax-track-factory-demo-v1')||'null');}catch{}
+  if(!factory)return guest;
+  const profiles=guest.profiles.filter(profile=>profile.id!==factory.id||core.canonical(profile)!==core.canonical(factory));
+  if(!profiles.length)return null;
+  return {...guest,profiles,activeProfile:profiles.some(p=>p.id===guest.activeProfile)?guest.activeProfile:profiles[0].id};
+}
 let remember=false;try{remember=localStorage.getItem(rememberKey)==='1';}catch{}
 const deviceKey='renax-index2-device';
 let device;try{device=localStorage.getItem(deviceKey);}catch{}
@@ -108,7 +120,7 @@ async function ensureFirebase(){
       // Preserve the anonymous library before switching to the account scope.
       // A song created before sign-in must follow the user into the account automatically.
       if(!api.flushPending())throw Error('Sauvegarde locale en attente.');
-      const guestBeforeSignIn=user?storage.guestLibrary():null;
+      const guestBeforeSignIn=user?guestLibraryForAutomaticRecovery():null;
       const otherAccountCopies=user&&Object.keys(localStorage).some(key=>key.startsWith('renax-index2-store-v1:user:')&&key!=='renax-index2-store-v1:user:'+user.uid);
       await storage.switchScope(user?'user:'+user.uid:'guest',blank());
       if(token!==generation)return;

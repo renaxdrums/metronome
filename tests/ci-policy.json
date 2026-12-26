@@ -98,6 +98,7 @@
     "tests/multilingual-interface-test.cjs",
     "tests/numbox-accessibility-test.cjs",
     "tests/numbox-foreground-test.cjs",
+    "tests/onboarding-demos-test.cjs",
     "tests/offline-cache-test.cjs",
     "tests/particle-cleanup-test.cjs",
     "tests/performance-resilience-test.cjs",

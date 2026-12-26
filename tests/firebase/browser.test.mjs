@@ -43,7 +43,7 @@ assert.deepEqual(Object.keys(imported.receipt).sort(),sample.profiles.map(p=>p.i
 await importGuest(pa);
 assert.equal(await pa.evaluate(()=>RENAX_SONGS.library.profiles.length),profileCount);
 assert.deepEqual(await importSnapshot(pa),imported);
-await login(pb,email,false);await synced(pb);assert.deepEqual(await names(pb),['Morceau conservé']);
+assert.deepEqual(await names(pb),['Démo']);await login(pb,email,false);await synced(pb);assert.deepEqual(await names(pb),['Morceau conservé']);assert.deepEqual(await pb.evaluate(()=>RENAX_STORAGE.guestLibrary().profiles.flatMap(p=>p.songs.map(s=>s.name))),['Démo']);
 console.log('Two devices: automatic first recovery, explicit import deduplication and remote recovery PASS');
 
 if(await pa.locator('#profilePane .song-back').isVisible())await pa.locator('#profilePane .song-back').click();await pa.getByRole('button',{name:'Playlist',exact:true}).click();await pa.getByRole('button',{name:'Nouvelle playlist',exact:true}).click();await pa.getByRole('dialog').locator('input').fill('Playlist personnelle');await pa.getByRole('dialog').getByRole('button',{name:'Créer',exact:true}).click();await synced(pa);await pb.waitForFunction(()=>RENAX_SONGS.library.profiles.some(p=>p.name==='Playlist personnelle'));assert.deepEqual(await names(pa),['Morceau conservé']);assert.deepEqual(await names(pb),['Morceau conservé']);console.log('Named playlist created in UI and synchronized to second device without changing existing songs PASS');

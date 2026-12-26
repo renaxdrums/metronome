@@ -32,7 +32,7 @@ const { start, save, showMeasures } = require('./audio-harness.cjs');
       await buttons.nth(1).click();
       let dialog = page.locator('.sequence-phase-dialog');
       assert(await dialog.isVisible(), 'Phase settings open on desktop and mobile');
-      assert.equal(await dialog.locator('select').inputValue(), '16');
+      assert.equal(await dialog.locator('select').inputValue(), '8');
       assert.equal(await dialog.getByRole('textbox', { name: 'Nombre de pas de déphasage' }).inputValue(), '1');
       await dialog.getByRole('textbox', { name: 'Nombre de pas de déphasage' }).fill('2');
       await dialog.getByRole('combobox', { name: 'Valeur rythmique du déphasage' }).selectOption('24');

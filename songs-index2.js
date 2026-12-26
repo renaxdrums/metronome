@@ -30,13 +30,23 @@
   const blankSection=()=>({id:id(),label:'Couplet 1',count:4,measure:createMeasure(4,4,120)});
   const blankSong=()=>({id:id(),name:'Nouveau track',chainNext:false,sections:[blankSection()]});
   const defaultLibrary=()=>({version:1,activeProfile:null,profiles:[{id:id(),name:'Mon profil',songs:[]}]});
+  function demoLibrary(){
+    const sections=[['Introduction',2],['Couplet 1',2],['Refrain 1',2],['Couplet 2',2],['Refrain 2',2],['Bridge',1],['solo',2],['refrain final',1]].map(([label,count])=>({
+      id:id(),label,count,measure:{...createMeasure(4,4,120),beatSubdivisions:[1,1,1,1],beatStates:[[1],[1],[1],[1]]}
+    }));
+    const song={id:id(),name:'Démo',chainNext:false,amorce:true,amorceDefaultLanguage:'fr',countIn:{count:1,numerator:4,denominator:4},sections};
+    const playlist={id:id(),name:'Démo Playlist',songs:[song]};
+    return {version:1,activeProfile:playlist.id,profiles:[playlist]};
+  }
+  const factoryDemoKey='renax-track-factory-demo-v1';
+  let factoryDemo=null;
   let persistTimer=null,persistFailed=false,songReloadDepth=0;
   let library,selectedSong=null,loaded=null,endTimer=null,songView='home',openSectionId=null,storageStatus='Enregistrement automatique';
   // Session-only preferences, not part of the saved library.
   let lastTrackSelection=null;
   let groupSong=null,groupAnchor=null,groupIds=new Set(),groupGesture=null,groupFaderPointer=null,groupTouchTap=null;
   const preparedChainPlans=new Map();
-  try { library=JSON.parse(RENAX_STORAGE.read())||defaultLibrary();validateLibrary(library); }
+  try { library=JSON.parse(RENAX_STORAGE.read());if(!library){library=RENAX_STORAGE.scope==='guest'?demoLibrary():defaultLibrary();if(RENAX_STORAGE.scope==='guest')factoryDemo=clone(library.profiles[0]);}validateLibrary(library); }
   catch (_error) { RENAX_STORAGE.markCorrupt();library=defaultLibrary();storageStatus='Sauvegarde locale illisible : la source a été conservée. Exportez vos données avant de continuer.'; }
   if(!library.profiles.some(p=>p.id===library.activeProfile))library.activeProfile=library.profiles[0].id;
   function validateLibrary(data) {
@@ -334,7 +344,7 @@
     const songContext=!!(loaded||!songsRoot.hidden);
     playBtn.dataset.songTransport=String(songContext);
     playBtn.hidden=songContext&&!loaded&&!transportSong();
-    if(!isPlaying)playBtn.textContent=songContext?'Lire le morceau':'Start';
+    if(!isPlaying)playBtn.textContent=preparingAmorce?'Annuler':songContext?'Lire le morceau':'Start';
   }
   let songStartEpoch=0,preparingAmorce=false;
   const originalStart=startMetronome;startMetronome=async function(){
@@ -353,18 +363,18 @@
     }
     if(!isPlaying && target?.chainNext===true){
       const epoch=++songStartEpoch;
-      preparingAmorce=true;playBtn.textContent='Préparation…';
+      preparingAmorce=true;playBtn.textContent='Annuler';
       try{
         await prepareChainedGuides(target);
         if(epoch!==songStartEpoch)return;
       }catch(error){
-        status('Impossible de préparer l’enchaînement : '+error.message);
+        if(epoch===songStartEpoch)status('Impossible de préparer l’enchaînement : '+error.message);
         return;
       }finally{if(epoch===songStartEpoch){preparingAmorce=false;updateTrainButton();syncSongTransport();}}
     }
     const current=loaded?.song?.amorce?song()||loaded.song:target;
     if(!isPlaying&&current?.amorce){
-      const epoch=++songStartEpoch;preparingAmorce=true;updateTrainButton();playBtn.textContent='Préparation…';
+      const epoch=++songStartEpoch;preparingAmorce=true;updateTrainButton();playBtn.textContent='Annuler';
       try{await initAudio();if(epoch!==songStartEpoch)return;const plan=await RENAX_AMORCE.prepare(current);await prepareAllVoiceAudio();if(epoch!==songStartEpoch)return;loadSong(null,plan);RENAX_AMORCE.install(plan);preparingAmorce=false;const result=await originalStart();syncDirectSongPlay();return result;}
       catch(error){if(epoch!==songStartEpoch)return;loadSong();preparingAmorce=false;await originalStart();status('Lecture sans guide vocal : '+error.message);const note=songPane.querySelector('.song-note');if(note)note.textContent='Le morceau joue sans guide vocal. Réessaie le guide après la lecture.';syncDirectSongPlay();return;}finally{if(epoch===songStartEpoch){preparingAmorce=false;updateTrainButton();syncSongTransport();}}
     }
@@ -1019,7 +1029,7 @@ const p=profile();if(!p.songs.some(s=>s.id===selectedSong))selectedSong=null;
       });
     }
     const transferPane=el('section',undefined,profilePane,'backup-json');el('h3','Copie JSON',transferPane);
-    const transfers=el('div',undefined,transferPane,'song-actions');button('Exporter',transfers,()=>{const blob=new Blob([JSON.stringify(library,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='renax-morceaux.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});const importer=el('input',undefined,transferPane);importer.type='file';importer.accept='.json,application/json';importer.hidden=true;button('Importer',transfers,()=>importer.click());importer.onchange=async()=>{try{if(importer.files[0].size>5000000)throw Error('Fichier JSON trop volumineux.');const data=JSON.parse(await importer.files[0].text());validateLibrary(data);if(!await askSongConfirmation('Importer '+data.profiles.length+' profils et '+data.profiles.reduce((n,p)=>n+p.songs.length,0)+' tracks ? Ils seront ajoutés sans remplacer les tracks existants.','Importer'))return;unload();for(const imported of data.profiles){const p=clone(imported);p.id=id();p.name+=' (importé)';p.songs.forEach(s=>s.id=id());library.profiles.push(p);}library.activeProfile=library.profiles.at(-1).id;selectedSong=null;persist();render();status('Bibliothèque importée sans remplacer les morceaux existants.');}catch(e){status('Import refusé : '+e.message);}};
+    const transfers=el('div',undefined,transferPane,'song-actions');button('Exporter',transfers,()=>{const blob=new Blob([JSON.stringify(library,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='renax-morceaux.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});const importer=el('input',undefined,transferPane);importer.type='file';importer.accept='.json,application/json';importer.hidden=true;button('Importer',transfers,()=>importer.click());importer.onchange=async()=>{try{if(importer.files[0].size>5000000)throw Error('Fichier JSON trop volumineux.');const data=JSON.parse(await importer.files[0].text());validateLibrary(data);if(!await askSongConfirmation('Importer '+data.profiles.length+' profils et '+data.profiles.reduce((n,p)=>n+p.songs.length,0)+' tracks ? Ils seront ajoutés sans remplacer les tracks existants.','Importer'))return;unload();for(const imported of data.profiles){const p=clone(imported);p.id=id();p.name+=' (importé)';p.songs.forEach(s=>s.id=id());library.profiles.push(p);}library.activeProfile=library.profiles.at(-1).id;selectedSong=null;const saved=persist();render();if(saved)status('Bibliothèque importée sans remplacer les morceaux existants.');}catch(e){status('Import refusé : '+e.message);}};
     el('p','Gardez une copie indépendante. Effacer les données du navigateur peut supprimer la sauvegarde locale.',transferPane,'song-note');el('div',storageStatus,transferPane).id='songStatus';setSectionOpen(openSectionId);selectOpenBlock();refreshGroupMarks();updatePosition();syncSongTransport();
   }
   // Song playback uses a snapshot; editing the saved arrangement stops its playback.
@@ -1080,5 +1090,5 @@ const p=profile();if(!p.songs.some(s=>s.id===selectedSong))selectedSong=null;
   }).catch(error=>console.warn('Récupération de secours indisponible',error));
   window.addEventListener('pagehide',()=>{saveLoadedPattern();persist();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)flushPending();});
-  try{RENAX_STORAGE.write(library);}catch{status('Sauvegarde locale impossible : exporte ta bibliothèque.');}
+  try{RENAX_STORAGE.write(library);if(factoryDemo)localStorage.setItem(factoryDemoKey,JSON.stringify(factoryDemo));}catch{status('Sauvegarde locale impossible : exporte ta bibliothèque.');}
 })();

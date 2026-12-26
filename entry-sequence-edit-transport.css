@@ -47,7 +47,7 @@ body:not([data-workspace=sequence]) #measureList .sequence-phase-button{display:
 #playBtn{position:relative;display:var(--play-button-display,inline-flex)!important;align-items:center;justify-content:center;gap:9px;width:var(--studio-play-width,auto)!important;min-width:var(--studio-play-min,116px)!important;height:var(--console-play-height,42px)!important;min-height:var(--studio-play-height,42px)!important;padding:var(--studio-play-padding,10px 18px)!important;border-radius:7px!important;background:rgba(0,229,255,.08)!important;border:1px solid rgba(0,229,255,.65)!important;box-shadow:none!important;color:var(--text)!important;font-size:0!important;line-height:1.35;transition:background .15s,border-color .15s;}
 #playBtn::before{content:'';position:static;display:block;flex:none;width:0;height:0;border-left:10px solid var(--cyan);border-top:6px solid transparent;border-bottom:6px solid transparent;}
 #playBtn[hidden]{--play-button-display:none;}
-#beatEditorDuplicateFirst{width:100%;margin:0 0 16px;white-space:normal;}
+#beatEditorDuplicateFirst{width:100%;margin:0 0 16px;white-space:normal;font-size:11px;line-height:1.3;letter-spacing:0;}
 #playBtn::after{content:attr(data-transport-label);font:600 11px/1.35 var(--font);letter-spacing:.3px;text-transform:none;}
 #playBtn:hover{background:rgba(0,229,255,.14)!important;border-color:var(--cyan)!important;transform:none;box-shadow:none!important;}
 #playBtn:active{background:rgba(0,229,255,.22)!important;}

@@ -51,6 +51,23 @@ async function probe(menu) {
           } else if (['sequence','multi','tracks'].includes(workspace)) await showMeasures(p);
           await openControls(p);
           console.log('NUMBOX_FOREGROUND',JSON.stringify({width,height,theme,workspace}));
+          if(workspace==='metronome'){
+            const values=await p.evaluate(()=>{
+              const saved=[activeNumeratorSel.value,activeDenominatorSel.value];
+              const set=(select,value)=>{select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}));};
+              set(activeNumeratorSel,'20');set(activeDenominatorSel,'32');
+              const metrics=[...document.querySelectorAll('#metroSigGroup .numbox-button')].map(button=>{
+                const text=button.querySelector('span'),range=document.createRange();range.selectNodeContents(text);
+                const r=range.getBoundingClientRect(),b=button.getBoundingClientRect();
+                return {value:text.textContent,width:b.width,center:Math.abs((r.left+r.right-b.left-b.right)/2),inside:r.left>=b.left+1&&r.right<=b.right-9};
+              });
+              set(activeDenominatorSel,saved[1]);set(activeNumeratorSel,saved[0]);
+              return metrics;
+            });
+            assert.deepEqual(values.map(metric=>metric.value.trim()),["20","32"]);
+            assert(Math.abs(values[0].width-values[1].width)<=1,JSON.stringify(values));
+            for(const metric of values) assert(metric.inside&&metric.center<=1.5,JSON.stringify({width,height,theme,metric}));
+          }
           const triggers = p.locator('.numbox-button');
           let count = 0;
           for (let i=0; i<await triggers.count(); i++) {

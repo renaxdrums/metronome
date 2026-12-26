@@ -502,6 +502,29 @@ async function baselineRoute(page, url, ref = baseline) {
                 'font-size:10.5px!important;letter-spacing:.12em!important;' +
                 'line-height:1.25!important}',
             });
+          if (before && !referenceAgainstItself) {
+            // Approved onboarding addition: reproduce ONLY the new guide button
+            // in the historical reference. Keep every other pixel/style strict.
+            await p.addStyleTag({
+              content:
+                // Approved centered numeric value, with symmetric chevron clearance.
+                'html#renaxApp body[data-studio=unified] .studio-deck .studio-metric .numbox-button{--studio-metric-button-padding:4px 12px}' +
+                'html#renaxApp body[data-studio=unified] footer:has(#renaxGuideToggle){position:relative}' +
+                '#renaxGuideToggle{display:grid;place-items:center;position:absolute;right:4px;bottom:18px;width:38px;height:38px;padding:0;flex:0 0 38px;border:1px solid var(--studio-line,var(--border));border-radius:12px;background:var(--studio-surface,var(--panel));color:var(--studio-muted,var(--text));cursor:pointer;transition:background .15s,color .15s,border-color .15s}' +
+                '#renaxGuideToggle svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round}',
+            });
+            await p.evaluate(() => {
+              const guide = document.createElement('button');
+              guide.id = 'renaxGuideToggle';
+              guide.type = 'button';
+              guide.setAttribute('aria-pressed', 'false');
+              guide.setAttribute('aria-label', 'Activer le guide interactif');
+              guide.title = 'Guide interactif';
+              guide.innerHTML =
+                '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg>';
+              document.querySelector('footer').append(guide);
+            });
+          }
           await p.evaluate(() => prepareAllVoiceAudio());
           await p.waitForFunction(() => allVoiceAudioReady && window.RENAX_SONGS);
           await p.waitForFunction(() =>
@@ -616,6 +639,24 @@ async function baselineRoute(page, url, ref = baseline) {
               await p.evaluate(
                 () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
               );
+              if (!i && !referenceAgainstItself && module === 'Entraînement') {
+                // Approved compact mobile label: on desktop the full label is unchanged.
+                // Recreate only its inline wrapper in the historical reference.
+                // The exact pixels and every rendered computed property stay mandatory.
+                await p.evaluate(() => {
+                  const button = document.getElementById('trainBtn');
+                  if (button.querySelector('.train-label-full')) return;
+                  if (
+                    button.children.length ||
+                    button.textContent.trim() !== "Démarrer l'entraînement"
+                  )
+                    throw Error('Unexpected historical training button');
+                  const label = document.createElement('span');
+                  label.className = 'train-label-full';
+                  label.textContent = button.textContent;
+                  button.replaceChildren(label);
+                });
+              }
               const name = [width, theme, module, i ? 'after' : 'before'].join('-') + '.png';
               shots.push(
                 await p.screenshot({

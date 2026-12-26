@@ -1,0 +1,119 @@
+/* The footer keeps its approved transport; the guide occupies unused edge space. */
+html#renaxApp body[data-studio=unified] footer:has(#renaxGuideToggle) {
+ position:relative;
+}
+#renaxGuideToggle {
+ display:grid;place-items:center;position:absolute;right:4px;bottom:18px;
+ width:38px;height:38px;padding:0;flex:0 0 38px;border:1px solid var(--studio-line,var(--border));
+ border-radius:12px;background:var(--studio-surface,var(--panel));color:var(--studio-muted,var(--text));
+ cursor:pointer;transition:background .15s,color .15s,border-color .15s;
+}
+#renaxGuideToggle svg {width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;}
+#renaxGuideToggle:hover,#renaxGuideToggle[aria-pressed=true] {
+ color:var(--studio-accent,var(--cyan));border-color:var(--studio-accent,var(--cyan));
+ background:color-mix(in srgb,var(--studio-accent,var(--cyan)) 12%,var(--studio-surface,var(--panel)));
+}
+#renaxGuideToggle:focus-visible {outline:2px solid var(--studio-accent,var(--cyan));outline-offset:3px;}
+#renaxGuideTooltip {
+ position:fixed;inset:auto;left:var(--guide-x,10px);top:var(--guide-y,10px);margin:0;box-sizing:border-box;z-index:10000;
+ width:max-content;max-width:min(310px,calc(100vw - 20px));padding:10px 13px;
+ border:1px solid var(--studio-line,var(--border));border-inline-start:3px solid var(--studio-accent,var(--cyan));
+ border-radius:10px;background:var(--studio-surface,var(--panel));color:var(--studio-ink,var(--text));
+ pointer-events:none;box-shadow:0 6px 24px #0005;font:500 12px/1.45 var(--font);text-align:left;
+}
+#renaxGuideTooltip[hidden] {display:none;}
+#renaxGuideTooltip strong {display:block;font:700 12px/1.3 var(--font);color:var(--studio-accent,var(--cyan));}
+#renaxGuideTooltip span:not([hidden]) {display:block;margin-top:5px;}
+#renaxGuideTooltip .guide-touch-hint:not([hidden]) {display:block;margin-top:8px;font-size:11px;color:var(--studio-muted,var(--text));}
+@media(max-width:1100px){
+ /* Keep the native timer on the right, with a separate reserved guide slot.
+    Play stays centered because the two outer grid tracks remain equal. */
+ #renaxGuideToggle {position:static;grid-column:3;grid-row:1;justify-self:end;align-self:center;}
+ html#renaxApp[data-theme] body[data-studio=unified] .studio-transport #workspaceTimer {
+  box-sizing:border-box;width:auto;min-width:0;margin-inline-end:46px;
+ }
+}
+@media(max-width:500px){
+ /* Reserve the same symmetric transport columns in every workspace, even
+    when the circular metronome displays its timer inside the visualizer. */
+ html#renaxApp[data-theme] body[data-studio=unified] .studio-transport {
+  grid-template-columns:minmax(0,1fr) min(clamp(136px,46%,192px),max(76px,calc(100% - 218px))) minmax(0,1fr);
+ }
+ html#renaxApp[data-theme] body[data-studio=unified] .studio-transport .workspace-timer-label {font-size:8px;gap:2px;white-space:nowrap;overflow-wrap:normal;max-width:none;}
+ html#renaxApp[data-theme] body[data-studio=unified] .studio-transport .workspace-timer-label svg {display:none;}
+ html#renaxApp[data-theme] body[data-studio=unified] .studio-transport #trainTimer {font-size:clamp(17px,5vw,20px);}
+}
+@media(max-width:380px) and (orientation:portrait), (max-height:600px) and (max-width:1100px){
+ #renaxGuideToggle {width:34px;height:34px;border-radius:8px;}
+ html#renaxApp[data-theme] body[data-studio=unified] .studio-transport #workspaceTimer {margin-inline-end:40px;}
+}
+@media(max-width:1100px) and (max-height:600px) and (orientation:landscape){
+ /* Preserve the centered transport while reserving separate room for
+    the complete timer label and guide in the narrow landscape column. */
+ html#renaxApp[data-theme] body[data-studio=unified] .studio-transport {
+  grid-template-columns:minmax(0,1fr) min(max(72px,48%),max(72px,calc(100% - 194px))) minmax(0,1fr);
+ }
+ html#renaxApp[data-theme] body[data-studio=unified] .studio-transport #workspaceTimer {margin-inline-end:36px;}
+ html#renaxApp[data-theme] body[data-studio=unified] .studio-transport .workspace-timer-label {
+  --ag-label-tracking:0;font-size:7px;gap:0;white-space:nowrap;overflow-wrap:normal;
+  width:max-content;max-width:none;align-self:flex-end;
+ }
+ html#renaxApp[data-theme] body[data-studio=unified] .studio-transport .workspace-timer-label svg {display:none;}
+ html#renaxApp[data-theme] body[data-studio=unified] .studio-transport #trainTimer {font-size:16px;}
+}
+/* Narrow phones and short landscape: leave room for the play icon and label
+   without altering the approved desktop transport or the central alignment. */
+@media(max-width:380px) and (orientation:portrait), (max-width:1100px) and (max-height:600px) and (orientation:landscape){
+ html#renaxApp[data-theme] body[data-studio=unified] .studio-transport #playBtn {
+  --studio-play-padding:3px 4px;gap:3px;
+ }
+ html#renaxApp[data-theme] body[data-studio=unified] .studio-transport #playBtn::after {
+  content:attr(data-transport-compact-label);font:650 10px/1.1 var(--font);letter-spacing:0;white-space:nowrap;
+  min-width:0;overflow:hidden;text-overflow:ellipsis;
+ }
+ html#renaxApp[data-theme] body[data-studio=unified] .studio-transport #studioChooseTrack:not([hidden]) {
+  font:650 10px/1.15 var(--font);letter-spacing:0;padding:3px 4px;
+  overflow-wrap:normal;word-break:normal;text-transform:none;
+ }
+}
+/* The accessible native training button keeps its full desktop label.
+   On compact transports the single-line label and icon share the same row. */
+#trainBtn .train-label-compact {display:none;}
+@media(max-width:500px), (max-width:1100px) and (max-height:600px) and (orientation:landscape){
+ html#renaxApp body[data-studio=unified] .studio-transport #trainBtn {
+  display:flex;flex-direction:row;flex-wrap:nowrap;gap:3px;padding-inline:3px;white-space:nowrap;
+ }
+ html#renaxApp body[data-studio=unified] .studio-transport #trainBtn .train-label-full {display:none;}
+ html#renaxApp body[data-studio=unified] .studio-transport #trainBtn .train-label-compact {
+  display:block;font:650 clamp(10px,3vw,12px)/1.1 var(--font);letter-spacing:0;text-transform:none;
+ }
+ html#renaxApp body[data-studio=unified] .studio-transport #trainBtn::before {
+  content:"";display:block;flex:0 0 10px;width:10px;height:12px;margin:0;background:currentColor;clip-path:polygon(15% 0,100% 50%,15% 100%);
+ }
+ html#renaxApp body[data-studio=unified] .studio-transport #trainBtn.active::before {height:10px;clip-path:none;border-radius:1px;}
+}
+@media(max-width:1100px) and (max-height:600px) and (orientation:landscape){
+ html#renaxApp body[data-studio=unified] .studio-transport #trainBtn .train-label-compact {font-size:10px;}
+}
+@media(prefers-reduced-motion:reduce){#renaxGuideToggle{transition:none;}}
+
+/* Only the timer digits participate in hit testing; the overlay stays transparent. */
+#workspaceTimer #trainTimer {pointer-events:auto;}
+#bpmDisplay[aria-disabled=false] {cursor:pointer;}
+#bpmDisplay[role=button]:focus-visible {outline:2px solid var(--studio-accent,var(--cyan));outline-offset:3px;border-radius:4px;}
+#renaxTempoDialog {
+ box-sizing:border-box;width:min(290px,calc(100vw - 32px));padding:20px;
+ border:1px solid var(--studio-line,var(--border));border-radius:14px;
+ background:var(--studio-surface,var(--panel));color:var(--studio-ink,var(--text));
+ font:500 14px/1.4 var(--font);box-shadow:0 12px 40px #0006;
+}
+#renaxTempoDialog::backdrop {background:#0007;}
+#renaxTempoDialog form {display:grid;gap:14px;}
+#renaxTempoDialog input {
+ width:100%;box-sizing:border-box;min-height:44px;padding:8px;
+ border:1px solid var(--studio-line,var(--border));border-radius:8px;
+ background:var(--studio-surface,var(--panel));color:var(--studio-accent,var(--cyan));
+ text-align:center;font:700 26px/1.2 var(--font);
+}
+#renaxTempoDialog .renax-tempo-actions {display:flex;justify-content:flex-end;gap:8px;}
+#renaxTempoDialog .renax-tempo-actions button {min-height:44px;}

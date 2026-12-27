@@ -140,18 +140,42 @@ def dismiss_launcher_boot_dialog(at_startup=False):
  require(request('nativeFile',filename=action),'Could not dismiss the unrelated emulator boot error')
  launcher_boot_dialogs.append({'title':found[0],'action':action+' through native accessibility','application_anr_dismissed':False})
  print('Emulator startup: dismissed unrelated system ANR using '+action+': '+found[0],flush=True)
- # The launcher may still be closing when the first foreground request is sent.
+ # System UI can still be draining transitions after Wait/Close. Repeated
+ # REORDER_TO_FRONT calls against an already visible activity caused 23
+ # restart attempts and uncommitted window transitions in API 36 run 52154155124.
+ # Let real focus return without starting another transition. Bring RENAX to
+ # the foreground at most once when the launcher is active; never force DOM focus.
+ record=launcher_boot_dialogs[-1]
+ record['resume_requested']=False
+ focus='document.hasFocus()&&!document.hidden'
  deadline=time.monotonic()+(8 if at_startup else 30)
- while time.monotonic()<deadline:
-  if js('document.hasFocus()'):return
+ quiet_until=min(deadline,time.monotonic()+4)
+ while time.monotonic()<quiet_until:
+  if js(focus):record['focus_recovered']='passive';return
+  time.sleep(.5)
+ launcher_packages={'com.android.launcher','com.android.launcher2','com.android.launcher3','com.google.android.apps.nexuslauncher'}
+ visible=nodes()
+ package=visible[0].get('package') if visible else None
+ record['active_window_after_quiet']=package
+ if package in launcher_packages:
+  # Only an observed launcher, not a system dialog or an already-visible app.
+  record['resume_requested']=True
   request('resume')
-  time.sleep(1)
- # An emulator launcher ANR can leave the activity permanently blurred, including
- # its Web Audio clock. Recreate only after resume failed, before continuing QA.
+ while time.monotonic()<deadline:
+  if js(focus):record['focus_recovered']='after_resume' if record['resume_requested'] else 'passive';return
+  time.sleep(.5)
+ # Keep the existing single recreation fallback, but do not use it to bypass
+ # another system dialog or an app ANR. Require genuine foreground DOM focus.
+ visible=nodes()
+ package=visible[0].get('package') if visible else None
+ record['active_window_before_relaunch']=package
+ require(package==TARGET or package in launcher_packages,'External ANR recovery still obstructed by unexpected native window: '+str(package))
+ record['activity_relaunch_attempted']=True
  request('relaunch')
  ready()
- wait('document.hasFocus()',timeout=30)
- launcher_boot_dialogs[-1]['activity_relaunched']=True
+ wait(focus,timeout=30)
+ record['activity_relaunched']=True
+ record['focus_recovered']='after_relaunch'
 
 def wait_native_file(filename):
  deadline=time.monotonic()+10

@@ -11,9 +11,27 @@ HASHES = {
 }
 
 
+class AccountBuildError(ValueError):
+    """Fixed diagnostic for checked native account transformations."""
+
+
+def stamped_core_url(text: str, *, dynamic: bool) -> str:
+    # version-release.cjs rewrites literal URLs with JSON.stringify, then
+    # esbuild removes whitespace. Accept its compact output as well as readable
+    # fixtures, but only the exact expected module, binding and 12-hex stamp.
+    url = r"""(?P<quote>['"])(?P<url>\./sync-core\.js\?v=[0-9a-f]{12})(?P=quote)"""
+    pattern = (r"\bimport\s*\(\s*" + url + r"\s*\)" if dynamic else
+               r"\bimport\s*\*\s*as\s+core\s+from\s*" + url + r"\s*;")
+    matches = list(re.finditer(pattern, text))
+    if len(matches) != 1:
+        raise AccountBuildError('Expected exactly one versioned sync core import in the ' +
+                                ('storage' if dynamic else 'account') + ' release asset.')
+    return matches[0].group('url')
+
+
 def once(text, old, new):
     if text.count(old) != 1:
-        raise ValueError(f'Native account source drift: {old[:90]}')
+        raise AccountBuildError(f'Native account source drift: {old[:90]}')
     return text.replace(old, new, 1)
 
 
@@ -23,15 +41,14 @@ def native_account_assets(root: Path, site: Path) -> None:
     for filename, digest in HASHES.items():
         data = (root / filename).read_bytes()
         if hashlib.sha256(data).hexdigest() != digest:
-            raise ValueError(f'Review required: {filename} differs from native integration baseline.')
+            raise AccountBuildError(f'Review required: {filename} differs from native integration baseline.')
         originals[filename] = data.decode('utf-8')
     source = originals['cloud-backup.js']
     # Preserve the production URL stamp for the shared synchronization core.
     actual = (site / 'cloud-backup.js').read_text(encoding='utf-8')
-    core_import = re.search(r"^import \* as core from '\./sync-core\.js(?:\?[^']*)?';$", actual, re.M)
-    if core_import is None:
-        raise ValueError('Missing generated sync core import.')
-    source = once(source, "import * as core from './sync-core.js?v=20261008-auto-sync';", core_import.group(0))
+    core_url = stamped_core_url(actual, dynamic=False)
+    source = once(source, "import * as core from './sync-core.js?v=20261008-auto-sync';",
+                  f"import * as core from '{core_url}';")
     source = once(source, """import * as configuration from './firebase-config.js';
 import {reserveSharePermit} from './playlist-sharing-core.mjs';
 const {firebaseConfig,providers,appCheckSiteKey,emulator}=configuration;
@@ -82,13 +99,14 @@ setInterval(()=>{if(!document.hidden&&account&&nativeReady()&&navigator.onLine&&
     source = once(source, "accountButton.onclick=()=>{pendingLocalChoice=", "accountButton.onclick=()=>{if(scopeQuarantine)return;pendingLocalChoice=")
     source += "\n// Begin after all account DOM controls and observers have been installed.\nvoid refreshIdentity();\n"
     if re.search(r"\b(?:sdk|ensureFirebase|firebaseConfig|unsubscribe|writeBudgetEnabled)\b", source):
-        raise ValueError('Web SDK reference remains in native account asset.')
+        raise AccountBuildError('Web SDK reference remains in native account asset.')
     storage_source = originals['local-backup.js']
     actual_storage=(site/'local-backup.js').read_text(encoding='utf-8')
-    stamped=re.search(r"import\('\./sync-core\.js(?:\?[^']*)?'\)",actual_storage)
-    if stamped is None:
-        raise ValueError('Missing generated storage core import.')
-    storage_source=once(storage_source,"import('./sync-core.js?v=20261008-auto-sync')",stamped.group(0))
+    storage_url = stamped_core_url(actual_storage, dynamic=True)
+    if storage_url != core_url:
+        raise AccountBuildError('Account and storage release assets disagree on sync core version.')
+    storage_source = once(storage_source, "import('./sync-core.js?v=20261008-auto-sync')",
+                          f"import('{storage_url}')")
     storage_source=once(storage_source,"scope = sessionStorage.getItem(SESSION) || 'guest';", """// Never restore a user scope before native status confirms the identity.
     scope = 'guest';
     sessionStorage.setItem(SESSION, 'guest');""")

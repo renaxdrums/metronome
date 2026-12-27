@@ -162,8 +162,11 @@ def prepare(target: int) -> None:
         site = stage / 'assets/site'
         shutil.copytree(ROOT / 'dist/site', site)
         adapt_site(site, LEGACY / 'web', CLOUD / 'web')
-        from adapt_account import native_account_assets
-        native_account_assets(ROOT, site)
+        from adapt_account import AccountBuildError, native_account_assets
+        try:
+            native_account_assets(ROOT, site)
+        except AccountBuildError as exc:
+            raise BuildError(str(exc)) from None
         # Reuse the exact worker adaptation rather than implement a second
         # variation. Pass the path via env to avoid interpolating shell syntax.
         subprocess.run([

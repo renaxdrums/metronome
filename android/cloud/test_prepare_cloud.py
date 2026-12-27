@@ -7,6 +7,7 @@ import unittest
 import xml.etree.ElementTree as ET
 
 import prepare_cloud as build
+from adapt_account import AccountBuildError, native_account_assets, stamped_core_url
 
 
 MANIFEST = '''<manifest xmlns:android="http://schemas.android.com/apk/res/android"
@@ -30,6 +31,44 @@ class CloudPreparationTest(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(data, encoding='utf-8')
         return path
+
+    def test_generated_static_import_compact_and_readable(self):
+        target = './sync-core.js?v=0123456789ab'
+        for code in (f'import*as core from"{target}";import*as other from"./other.js";',
+                     f"import * as core from '{target}';\n"):
+            self.assertEqual(stamped_core_url(code, dynamic=False), target)
+
+    def test_generated_dynamic_import_compact_and_readable(self):
+        target = './sync-core.js?v=0123456789ab'
+        for code in (f'let core=null;const ready=import("{target}").then(m=>m);',
+                     f"const ready = import( '{target}' ).then(m => m);"):
+            self.assertEqual(stamped_core_url(code, dynamic=True), target)
+
+    def test_generated_core_import_rejects_missing_invalid_or_duplicate(self):
+        for dynamic, valid in (
+            (False, 'import*as core from"./sync-core.js?v=0123456789ab";'),
+            (True, 'const ready=import("./sync-core.js?v=0123456789ab");'),
+        ):
+            for code in ('', valid.replace('0123456789ab', 'unstamped'),
+                         valid.replace('./sync-core.js', './other.js'), valid + valid):
+                with self.subTest(dynamic=dynamic, code=code):
+                    with self.assertRaises(AccountBuildError):
+                        stamped_core_url(code, dynamic=dynamic)
+
+    def test_native_account_adaptation_with_reviewed_sources_and_compact_imports(self):
+        repository = Path(__file__).resolve().parents[2]
+        site = self.root / 'site'
+        target = './sync-core.js?v=0123456789ab'
+        self.write('site/cloud-backup.js', f'import*as core from"{target}";')
+        self.write('site/local-backup.js', f'const ready=import("{target}").then(m=>m);')
+        native_account_assets(repository, site)
+        self.assertIn(f"import * as core from '{target}';",
+                      (site/'cloud-backup.js').read_text(encoding='utf-8'))
+        self.assertIn(f"import('{target}')",
+                      (site/'local-backup.js').read_text(encoding='utf-8'))
+        self.write('site/local-backup.js', 'const ready=import("./sync-core.js?v=aaaaaaaaaaaa");')
+        with self.assertRaisesRegex(AccountBuildError, 'disagree'):
+            native_account_assets(repository, site)
 
     def test_manifest_changes_only_owned_fields_and_application(self):
         source = self.write('legacy.xml', MANIFEST)

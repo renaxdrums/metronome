@@ -36,6 +36,8 @@ jobs:
           curl --fail --location --retry 2 --silent --show-error https://services.gradle.org/distributions/gradle-8.13-bin.zip --output "$gradle_zip"
           echo "20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78  $gradle_zip" | sha256sum --check
           unzip -q "$gradle_zip" -d "$RUNNER_TEMP"
+      - name: Verify isolated asset preparation contracts
+        run: python3 -m unittest discover -s android/cloud -p test_prepare_cloud.py
       - name: Verify native Firestore schema and account-boundary contract
         run: |
           classes="$RUNNER_TEMP/renax-cloud-contract"

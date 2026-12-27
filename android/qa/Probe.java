@@ -75,7 +75,10 @@ public final class Probe extends Instrumentation {
     MotionEvent down=MotionEvent.obtain(t,t,MotionEvent.ACTION_DOWN,x,y,0);
     down.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
     try {
-      if(!getUiAutomation().injectInputEvent(down,true))throw new IllegalStateException("Pointer down rejected");
+      // Queue DOWN without waiting for WebView dispatch: synchronous DOWN can
+      // block past the long-press timeout under emulator rendering load.
+      // UP remains synchronous; tapCss still requires the actual trusted click.
+      if(!getUiAutomation().injectInputEvent(down,false))throw new IllegalStateException("Pointer down rejected");
       SystemClock.sleep(60);
       MotionEvent up=MotionEvent.obtain(t,SystemClock.uptimeMillis(),MotionEvent.ACTION_UP,x,y,0);
       up.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);

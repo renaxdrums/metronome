@@ -8,18 +8,56 @@ Ce comportement n’est pas une équivalence fonctionnelle avec le site.
 
 Pour préparer une intégration Android native avec Google et App Check, il faut
 la configuration publique Android du même projet (`google-services.json`).
-Aucun fichier correspondant n’a été trouvé parmi les fichiers disponibles.
-Ne fournir aucune clé privée de compte de service ou clé administrative.
+Une première configuration Android a été reçue, mais le client OAuth Android
+lié au certificat RENAX manque encore. Télécharger une version actualisée
+après avoir enregistré les empreintes du certificat existant. Ne fournir
+aucune clé privée de compte de service ou clé administrative.
 
 Identité de l’application à enregistrer dans le projet existant :
 
+- Projet Firebase : `renax-metronome` (numéro `28917169589`).
 - Package : `com.renaxdrums.metronome`.
+- Identifiant d’application Firebase Android :
+  `1:28917169589:android:3e9ec9feca748530d32dfc`.
 - Certificat de signature RENAX conservé, SHA-1 (client OAuth Android) :
   `6A:AC:89:56:FF:0C:89:EF:F2:DE:89:0F:0C:30:86:7B:F6:09:87:14`.
 - Certificat de signature RENAX conservé, SHA-256 :
   `59:5E:5C:26:0D:9E:1F:E7:AE:B2:08:B5:9C:FF:87:3C:28:EB:93:3F:56:F1:26:90:67:C1:98:78:C7:1E:AA:2A`.
 - Les comptes et les données doivent rester dans le projet existant ; ne pas
   créer une seconde base ou modifier les règles de synchronisation au hasard.
+
+## Préflight de la future compilation cloud (hors ligne)
+
+Le futur build Android connecté devra refuser toute configuration ne passant
+pas ce contrôle avant le traitement de ses ressources Firebase. Les scripts APK
+et QA locaux actuels restent inchangés et ne l'utilisent pas : ils produisent
+toujours un APK sans compte cloud.
+
+Conserver le fichier téléchargé hors du dépôt (les copies
+`google-services*.json` sont aussi ignorées par Git). Exécuter depuis la racine :
+
+```powershell
+python android/firebase_preflight.py /chemin/prive/google-services.json
+```
+
+Le contrôle exige le projet, son numéro, le package et l'identifiant
+d'application attendus. Il vérifie la présence d'une clé d'API dans la
+configuration (pas sa validité côté serveur), le premier client OAuth Web
+(type 3) et un client OAuth Android (type 1) associé au package et au SHA-1
+RENAX. Code retour : 0 = contrôle du JSON réussi ; 1 = fichier ou contenu
+rejeté ; 2 = utilisation incorrecte. Les erreurs ne révèlent aucune valeur du
+fichier ni son chemin.
+
+Tests unitaires sur configurations fictives, sans réseau ni identifiants réels :
+
+```powershell
+python -m unittest discover -s android/qa -p test_firebase_preflight.py
+```
+
+Un résultat positif ne prouve ni l'identité de signature de l'APK produit,
+ni l'inscription SHA-256 et la disponibilité de Play Integrity/App Check,
+ni la connexion Google effective. Ces contrôles restent obligatoires sur la
+version signée et le téléphone réel. Le build cloud n'est pas encore implémenté.
 
 Architecture à vérifier avant intégration : connexion via le fournisseur Google
 natif, transmission des seuls justificatifs nécessaires au document HTTPS local

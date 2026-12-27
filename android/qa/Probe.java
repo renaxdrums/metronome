@@ -90,6 +90,65 @@ public final class Probe extends Instrumentation {
     if(!latch.await(5,TimeUnit.SECONDS))throw new TimeoutException("WebView visual state timed out");
     SystemClock.sleep(100);
   }
+  // The keyboard is an Android window, not a DOM hit-test surface.
+  private JSONObject nativeInputGeometry() throws Exception {
+    final int[] g=new int[6];
+    runOnMainSync(()->{
+      android.view.WindowInsets insets=web.getRootWindowInsets();
+      if(insets==null)throw new IllegalStateException("Missing native window insets");
+      int[] location=new int[2];web.getLocationOnScreen(location);
+      g[0]=location[0];g[1]=location[1];g[2]=web.getWidth();g[3]=web.getHeight();
+      g[4]=insets.isVisible(android.view.WindowInsets.Type.ime())?1:0;
+      g[5]=activity.getWindowManager().getCurrentWindowMetrics().getBounds().bottom-
+        insets.getInsets(android.view.WindowInsets.Type.ime()).bottom;
+    });
+    return new JSONObject().put("left",g[0]).put("top",g[1]).put("width",g[2]).put("height",g[3])
+      .put("imeVisible",g[4]!=0).put("imeTop",g[5]);
+  }
+  private boolean hideVisibleIme() {
+    final boolean[] requested={false};
+    runOnMainSync(()->{
+      android.view.WindowInsets insets=web.getRootWindowInsets();
+      if(insets!=null&&insets.isVisible(android.view.WindowInsets.Type.ime())){
+        android.view.WindowInsetsController controller=web.getWindowInsetsController();
+        if(controller==null)throw new IllegalStateException("Missing native insets controller");
+        controller.hide(android.view.WindowInsets.Type.ime());requested[0]=true;
+      }
+    });
+    return requested[0];
+  }
+  private boolean sameTouchGeometry(JSONObject a,JSONObject b) {
+    for(String key:new String[]{"x","y","w","h","vw","vh","vx","vy"})
+      if(!(Math.abs(a.optDouble(key)-b.optDouble(key))<.5))return false;
+    return a.optBoolean("hit")==b.optBoolean("hit")&&a.optBoolean("visible")==b.optBoolean("visible");
+  }
+  // Autofocusing a dialog field can asynchronously move its buttons as the
+  // native IME animates. Require sustained stability before the one real tap.
+  private JSONObject settleInputDialog(String selector,String expected,String expression) throws Exception {
+    String valid="(()=>{const e=document.querySelector("+selector+"),d=e?.closest('dialog[open]'),i=d?.querySelector('input');return !!(d&&i&&i.value==="+JSONObject.quote(expected)+"&&!e.disabled)})()";
+    long deadline=SystemClock.uptimeMillis()+20000,stableSince=0;
+    boolean hideRequested=false;
+    JSONObject previous=null,previousNative=null,r=null,n=null;
+    while(SystemClock.uptimeMillis()<deadline){
+      if(!Boolean.TRUE.equals(evaluate(valid)))throw new IllegalStateException("Input dialog changed before confirmation");
+      r=new JSONObject((String)evaluate(expression));n=nativeInputGeometry();
+      long now=SystemClock.uptimeMillis();
+      if(previous==null||!sameTouchGeometry(previous,r)||!previousNative.toString().equals(n.toString()))stableSince=now;
+      previous=r;previousNative=n;
+      if(now-stableSince>=1200&&r.optDouble("w")>0&&r.optDouble("h")>0&&r.optBoolean("visible")){
+        double screenY=n.getInt("top")+r.getDouble("y")*n.getInt("width")/r.getDouble("w");
+        boolean coveredByIme=n.getBoolean("imeVisible")&&screenY>=n.getInt("imeTop");
+        if(coveredByIme&&!hideRequested){
+          // Use the Android IME controller, never Back (which could cancel the dialog).
+          hideRequested=hideVisibleIme();previous=null;visualReady();
+        }else if(!coveredByIme&&(!hideRequested||!n.getBoolean("imeVisible"))&&r.optBoolean("hit")){
+          r.put("nativeGeometry",n).put("imeDismissed",hideRequested);return r;
+        }
+      }
+      SystemClock.sleep(100);
+    }
+    throw new TimeoutException("Input dialog touch target/insets did not settle: css="+r+", native="+n+", IME hide requested="+hideRequested);
+  }
   private void nodes(AccessibilityNodeInfo node,JSONArray list,int depth) throws Exception {
     if(node==null||depth>40||list.length()>2000)return;
     if(node.isVisibleToUser()) {
@@ -163,26 +222,39 @@ public final class Probe extends Instrumentation {
       String selector=JSONObject.quote(q.getString("selector"));
       if(q.optBoolean("scroll",true))evaluate("(()=>{const e=document.querySelector("+selector+");if(e)e.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});return true})()");
       visualReady();
-      String expression="JSON.stringify((()=>{const e=document.querySelector("+selector+");if(!e)return {h:0,hit:false};const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,hit=document.elementFromPoint(x,y);return {x,y,w:innerWidth,h:r.height,hit:!!hit&&(e===hit||e.contains(hit)),visible:getComputedStyle(e).visibility!=='hidden',obstruction:hit?hit.outerHTML.slice(0,160):'outside viewport'}})())";
-      Object encoded=evaluate(expression);
-      if(!(encoded instanceof String))throw new IllegalStateException("Touch target unavailable");
-      JSONObject r=new JSONObject((String)encoded);long deadline=SystemClock.uptimeMillis()+2500;
-      while(r.optDouble("h")>0&&(!r.optBoolean("hit")||!r.optBoolean("visible"))&&SystemClock.uptimeMillis()<deadline){SystemClock.sleep(100);Object next=evaluate(expression);if(!(next instanceof String))break;r=new JSONObject((String)next);}
-      if(r.optDouble("h")<=0||!r.optBoolean("visible"))throw new IllegalStateException("Touch target is hidden: "+q.getString("selector"));
-      if(!r.optBoolean("hit"))throw new IllegalStateException("Touch target is covered: "+q.getString("selector")+" by "+r.optString("obstruction"));
-      // Require a settled hit box, as a real tap must not land on the old pane.
-      for(int i=0;i<10;i++){SystemClock.sleep(100);JSONObject next=new JSONObject((String)evaluate(expression));boolean stable=Math.abs(next.optDouble("x")-r.optDouble("x"))<.5&&Math.abs(next.optDouble("y")-r.optDouble("y"))<.5&&next.optBoolean("hit");r=next;if(stable)break;if(i==9)throw new IllegalStateException("Touch target is moving: "+q.getString("selector"));}
-      int[] location=new int[2];runOnMainSync(()->web.getLocationOnScreen(location));
-      double scale=web.getWidth()/r.getDouble("w");
+      String expression="JSON.stringify((()=>{const e=document.querySelector("+selector+");if(!e)return {h:0,hit:false};const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,hit=document.elementFromPoint(x,y);return {x,y,w:innerWidth,h:r.height,vw:window.visualViewport?.width??innerWidth,vh:window.visualViewport?.height??innerHeight,vx:window.visualViewport?.offsetLeft??0,vy:window.visualViewport?.offsetTop??0,hit:!!hit&&(e===hit||e.contains(hit)),visible:getComputedStyle(e).visibility!=='hidden',obstruction:hit?hit.outerHTML.slice(0,160):'outside viewport'}})())";
+      boolean inputDialog=q.has("dialogValue");
+      JSONObject r=null;
+      int[] location=new int[2];
+      double scale=0;
+      if(!inputDialog){
+        Object encoded=evaluate(expression);
+        if(!(encoded instanceof String))throw new IllegalStateException("Touch target unavailable");
+        r=new JSONObject((String)encoded);long deadline=SystemClock.uptimeMillis()+2500;
+        while(r.optDouble("h")>0&&(!r.optBoolean("hit")||!r.optBoolean("visible"))&&SystemClock.uptimeMillis()<deadline){SystemClock.sleep(100);Object next=evaluate(expression);if(!(next instanceof String))break;r=new JSONObject((String)next);}
+        if(r.optDouble("h")<=0||!r.optBoolean("visible"))throw new IllegalStateException("Touch target is hidden: "+q.getString("selector"));
+        if(!r.optBoolean("hit"))throw new IllegalStateException("Touch target is covered: "+q.getString("selector")+" by "+r.optString("obstruction"));
+        // Require a settled hit box, as a real tap must not land on the old pane.
+        for(int i=0;i<10;i++){SystemClock.sleep(100);JSONObject next=new JSONObject((String)evaluate(expression));boolean stable=Math.abs(next.optDouble("x")-r.optDouble("x"))<.5&&Math.abs(next.optDouble("y")-r.optDouble("y"))<.5&&next.optBoolean("hit");r=next;if(stable)break;if(i==9)throw new IllegalStateException("Touch target is moving: "+q.getString("selector"));}
+        runOnMainSync(()->web.getLocationOnScreen(location));
+        scale=web.getWidth()/r.getDouble("w");
+      }
       int count=q.optInt("count",1),interval=q.optInt("intervalMs",250);
       boolean acknowledge=count>1||q.optBoolean("ack",false);
       if(count<1||count>10||interval<100||interval>1500)throw new IllegalArgumentException("Invalid native tap series");
+      if(inputDialog&&(count!=1||!acknowledge))throw new IllegalArgumentException("Input dialogs require one acknowledged native tap");
       // A synchronous OS injection does not acknowledge a WebView click. Wait
       // for each actual trusted click before the next gesture. Layout is read
       // again below; a compositor barrier here can itself exceed the app's
       // two-second tap reset. Never manufacture or retry a missing native tap.
       if(acknowledge)evaluate("(()=>{const e=document.querySelector("+selector+");window.__qaNativeTapCount=0;window.__qaNativeTapAck=event=>{if(event.isTrusted&&event.composedPath().includes(e))__qaNativeTapCount++};window.addEventListener('click',__qaNativeTapAck,true);return true})()");
-      try { for(int i=0;i<count;i++){
+      try {
+        if(inputDialog){
+          r=settleInputDialog(selector,q.getString("dialogValue"),expression);
+          JSONObject n=r.getJSONObject("nativeGeometry");
+          location[0]=n.getInt("left");location[1]=n.getInt("top");scale=n.getInt("width")/r.getDouble("w");
+        }
+        for(int i=0;i<count;i++){
         long started=SystemClock.uptimeMillis();
         if(i>0){
           r=new JSONObject((String)evaluate(expression));
@@ -200,6 +272,7 @@ public final class Probe extends Instrumentation {
         }
         if(i+1<count)SystemClock.sleep(Math.max(0,interval-(SystemClock.uptimeMillis()-started)));
       }} finally { if(acknowledge)evaluate("(()=>{window.removeEventListener('click',__qaNativeTapAck,true);delete window.__qaNativeTapAck;delete window.__qaNativeTapCount;return true})()"); }
+      if(inputDialog)return new JSONObject().put("trustedClicks",1).put("imeDismissed",r.getBoolean("imeDismissed"));
       return true;
     }
     if(action.equals("nodes")){JSONArray list=new JSONArray();nodes(getUiAutomation().getRootInActiveWindow(),list,0);return list;}

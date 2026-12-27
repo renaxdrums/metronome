@@ -32,7 +32,7 @@ def wait(expression,predicate=bool,timeout=20):
   if predicate(last):return last
   time.sleep(.2)
  raise AssertionError('Timed out: '+expression+'; last='+str(last)[:400])
-def tap(selector,scroll=True):
+def tap(selector,scroll=True,ack=False,dialog_value=None):
  dismiss_launcher_boot_dialog()
  # On compact screens the editor is an explicit second view. Open it through
  # the same visible tab a person uses before sending a native touch gesture.
@@ -42,7 +42,12 @@ def tap(selector,scroll=True):
   if js('document.querySelector('+json.dumps(button)+')?.getClientRects().length>0'):
    request('tapCss',selector=button,scroll=False)
    wait('document.body.dataset.mobilePane',lambda x:x==state['pane'])
- request('tapCss',selector=selector,scroll=scroll,ack=selector in ('#playBtn','#trainBtn','#trainingVisualBtn','#mp3ExportDownload','#panicBtn'))
+ options={'selector':selector,'scroll':scroll,'ack':ack or selector in ('#playBtn','#trainBtn','#trainingVisualBtn','#mp3ExportDownload','#panicBtn')}
+ if dialog_value is not None:options['dialogValue']=str(dialog_value)
+ result=request('tapCss',**options)
+ if dialog_value is not None:
+  require(result['trustedClicks']==1,'Expected one trusted native confirmation')
+  print('Native input confirmation: one trusted click; IME dismissed='+str(result['imeDismissed']),flush=True)
 def click(selector):return js('(()=>{const e=document.querySelector('+json.dumps(selector)+');if(!e)throw Error("Missing control");e.click();return true})()')
 def set_value(selector,value,event='change'):
  return js('(()=>{const e=document.querySelector('+json.dumps(selector)+');if(!e)throw Error("Missing input");e.value='+json.dumps(str(value))+';e.dispatchEvent(new Event('+json.dumps(event)+',{bubbles:true}));return e.value})()')

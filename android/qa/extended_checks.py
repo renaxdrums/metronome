@@ -12,8 +12,10 @@ def run_extended_checks(api, api_request, type_ascii):
 
     def modal(value=None):
         wait('!!document.querySelector("dialog[open] .song-confirm-accept")')
-        if value is not None:set_value('dialog[open] input',value,'input')
-        tap('dialog[open] .song-confirm-accept')
+        if value is not None:require(set_value('dialog[open] input',value,'input')==str(value),'Dialog input did not retain the requested value')
+        # Preserve the expected input across asynchronous native IME layout.
+        # The probe requires exactly one trusted click, never retries a tap.
+        tap('dialog[open] .song-confirm-accept',ack=True,dialog_value=value)
         wait('!document.querySelector("dialog[open]")')
 
     def seed_tracks():

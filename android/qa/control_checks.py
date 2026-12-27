@@ -64,38 +64,59 @@ def run_control_checks(api, android_sdk=None):
 
     def polyrhythms():
         nav('polyrhythm')
-        rows=js('''(()=>{
-          const rows=[];
-          for(let n=2;n<=20;n++)for(let d=2;d<=20;d++){
-            for(const [id,value] of [['polyNumerator',n],['polyDenominator',d]]){
-              const e=document.getElementById(id);e.value=String(value);e.dispatchEvent(new Event('change',{bubbles:true}));
-            }
-            const m=measures[activeMeasureIndex],events=getPolyEvents(m);
-            if(m.numerator!==n||m.denominator!==d||events.filter(e=>e.outer).length!==n||events.filter(e=>e.inner).length!==d)
-              throw Error('Polyrhythm option failed '+n+':'+d);
-            rows.push({n,d,events:events.length});
-          }return rows;
-        })()''')
+        # Each pair still dispatches both production change handlers and checks
+        # the generated events. Yield between numerators instead of holding the
+        # WebView JS task for all 361 expensive redraws (the probe has a 25 s deadline).
+        rows=[]
+        for n in range(2,21):
+            batch=js('''(()=>{
+              const rows=[],n='''+str(n)+''';
+              for(let d=2;d<=20;d++){
+                for(const [id,value] of [['polyNumerator',n],['polyDenominator',d]]){
+                  const e=document.getElementById(id);e.value=String(value);e.dispatchEvent(new Event('change',{bubbles:true}));
+                }
+                const m=measures[activeMeasureIndex],events=getPolyEvents(m);
+                if(m.numerator!==n||m.denominator!==d||events.filter(e=>e.outer).length!==n||events.filter(e=>e.inner).length!==d)
+                  throw Error('Polyrhythm option failed '+n+':'+d);
+                rows.push({n,d,events:events.length});
+              }return rows;
+            })()''')
+            require([(r['n'],r['d']) for r in batch]==[(n,d) for d in range(2,21)],'Incomplete polyrhythm batch for numerator '+str(n))
+            rows.extend(batch)
+        require(len(rows)==361,'Missing polyrhythm combinations')
         set_value('#polyNumerator',5);set_value('#polyDenominator',4)
         tap('#playBtn');wait('isPlaying');tap('#playBtn');wait('!isPlaying')
         return {'ratios':rows,'play_stop':True}
 
     def training_curves():
         nav('training')
-        if js('document.body.dataset.mobilePane!=="training"&&document.querySelector("#workspaceMobileViews [data-pane=training]")?.getBoundingClientRect().height>0'):tap('#workspaceMobileViews [data-pane=training]')
+        if js('document.body.dataset.mobilePane!=="training"&&document.querySelector("#workspaceMobileViews [data-pane=training]")?.getBoundingClientRect().height>0'):
+            tap('#workspaceMobileViews [data-pane=training]',ack=True)
+            wait('document.body.dataset.mobilePane',lambda value:value=='training')
         curves=js('Array.from(document.querySelectorAll("[data-curve]")).map(e=>e.dataset.curve)')
         set_value('#trainStart',80);set_value('#trainEnd',140);set_value('#trainDuration',2);set_value('#trainDurationUnit','seconds')
         rows=[]
         midpoints={'linear-up':110,'linear-down':110,'linear-up-down':140,'linear-down-up':80,'round-up':125,'round-down':125,'round-up-down':140,'round-down-up':80,'exponential-up':91,'exponential-down':91,'inverse-up':127,'inverse-down':127}
+        require(len(curves)==len(midpoints) and set(curves)==set(midpoints),'Expected all twelve distinct training curves: '+str(curves))
+
+        def select_curve(curve):
+            # OS dispatch is not confirmation of the DOM handler (or <details>
+            # default toggle). Require one trusted click on each control and
+            # observe the actual selection and closed menu before measuring.
+            tap('.training-curve-select > summary',ack=True)
+            wait('document.querySelector(".training-curve-select").open')
+            tap('[data-curve='+json.dumps(curve)+']',ack=True)
+            state=wait('({curve:RENAX_TRAINING.editState.curve,open:document.querySelector(".training-curve-select").open,pressed:Array.from(document.querySelectorAll("[data-curve][aria-pressed=true]")).map(e=>e.dataset.curve)})',
+                       lambda value:value['curve']==curve and not value['open'] and value['pressed']==[curve])
+            require(state['curve']==curve,'Wrong selected curve: expected '+curve+', got '+str(state))
+
         for curve in curves:
-            tap('.training-curve-select > summary');tap('[data-curve='+json.dumps(curve)+']')
-            state=js('RENAX_TRAINING.editState')
-            require(state['curve']==curve,'Wrong selected curve')
+            select_curve(curve)
             values=js('(()=>{const run=RENAX_TRAINING.prepare(80,140,2,"up");return [0,1000,2000].map(t=>RENAX_TRAINING.at(run,t))})()')
             require(all(80<=x['bpm']<=140 for x in values) and values[-1]['done'],'Invalid tempo trajectory')
             require(values[1]['bpm']==midpoints[curve],'Curve midpoint mismatch '+curve)
             rows.append({'curve':curve,'trajectory':values})
-        tap('.training-curve-select > summary');tap('[data-curve="linear-up"]')
+        select_curve('linear-up')
         tap('#trainBtn');wait('isPlaying&&training.active');wait('({done:!isPlaying&&!training.engaged,clock:audioCtx?.currentTime,state:audioCtx?.state,start:training.audioStartTime})',lambda x:x['done'],timeout=30)
         return {'curves':rows,'real_two_second_training_completed':True}
 

@@ -43,12 +43,18 @@ class CloudPreparationTest(unittest.TestCase):
                     del expected.attrib[name]
                 expected.remove(expected.find('uses-sdk'))
                 expected.find('application').set(build.ANDROID_ATTR+'name', 'com.renaxdrums.metronome.cloud.CloudApplication')
+                expected.find('application/activity').set(build.ANDROID_ATTR+'name', 'com.renaxdrums.metronome.cloud.CloudMainActivity')
                 actual = ET.parse(destination).getroot()
                 self.assertEqual(ET.tostring(actual), ET.tostring(expected))
                 self.assertEqual(ET.tostring(ET.parse(source).getroot()), ET.tostring(original))
 
     def test_reject_manifest_identity_change(self):
         source = self.write('legacy.xml', MANIFEST.replace('versionCode="2"', 'versionCode="3"'))
+        with self.assertRaises(build.BuildError):
+            build.manifest_for_sdk(source, self.root/'cloud.xml', 35)
+
+    def test_reject_launcher_identity_change(self):
+        source = self.write('legacy.xml', MANIFEST.replace('.MainActivity', '.OtherActivity'))
         with self.assertRaises(build.BuildError):
             build.manifest_for_sdk(source, self.root/'cloud.xml', 35)
 
@@ -63,22 +69,27 @@ class CloudPreparationTest(unittest.TestCase):
             build.manifest_for_sdk(source, self.root/'cloud.xml', 35)
 
     def test_webview_retains_local_mode_and_no_web_firebase(self):
-        self.write('site/index.html', '<html><body><script src="offline-cache.js?v=abc"></script></body></html>')
+        self.write('site/index.html', '<html><head></head><body><script src="offline-cache.js?v=abc"></script></body></html>')
         self.write('site/firebase-config.js', 'old cloud options')
         self.write('legacy/local-mode.js', 'local mode')
-        self.write('legacy/native-bridge.js', 'legacy bridge')
-        build.adapt_site(self.root/'site', self.root/'legacy')
+        self.write('legacy/native-bridge.js', "if (target.closest('#directAccountBtn')) { external(); }")
+        self.write('cloud/android-cloud-bridge.mjs', 'cloud transport')
+        self.write('cloud/android-cloud-mode.js', 'cloud mode')
+        build.adapt_site(self.root/'site', self.root/'legacy', self.root/'cloud')
         self.assertNotIn('offline-cache', (self.root/'site/index.html').read_text())
         self.assertIn('<script src="android-mode.js"></script>', (self.root/'site/index.html').read_text())
-        self.assertEqual('local mode', (self.root/'site/android-mode.js').read_text())
-        self.assertEqual('legacy bridge', (self.root/'site/android-native-bridge.js').read_text())
+        self.assertIn('<script type="module" src="android-cloud-bridge.mjs"></script></head>', (self.root/'site/index.html').read_text())
+        self.assertEqual('cloud transport', (self.root/'site/android-cloud-bridge.mjs').read_text())
+        self.assertEqual('cloud mode', (self.root/'site/android-mode.js').read_text())
+        self.assertIn("&& window.__renaxCloudAccountReady !== true", (self.root/'site/android-native-bridge.js').read_text())
+        self.assertEqual("if (target.closest('#directAccountBtn')) { external(); }", (self.root/'legacy/native-bridge.js').read_text())
         self.assertEqual(build.NULL_FIREBASE_CONFIG, (self.root/'site/firebase-config.js').read_text())
 
     def test_reject_missing_or_duplicate_offline_cache(self):
         for scripts in ('', '<script src="offline-cache.js"></script>'*2):
             self.write('site/index.html', '<body>'+scripts+'</body>')
             with self.assertRaises(build.BuildError):
-                build.adapt_site(self.root/'site', self.root/'legacy')
+                build.adapt_site(self.root/'site', self.root/'legacy', self.root/'cloud')
 
     def test_audio_hash_gate(self):
         approved = self.write('site/assets/tone.wav', 'synthetic fixture')

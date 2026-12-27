@@ -57,14 +57,15 @@ python -m unittest discover -s android/qa -p test_firebase_preflight.py
 Un résultat positif ne prouve ni l'identité de signature de l'APK produit,
 ni l'inscription SHA-256 et la disponibilité de Play Integrity/App Check,
 ni la connexion Google effective. Ces contrôles restent obligatoires sur la
-version signée et le téléphone réel. Le projet Gradle isolé est préparé ;
-son intégration complète et sa compilation avec le SDK restent à valider.
+version signée et le téléphone réel. La compilation du premier projet Gradle isolé avec les SDK réels a réussi
+le 28/12/2026 sur le SHA ac401ce8, à l'aide d'une configuration fictive.
+Le raccordement natif nécessite une nouvelle compilation et des essais réels.
 
 Architecture en cours : Google via Credential Manager, Auth et Firestore SDK
 natifs, App Check Play Integrity avant les opérations cloud. Aucun jeton ni
-justificatif OAuth n’est transmis au document HTTPS local. Les services
-natifs ne sont pas encore reliés au port d’origine vérifiée ni aux commandes
-du compte ; le mode local et le stockage existants restent en place. L’attestation App Check Android doit être configurée pour le
+justificatif OAuth n’est transmis au document HTTPS local. Un port distinct du canal d'export est préparé pour relier les services natifs
+au document local d'origine vérifiée ; le mode local et le stockage existants
+restent en place. La validation de bout en bout reste obligatoire. L’attestation App Check Android doit être configurée pour le
 mode de distribution réel de l’APK ; le contrôle web reCAPTCHA ne doit pas être
 simplement désactivé ou contourné.
 

@@ -74,3 +74,7 @@ Firestore success. Java parsing and SDK compilation are separate checks. Test
 real emulator/service rule compatibility, conflicts, dropped responses, account
 switch while a request is in flight, restart, offline editing and reconnection,
 quota limits/revoked shares and App Check rejection on the signed S23 candidate.
+
+## Étape suivante — raccordement du 28/12/2026
+
+Le canal natif séparé, les contrôles d'identité côté application et la couche de synchronisation sont désormais préparés dans le projet Gradle isolé. Les sections antérieures décrivent l'état du premier lot. Les tests de contrat restent simulés ; la compilation du raccordement, la validation réelle sur appareil et l'audit du candidat signé sont obligatoires. La suppression de compte et le partage de playlists ne sont pas encore raccordés aux commandes natives. Aucune règle ou donnée de production n'a été modifiée.

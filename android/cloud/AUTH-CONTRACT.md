@@ -33,3 +33,7 @@ The `remember` preference defaults to false. Firebase Auth otherwise persists on
 - No production configuration JSON or signing key is part of these sources.
 
 SDK docs used: [Google sign-in with Firebase Android](https://firebase.google.com/docs/auth/android/google-signin), [Credential Manager Google button flow](https://developer.android.com/identity/sign-in/credential-manager-siwg-implementation), [Play Integrity App Check](https://firebase.google.com/docs/app-check/android/play-integrity-provider), [FirebaseApp.initializeApp](https://firebase.google.com/docs/reference/android/com/google/firebase/FirebaseApp), [AppCheck token API](https://firebase.google.com/docs/reference/android/com/google/firebase/appcheck/AppCheckToken).
+
+## Étape suivante — raccordement du 28/12/2026
+
+Le canal natif séparé, les contrôles d'identité côté application et la couche de synchronisation sont désormais préparés dans le projet Gradle isolé. Les sections antérieures décrivent l'état du premier lot. Les tests de contrat restent simulés ; la compilation du raccordement, la validation réelle sur appareil et l'audit du candidat signé sont obligatoires. La suppression de compte et le partage de playlists ne sont pas encore raccordés aux commandes natives. Aucune règle ou donnée de production n'a été modifiée.

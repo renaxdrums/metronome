@@ -42,6 +42,14 @@ jobs:
           mkdir -p "$classes"
           javac -d "$classes" android/cloud/src/main/java/com/renaxdrums/metronome/cloud/FirestoreContract.java android/cloud/tests/FirestoreContractTest.java
           java -cp "$classes" com.renaxdrums.metronome.cloud.FirestoreContractTest
+      - name: Verify the bounded native message framing
+        run: |
+          classes="$RUNNER_TEMP/renax-cloud-wire-test"
+          mkdir -p "$classes"
+          javac -d "$classes" android/cloud/src/main/java/com/renaxdrums/metronome/cloud/CloudWire.java android/cloud/tests/CloudWireTest.java
+          java -cp "$classes" com.renaxdrums.metronome.cloud.CloudWireTest
+      - name: Verify the native cloud WebView contracts offline
+        run: node --test android/cloud/tests/*.test.*
       - name: Compile SDK code with synthetic, unusable configuration (no APK or device)
         env:
           NODE_PATH: ${{ runner.temp }}/renax-cloud-deps/node_modules

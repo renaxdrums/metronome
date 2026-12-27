@@ -104,18 +104,40 @@ def manifest_for_sdk(source: Path, destination: Path, target: int) -> None:
     # CloudApplication is compiled only in this project. It installs App Check
     # before any account operation, while the legacy manifest remains unchanged.
     app.set(ANDROID_ATTR + 'name', 'com.renaxdrums.metronome.cloud.CloudApplication')
+    activities = app.findall('activity')
+    if len(activities) != 1 or activities[0].get(ANDROID_ATTR + 'name') != '.MainActivity':
+        raise BuildError('Legacy launcher identity changed; review cloud activity first.')
+    activity = activities[0]
+    if activity.get(ANDROID_ATTR + 'exported') != 'true':
+        raise BuildError('Legacy launcher export policy changed.')
+    activity.set(ANDROID_ATTR + 'name', 'com.renaxdrums.metronome.cloud.CloudMainActivity')
+
     manifest.write(destination, encoding='utf-8', xml_declaration=True)
 
 
-def adapt_site(site: Path, legacy_web: Path) -> None:
+def adapt_site(site: Path, legacy_web: Path, cloud_web: Path) -> None:
     index = site / 'index.html'
     html = index.read_text(encoding='utf-8')
     html, removed = re.subn(r'<script[^>]+src="offline-cache\.js[^" ]*"[^>]*></script>', '', html)
     if removed != 1 or html.count('</body>') != 1:
         raise BuildError('Expected exactly one offline-cache script and body end.')
+    if html.count('</head>') != 1:
+        raise BuildError('Expected exactly one head end.')
+    # The listener is initialized before the page-finished native handshake.
+    # This module is present only in the isolated SDK build.
+    html = html.replace('</head>', '<script type="module" src="android-cloud-bridge.mjs"></script></head>')
     index.write_text(html.replace('</body>', '<script src="android-mode.js"></script></body>'), encoding='utf-8')
-    shutil.copyfile(legacy_web / 'local-mode.js', site / 'android-mode.js')
-    shutil.copyfile(legacy_web / 'native-bridge.js', site / 'android-native-bridge.js')
+    shutil.copyfile(cloud_web / 'android-cloud-bridge.mjs', site / 'android-cloud-bridge.mjs')
+    shutil.copyfile(cloud_web / 'android-cloud-mode.js', site / 'android-mode.js')
+    # Preserve the export implementation. Only its external account shortcut
+    # changes, and only while a settled native account bridge is available.
+    export_bridge = (legacy_web / 'native-bridge.js').read_text(encoding='utf-8')
+    account_shortcut = "if (target.closest('#directAccountBtn')) {"
+    if export_bridge.count(account_shortcut) != 1:
+        raise BuildError('Legacy account shortcut changed; review cloud adaptation.')
+    export_bridge = export_bridge.replace(account_shortcut,
+        "if (target.closest('#directAccountBtn') && window.__renaxCloudAccountReady !== true) {")
+    (site / 'android-native-bridge.js').write_text(export_bridge, encoding='utf-8')
     # Native Firebase SDKs must never fall back to the Web SDK in the WebView.
     (site / 'firebase-config.js').write_text(NULL_FIREBASE_CONFIG, encoding='utf-8')
 
@@ -139,7 +161,9 @@ def prepare(target: int) -> None:
         stage.mkdir()
         site = stage / 'assets/site'
         shutil.copytree(ROOT / 'dist/site', site)
-        adapt_site(site, LEGACY / 'web')
+        adapt_site(site, LEGACY / 'web', CLOUD / 'web')
+        from adapt_account import native_account_assets
+        native_account_assets(ROOT, site)
         # Reuse the exact worker adaptation rather than implement a second
         # variation. Pass the path via env to avoid interpolating shell syntax.
         subprocess.run([

@@ -21,7 +21,7 @@ import java.util.*;
 import org.json.JSONObject;
 
 /** Local HTTPS asset origin; no file:// access and no JavascriptInterface. */
-public final class MainActivity extends Activity {
+public class MainActivity extends Activity {
   private static final String ORIGIN="https://appassets.androidplatform.net";
   private static final String SITE="https://renaxdrums.github.io/metronome/";
   private static final int OPEN_FILE=10,SAVE_FILE=11,EXPORT_CHUNK=64*1024;
@@ -75,7 +75,8 @@ public final class MainActivity extends Activity {
         }
         return !"https".equals(u.getScheme());
       }
-      @Override public void onPageFinished(WebView v,String url){if((ORIGIN+"/app/index.html").equals(url))installPort();}
+      @Override public void onPageStarted(WebView v,String url,android.graphics.Bitmap icon){onAssetPageStarted(v);}
+      @Override public void onPageFinished(WebView v,String url){if((ORIGIN+"/app/index.html").equals(url)){installPort();onAssetPageFinished(v);}}
     });
     web.setWebChromeClient(new WebChromeClient(){
       @Override public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> callback,FileChooserParams params){
@@ -93,6 +94,9 @@ public final class MainActivity extends Activity {
     web.loadUrl(ORIGIN+"/app/index.html");
 
   }
+  // Cloud-only subclasses use independent message channels. Local builds keep these hooks empty.
+  protected void onAssetPageStarted(WebView view){}
+  protected void onAssetPageFinished(WebView view){}
   private boolean allowedRemoteUri(Uri uri){
     if(!"https".equals(uri.getScheme())||uri.getUserInfo()!=null||uri.getPort()!=-1)return false;
     String host=uri.getHost(),path=uri.getPath();if(host==null||path==null)return false;

@@ -4,8 +4,9 @@ Ce projet Gradle partage le lanceur Java et les ressources validées de
 `android/app`. Il ne remplace ni `android/build-apk.ps1`, ni la matrice
 `android/qa/build.py`, ni le site public. Les classes Firebase sont propres à
 ce projet. Le manifeste généré conserve l'identité, les propriétés de sécurité
-et les activités du manifeste d'origine, avec une sous-classe `CloudApplication`
-réservée au projet SDK.
+et le point d'entrée historique, avec `CloudApplication` et le lanceur
+`CloudMainActivity` réservés au projet SDK. Le lanceur local conserve ses
+comportements et son canal d'export ; les hooks ajoutés sont vides en mode local.
 
 ## Préparer une compilation locale
 
@@ -35,10 +36,14 @@ existante et vérifier les empreintes exactes. Ne jamais générer une nouvelle
 identité pour contourner l'absence de la clé privée.
 
 La compilation ne prouve pas l'authentification, la synchronisation, App Check,
-la persistance des données ni l'absence de régression. Le WebView conserve ici
-son adaptation locale et son SDK web Firebase désactivé : un raccordement
-natif contrôlé est nécessaire avant d'exposer le compte cloud. Aucun changement
-aux règles Firebase, projet, facturation ou base de données n'est effectué.
+la persistance des données ni l'absence de régression. Le WebView garde son SDK
+Firebase web désactivé et reçoit un canal natif séparé, lié au document HTTPS
+local et à un nonce. Aucun jeton ni justificatif OAuth n'est transmis par ce
+canal. Les trames sont bornées et les réponses de session obsolètes rejetées.
+Le mode local reste disponible tant qu'aucune session native n'est établie.
+Le partage de playlists et la suppression du compte nécessitent encore un
+parcours natif complet. Aucun changement aux règles Firebase, projet,
+facturation ou base de données n'est effectué.
 
 ## Contrôles automatisés
 

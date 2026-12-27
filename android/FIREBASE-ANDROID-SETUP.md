@@ -8,9 +8,9 @@ Ce comportement n’est pas une équivalence fonctionnelle avec le site.
 
 Pour préparer une intégration Android native avec Google et App Check, il faut
 la configuration publique Android du même projet (`google-services.json`).
-Une première configuration Android a été reçue, mais le client OAuth Android
-lié au certificat RENAX manque encore. Télécharger une version actualisée
-après avoir enregistré les empreintes du certificat existant. Ne fournir
+Une configuration Android mise à jour a été reçue : son préflight hors ligne
+est passé, y compris le client OAuth Android correspondant au SHA-1 RENAX.
+Cela ne confirme pas encore la signature effective ni l'attestation. Ne fournir
 aucune clé privée de compte de service ou clé administrative.
 
 Identité de l’application à enregistrer dans le projet existant :
@@ -28,7 +28,7 @@ Identité de l’application à enregistrer dans le projet existant :
 
 ## Préflight de la future compilation cloud (hors ligne)
 
-Le futur build Android connecté devra refuser toute configuration ne passant
+Le build SDK Android isolé doit refuser toute configuration ne passant
 pas ce contrôle avant le traitement de ses ressources Firebase. Les scripts APK
 et QA locaux actuels restent inchangés et ne l'utilisent pas : ils produisent
 toujours un APK sans compte cloud.
@@ -57,12 +57,14 @@ python -m unittest discover -s android/qa -p test_firebase_preflight.py
 Un résultat positif ne prouve ni l'identité de signature de l'APK produit,
 ni l'inscription SHA-256 et la disponibilité de Play Integrity/App Check,
 ni la connexion Google effective. Ces contrôles restent obligatoires sur la
-version signée et le téléphone réel. Le build cloud n'est pas encore implémenté.
+version signée et le téléphone réel. Le projet Gradle isolé est préparé ;
+son intégration complète et sa compilation avec le SDK restent à valider.
 
-Architecture à vérifier avant intégration : connexion via le fournisseur Google
-natif, transmission des seuls justificatifs nécessaires au document HTTPS local
-par le port d’origine vérifiée, session Firebase et règles de conservation
-identiques au site. L’attestation App Check Android doit être configurée pour le
+Architecture en cours : Google via Credential Manager, Auth et Firestore SDK
+natifs, App Check Play Integrity avant les opérations cloud. Aucun jeton ni
+justificatif OAuth n’est transmis au document HTTPS local. Les services
+natifs ne sont pas encore reliés au port d’origine vérifiée ni aux commandes
+du compte ; le mode local et le stockage existants restent en place. L’attestation App Check Android doit être configurée pour le
 mode de distribution réel de l’APK ; le contrôle web reCAPTCHA ne doit pas être
 simplement désactivé ou contourné.
 
@@ -75,3 +77,10 @@ avec consentement du titulaire du compte.
 Tant que cette intégration et ces contrôles ne sont pas faits, la matrice native
 conserve `cloud_account: not_implemented_in_current_apk` et ne revendique pas que
 toutes les fonctions attendues sont validées.
+
+## Audit avant livraison
+
+Voir [contrôle du candidat signé](qa/SIGNED-APK-AUDIT.md). Aucun test statique
+ou APK local ne valide l'authentification cloud. La clé de signature d'origine,
+l'intégration du pont et de l'outbox, les tests de sécurité et sur S23 restent
+obligatoires. Ne pas publier ni activer la facturation à ce stade.

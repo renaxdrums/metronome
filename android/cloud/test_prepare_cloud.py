@@ -1,0 +1,126 @@
+"""Offline build-input checks. No SDK, real credentials or network needed."""
+from pathlib import Path
+import hashlib
+import json
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+
+import prepare_cloud as build
+
+
+MANIFEST = '''<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.renaxdrums.metronome" android:versionCode="2" android:versionName="1.0.1">
+  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <application android:allowBackup="false" android:usesCleartextTraffic="false" android:debuggable="false">
+    <activity android:name=".MainActivity" android:exported="true"/>
+  </application>
+</manifest>'''
+
+
+class CloudPreparationTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+
+    def write(self, name, data):
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(data, encoding='utf-8')
+        return path
+
+    def test_manifest_changes_only_owned_fields_and_application(self):
+        source = self.write('legacy.xml', MANIFEST)
+        for target in (35, 36):
+            with self.subTest(target=target):
+                destination = self.root / 'cloud.xml'
+                build.manifest_for_sdk(source, destination, target)
+                original = ET.parse(source).getroot()
+                expected = ET.parse(source).getroot()
+                for name in ('package', build.ANDROID_ATTR+'versionCode', build.ANDROID_ATTR+'versionName'):
+                    del expected.attrib[name]
+                expected.remove(expected.find('uses-sdk'))
+                expected.find('application').set(build.ANDROID_ATTR+'name', 'com.renaxdrums.metronome.cloud.CloudApplication')
+                actual = ET.parse(destination).getroot()
+                self.assertEqual(ET.tostring(actual), ET.tostring(expected))
+                self.assertEqual(ET.tostring(ET.parse(source).getroot()), ET.tostring(original))
+
+    def test_reject_manifest_identity_change(self):
+        source = self.write('legacy.xml', MANIFEST.replace('versionCode="2"', 'versionCode="3"'))
+        with self.assertRaises(build.BuildError):
+            build.manifest_for_sdk(source, self.root/'cloud.xml', 35)
+
+    def test_reject_unsupported_target(self):
+        source = self.write('legacy.xml', MANIFEST)
+        with self.assertRaises(build.BuildError):
+            build.manifest_for_sdk(source, self.root/'cloud.xml', 34)
+
+    def test_reject_extra_sdk_policy(self):
+        source = self.write('legacy.xml', MANIFEST.replace('android:targetSdkVersion="35"', 'android:targetSdkVersion="35" android:maxSdkVersion="36"'))
+        with self.assertRaises(build.BuildError):
+            build.manifest_for_sdk(source, self.root/'cloud.xml', 35)
+
+    def test_webview_retains_local_mode_and_no_web_firebase(self):
+        self.write('site/index.html', '<html><body><script src="offline-cache.js?v=abc"></script></body></html>')
+        self.write('site/firebase-config.js', 'old cloud options')
+        self.write('legacy/local-mode.js', 'local mode')
+        self.write('legacy/native-bridge.js', 'legacy bridge')
+        build.adapt_site(self.root/'site', self.root/'legacy')
+        self.assertNotIn('offline-cache', (self.root/'site/index.html').read_text())
+        self.assertIn('<script src="android-mode.js"></script>', (self.root/'site/index.html').read_text())
+        self.assertEqual('local mode', (self.root/'site/android-mode.js').read_text())
+        self.assertEqual('legacy bridge', (self.root/'site/android-native-bridge.js').read_text())
+        self.assertEqual(build.NULL_FIREBASE_CONFIG, (self.root/'site/firebase-config.js').read_text())
+
+    def test_reject_missing_or_duplicate_offline_cache(self):
+        for scripts in ('', '<script src="offline-cache.js"></script>'*2):
+            self.write('site/index.html', '<body>'+scripts+'</body>')
+            with self.assertRaises(build.BuildError):
+                build.adapt_site(self.root/'site', self.root/'legacy')
+
+    def test_audio_hash_gate(self):
+        approved = self.write('site/assets/tone.wav', 'synthetic fixture')
+        digest = hashlib.sha256(approved.read_bytes()).hexdigest()
+        reference = self.write('approved.json', json.dumps({'assets/tone.wav':digest}))
+        self.assertEqual(1, build.validate_audio(self.root/'site', reference))
+        approved.write_bytes(b'changed')
+        with self.assertRaises(build.BuildError):
+            build.validate_audio(self.root/'site', reference)
+        approved.unlink()
+        with self.assertRaises(build.BuildError):
+            build.validate_audio(self.root/'site', reference)
+
+    def test_empty_audio_reference_rejected(self):
+        with self.assertRaises(build.BuildError):
+            build.validate_audio(self.root/'site', self.write('empty.json', '{}'))
+
+    def test_ci_fixture_cannot_be_used_for_release(self):
+        data = {'renax_ci_compile_only': True, 'client':[{'api_key':[{'current_key':build.CI_KEY}]}]}
+        build.check_config_mode(data, True)
+        with self.assertRaises(build.BuildError):
+            build.check_config_mode(data, False)
+        del data['renax_ci_compile_only']
+        with self.assertRaises(build.BuildError):
+            build.check_config_mode(data, False)
+
+    def test_ci_mode_refuses_other_config(self):
+        data = {'client':[{'api_key':[{'current_key':'different-synthetic-value'}]}]}
+        build.check_config_mode(data, False)
+        with self.assertRaises(build.BuildError):
+            build.check_config_mode(data, True)
+
+    def test_missing_config_rejected(self):
+        with self.assertRaisesRegex(build.BuildError, 'actual local'):
+            build.verify_config(self.root)
+
+    def test_variant_specific_config_rejected_before_root_config(self):
+        self.write('src/release/google-services.json', '{}')
+        self.write('google-services.json', '{}')
+        with self.assertRaisesRegex(build.BuildError, 'variant-specific'):
+            build.verify_config(self.root)
+
+
+if __name__ == '__main__':
+    unittest.main()

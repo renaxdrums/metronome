@@ -1,0 +1,61 @@
+# Compilation SDK Android isolée (Firebase natif)
+
+Ce projet Gradle partage le lanceur Java et les ressources validées de
+`android/app`. Il ne remplace ni `android/build-apk.ps1`, ni la matrice
+`android/qa/build.py`, ni le site public. Les classes Firebase sont propres à
+ce projet. Le manifeste généré conserve l'identité, les propriétés de sécurité
+et les activités du manifeste d'origine, avec une sous-classe `CloudApplication`
+réservée au projet SDK.
+
+## Préparer une compilation locale
+
+- Installer JDK 17+, Gradle 8.13 (archive binaire officielle SHA-256
+  `20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78`),
+  Android SDK API 36 et Build Tools 35.0.0, Python 3, Node, PowerShell 7.
+- Installer les dépendances web verrouillées (`pnpm install --frozen-lockfile`
+  à la racine du dépôt). Utiliser un espace de compilation indépendant lorsque
+  la préparation web native ou web publique utilise `dist/site` simultanément.
+- Placer le vrai fichier téléchargé dans `android/cloud/google-services.json`
+  (ignoré de Git), jamais dans les ressources web ou dans une variante `src/`.
+  Le préflight existant vérifie son identité et ses clients OAuth à chaque build.
+- Exécuter depuis la racine :
+
+```sh
+gradle -p android/cloud -PrenaxPython=python3 assembleRelease
+```
+
+Sur Windows, utiliser `-PrenaxPython=python` si nécessaire. Pour la cible API 36,
+ajouter `-PrenaxTargetSdk=36` (API 35 par défaut, minimum 26).
+
+Le résultat est **non signé** : `android/cloud/build/outputs/apk/release/`.
+Aucun APK de signature debug n'est produit. Ne pas distribuer ce résultat sans
+vérifier le manifeste fusionné (permissions, exports, sauvegardes, cleartext,
+debug), les ressources et l'alignement, puis le signer avec l'identité RENAX
+existante et vérifier les empreintes exactes. Ne jamais générer une nouvelle
+identité pour contourner l'absence de la clé privée.
+
+La compilation ne prouve pas l'authentification, la synchronisation, App Check,
+la persistance des données ni l'absence de régression. Le WebView conserve ici
+son adaptation locale et son SDK web Firebase désactivé : un raccordement
+natif contrôlé est nécessaire avant d'exposer le compte cloud. Aucun changement
+aux règles Firebase, projet, facturation ou base de données n'est effectué.
+
+## Contrôles automatisés
+
+```sh
+python -m unittest discover -s android/cloud -p test_prepare_cloud.py
+```
+
+La CI dédiée `android-cloud-compile.yml` compile les classes avec une
+configuration synthétique volontairement inutilisable qui est détruite à la fin
+(et jamais téléchargée ni installée). Les ressources Google générées sont
+nécessaires pour la compilation ; l'option `renaxCiCompileOnly` limite les tâches
+à `compileReleaseJavaWithJavac`. Une compilation de livraison refuse ce fixture.
+Aucune preuve de connexion réelle ou de signature n'en découle.
+
+Sources officielles des versions épinglées :
+[AGP 8.13](https://developer.android.com/build/releases/agp-8-13-0-release-notes),
+[Gradle](https://gradle.org/release-checksums/),
+[Firebase Android](https://firebase.google.com/support/release-notes/android),
+[Credential Manager](https://developer.android.com/jetpack/androidx/releases/credentials),
+[Google ID](https://developers.google.com/identity/android-credential-manager/releases).

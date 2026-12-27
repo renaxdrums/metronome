@@ -61,7 +61,9 @@ def run_extended_checks(api, api_request, type_ascii):
 
     def volume_output():
         nav('metronome');set_value('#soundBank','clic');set_value('#bpmSlider',240,'input');tap('#playBtn');wait('isPlaying')
-        js('(()=>{window.__qaVolumeAnalyser=audioCtx.createAnalyser();__qaVolumeAnalyser.fftSize=4096;window.__qaVolumeSink=audioCtx.createMediaStreamDestination();__qaVolumeAnalyser.connect(__qaVolumeSink);getAudioMixDestination(audioCtx).connect(__qaVolumeAnalyser);window.__qaVolumeEvents=[];window.__qaVolumeClick=playClick;playClick=function(...args){__qaVolumeEvents.push({volume:masterVolume,bank:currentBank,time:args[1]});return __qaVolumeClick(...args)};return true})()')
+        # Observe the existing mix without creating an additional QA-only audio sink.
+        # The all-bank signal check uses the same unconnected-output analyser.
+        js('(()=>{window.__qaVolumeAnalyser=audioCtx.createAnalyser();__qaVolumeAnalyser.fftSize=4096;getAudioMixDestination(audioCtx).connect(__qaVolumeAnalyser);window.__qaVolumeEvents=[];window.__qaVolumeClick=playClick;playClick=function(...args){__qaVolumeEvents.push({volume:masterVolume,bank:currentBank,time:args[1]});return __qaVolumeClick(...args)};return true})()')
         peaks=[]
         try:
             for value in [0,100]:
@@ -78,7 +80,7 @@ def run_extended_checks(api, api_request, type_ascii):
             try:
                 # Only cleanup may stop directly after a failed native gesture;
                 # the original failure is still raised and recorded by check().
-                js('(()=>{try{if(isPlaying)stopMetronome()}finally{playClick=__qaVolumeClick;getAudioMixDestination(audioCtx).disconnect(__qaVolumeAnalyser);__qaVolumeAnalyser.disconnect();__qaVolumeSink.stream.getTracks().forEach(t=>t.stop())}return true})()');set_value('#bpmSlider',120,'input');set_value('#volumeSlider',100,'input')
+                js('(()=>{try{if(isPlaying)stopMetronome()}finally{playClick=__qaVolumeClick;getAudioMixDestination(audioCtx).disconnect(__qaVolumeAnalyser);__qaVolumeAnalyser.disconnect()}return true})()');set_value('#bpmSlider',120,'input');set_value('#volumeSlider',100,'input')
             except Exception as error:
                 if not failed:raise
                 print('Fixed-gain cleanup also failed: '+str(error),flush=True)

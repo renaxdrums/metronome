@@ -84,6 +84,10 @@ public final class Probe extends Instrumentation {
       } finally { up.recycle(); }
     } finally { down.recycle(); }
   }
+  private String nativeTapTrace() {
+    try { return String.valueOf(evaluate("JSON.stringify(window.__qaNativeTapTrace)")); }
+    catch(Exception error) { return "unavailable ("+error.getClass().getSimpleName()+")"; }
+  }
   private void visualReady() throws Exception {
     final WebView target=web;final CountDownLatch latch=new CountDownLatch(1);
     runOnMainSync(()->target.postVisualStateCallback(0,new WebView.VisualStateCallback(){@Override public void onComplete(long id){target.invalidate();latch.countDown();}}));
@@ -247,7 +251,7 @@ public final class Probe extends Instrumentation {
       // for each actual trusted click before the next gesture. Layout is read
       // again below; a compositor barrier here can itself exceed the app's
       // two-second tap reset. Never manufacture or retry a missing native tap.
-      if(acknowledge)evaluate("(()=>{const e=document.querySelector("+selector+");window.__qaNativeTapCount=0;window.__qaNativeTapAck=event=>{if(event.isTrusted&&event.composedPath().includes(e))__qaNativeTapCount++};window.addEventListener('click',__qaNativeTapAck,true);return true})()");
+      if(acknowledge)evaluate("(()=>{const e=document.querySelector("+selector+");window.__qaNativeTapCount=0;window.__qaNativeTapTrace=[];window.__qaNativeTapAck=event=>{const hit=event.composedPath().includes(e);if(event.isTrusted){__qaNativeTapTrace.push({type:event.type,hit,time:event.timeStamp,x:event.clientX,y:event.clientY,target:event.target?.id||event.target?.nodeName});if(__qaNativeTapTrace.length>12)__qaNativeTapTrace.shift();if(event.type==='click'&&hit)__qaNativeTapCount++}};for(const type of ['pointerdown','pointerup','pointercancel','click','contextmenu'])window.addEventListener(type,__qaNativeTapAck,true);return true})()");
       try {
         if(inputDialog){
           r=settleInputDialog(selector,q.getString("dialogValue"),expression);
@@ -261,17 +265,19 @@ public final class Probe extends Instrumentation {
           if(r.optDouble("h")<=0||!r.optBoolean("hit")||!r.optBoolean("visible"))throw new IllegalStateException("Tap series target unavailable: "+q.getString("selector"));
           scale=web.getWidth()/r.getDouble("w");
         }
+        long injectionStarted=SystemClock.uptimeMillis();
         pointer(location[0]+(int)Math.round(r.getDouble("x")*scale),location[1]+(int)Math.round(r.getDouble("y")*scale));
+        long injectionMs=SystemClock.uptimeMillis()-injectionStarted;
         if(acknowledge){
           long clickDeadline=SystemClock.uptimeMillis()+5000;
           int observed;
           while((observed=((Number)evaluate("window.__qaNativeTapCount")).intValue())!=i+1){
-            if(SystemClock.uptimeMillis()>=clickDeadline)throw new TimeoutException("Native tap "+(i+1)+" on "+q.getString("selector")+" did not produce exactly one trusted click (expected="+(i+1)+", observed="+observed+", target="+r+")");
+            if(SystemClock.uptimeMillis()>=clickDeadline)throw new TimeoutException("Native tap "+(i+1)+" on "+q.getString("selector")+" did not produce exactly one trusted click (expected="+(i+1)+", observed="+observed+", target="+r+", injection_ms="+injectionMs+", events="+nativeTapTrace()+")");
             SystemClock.sleep(20);
           }
         }
         if(i+1<count)SystemClock.sleep(Math.max(0,interval-(SystemClock.uptimeMillis()-started)));
-      }} finally { if(acknowledge)evaluate("(()=>{window.removeEventListener('click',__qaNativeTapAck,true);delete window.__qaNativeTapAck;delete window.__qaNativeTapCount;return true})()"); }
+      }} finally { if(acknowledge)evaluate("(()=>{for(const type of ['pointerdown','pointerup','pointercancel','click','contextmenu'])window.removeEventListener(type,__qaNativeTapAck,true);delete window.__qaNativeTapAck;delete window.__qaNativeTapCount;delete window.__qaNativeTapTrace;return true})()"); }
       if(inputDialog)return new JSONObject().put("trustedClicks",1).put("imeDismissed",r.getBoolean("imeDismissed"));
       return true;
     }

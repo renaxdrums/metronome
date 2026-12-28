@@ -109,8 +109,8 @@ $aligned=Join-Path $output 'candidate-aligned-unsigned.apk'
 $candidate=Join-Path $output 'candidate-NOT-RELEASE.apk'
 $manifestReport=Join-Path $output 'cloud-manifest-review.json'
 $staticReport=Join-Path $output 'signed-apk-audit.json'
-$expectedSha1='6aac8956ff0c89eff2de890f0c30867bf6098714'
-$expectedSha256='595e5c260d9e1fe7aeb208b59cff873c28eb933f56f1269067c19878c71eaa2a'
+$expectedSha1='df14da3a2de864857d0215b34e7245c266f1706e'
+$expectedSha256='34b7e99cf6a3f83bdf02c30af203e83dc3898003e0cdfadd6d247640855de494'
 $secure=$null
 try {
   Invoke-Checked $Python @($preflight,$config)

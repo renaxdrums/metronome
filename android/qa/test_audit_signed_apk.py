@@ -34,6 +34,9 @@ class SignedAuditTests(unittest.TestCase):
     def test_wrong_signer(self):
         with self.assertRaises(AuditError):
             verify_signers(SIGNERS.replace(SHA256, "0"*64))
+        with self.assertRaises(AuditError):
+            verify_signers(SIGNERS.replace(SHA256, "595e5c260d9e1fe7aeb208b59cff873c28eb933f56f1269067c19878c71eaa2a")
+                           .replace(SHA1, "6aac8956ff0c89eff2de890f0c30867bf6098714"))
 
     def test_multiple_signers(self):
         with self.assertRaises(AuditError):

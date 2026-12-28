@@ -14,8 +14,8 @@ from inspect_cloud_manifest import BASE_PERMISSIONS, REVIEWED_PERMISSION_ORIGINS
 
 PACKAGE = "com.renaxdrums.metronome"
 CLOUD_LAUNCHER = PACKAGE + ".cloud.CloudMainActivity"
-SHA256 = "595e5c260d9e1fe7aeb208b59cff873c28eb933f56f1269067c19878c71eaa2a"
-SHA1 = "6aac8956ff0c89eff2de890f0c30867bf6098714"
+SHA256 = "34b7e99cf6a3f83bdf02c30af203e83dc3898003e0cdfadd6d247640855de494"
+SHA1 = "df14da3a2de864857d0215b34e7245c266f1706e"
 # Only the exact reviewed SDK additions are tolerated in this cloud-only audit;
 # the packaged-manifest report must additionally prove their direct origins.
 PERMISSIONS = BASE_PERMISSIONS | set(REVIEWED_PERMISSION_ORIGINS)

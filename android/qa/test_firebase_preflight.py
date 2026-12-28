@@ -118,6 +118,7 @@ class ConfigTests(unittest.TestCase):
         for change in (
             {"android_info": {"package_name": "invalid.test", "certificate_hash": check.CERT_SHA1}},
             {"android_info": {"package_name": check.PACKAGE_NAME, "certificate_hash": "0" * 40}},
+            {"android_info": {"package_name": check.PACKAGE_NAME, "certificate_hash": "6aac8956ff0c89eff2de890f0c30867bf6098714"}},
             {"android_info": {"package_name": check.PACKAGE_NAME, "certificate_hash": check.CERT_SHA1 + ":"}},
             {"client_id": "1234-foreign.apps.googleusercontent.com"},
             {"client_type": True},

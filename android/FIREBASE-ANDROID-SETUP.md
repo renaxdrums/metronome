@@ -8,10 +8,17 @@ Ce comportement n’est pas une équivalence fonctionnelle avec le site.
 
 Pour préparer une intégration Android native avec Google et App Check, il faut
 la configuration publique Android du même projet (`google-services.json`).
-Une configuration Android mise à jour a été reçue : son préflight hors ligne
-est passé, y compris le client OAuth Android correspondant au SHA-1 RENAX.
-Cela ne confirme pas encore la signature effective ni l'attestation. Ne fournir
-aucune clé privée de compte de service ou clé administrative.
+La configuration Android reçue contenait un client OAuth Android associé à
+une autre empreinte. Le 28/12/2026, la vérification locale par le propriétaire
+avec `apksigner verify --verbose --print-certs` de l'APK RENAX 1.0.0 du
+21/10/2026 a confirmé le certificat original (signatures v2/v3 valides),
+identique à celui de sa clé privée existante. Les deux empreintes validées
+ci-dessous remplacent la référence précédente dans les contrôles du candidat.
+Ajouter ces empreintes dans l'application Firebase Android existante sans
+retirer les empreintes déjà enregistrées, puis télécharger un nouveau JSON.
+Le JSON précédent ne passe plus le préflight. L'attestation et la connexion
+réelle restent à vérifier. Ne fournir aucune clé privée de compte de service
+ou clé administrative.
 
 Identité de l’application à enregistrer dans le projet existant :
 
@@ -20,9 +27,9 @@ Identité de l’application à enregistrer dans le projet existant :
 - Identifiant d’application Firebase Android :
   `1:28917169589:android:3e9ec9feca748530d32dfc`.
 - Certificat de signature RENAX conservé, SHA-1 (client OAuth Android) :
-  `6A:AC:89:56:FF:0C:89:EF:F2:DE:89:0F:0C:30:86:7B:F6:09:87:14`.
+  `DF:14:DA:3A:2D:E8:64:85:7D:02:15:B3:4E:72:45:C2:66:F1:70:6E`.
 - Certificat de signature RENAX conservé, SHA-256 :
-  `59:5E:5C:26:0D:9E:1F:E7:AE:B2:08:B5:9C:FF:87:3C:28:EB:93:3F:56:F1:26:90:67:C1:98:78:C7:1E:AA:2A`.
+  `34:B7:E9:9C:F6:A3:F8:3B:DF:02:C3:0A:F2:03:E8:3D:C3:89:80:03:E0:CD:FA:DD:6D:24:76:40:85:5D:E4:94`.
 - Les comptes et les données doivent rester dans le projet existant ; ne pas
   créer une seconde base ou modifier les règles de synchronisation au hasard.
 

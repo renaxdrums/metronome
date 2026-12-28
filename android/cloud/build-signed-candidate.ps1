@@ -135,16 +135,12 @@ try {
   $state.stage='packaged_manifest_review'; Write-Status
   $manifests=@(Get-ChildItem -LiteralPath (Join-Path $build 'intermediates\packaged_manifests\release') -Filter 'AndroidManifest.xml' -Recurse -File)
   if ($manifests.Count -ne 1) { throw 'Expected exactly one release packaged manifest.' }
-  Invoke-Checked $Python @($inspectManifest,'--manifest',$manifests[0].FullName,'--report',$manifestReport)
+  $mergerReport=Require-File (Join-Path $build 'outputs\logs\manifest-merger-release-report.txt')
+  Invoke-Checked $Python @($inspectManifest,'--manifest',$manifests[0].FullName,'--merger-report',$mergerReport,'--report',$manifestReport)
   $review=Get-Content -LiteralPath $manifestReport -Raw | ConvertFrom-Json
   if ($review.structural_gate -ne 'PASS' -or $review.release_ready -ne $false) { throw 'Packaged manifest structural review failed.' }
-  if (@($review.permissions_requiring_review).Count -ne 0) {
-    Write-Warning 'New permissions require review; see cloud-manifest-review.json. No signing was attempted.'
-    throw 'Unreviewed permissions in the packaged manifest.'
-  }
-  if (@($review.exported_components_requiring_review).Count -ne 0) {
-    Write-Warning 'Additional exported SDK components require independent review before any release; see cloud-manifest-review.json.'
-  }
+  if ($review.private_candidate_gate -ne 'PASS') { throw 'SDK provenance or component contract not reviewed.' }
+  Write-Warning 'Private candidate only: SDK callback security still requires independent runtime review before release.'
 
   $state.stage='alignment'; Write-Status
   Invoke-Checked $zipalign @('-P','16','-f','4',$unsigned,$aligned)
@@ -172,7 +168,7 @@ try {
   $state.stage='signed_apk_static_audit'; Write-Status
   $state.apk_sha256=(Get-FileHash -LiteralPath $candidate -Algorithm SHA256).Hash.ToLowerInvariant()
   Write-Status
-  Invoke-Checked $Python @($audit,'--apk',$candidate,'--prepared-assets',(Join-Path $build 'generated\renax\main\assets'),'--aapt2',$aapt2,'--apksigner',$apksigner,'--zipalign',$zipalign,'--target-sdk',[string]$TargetSdk,'--report',$staticReport)
+  Invoke-Checked $Python @($audit,'--apk',$candidate,'--prepared-assets',(Join-Path $build 'generated\renax\main\assets'),'--aapt2',$aapt2,'--apksigner',$apksigner,'--zipalign',$zipalign,'--target-sdk',[string]$TargetSdk,'--manifest-report',$manifestReport,'--report',$staticReport)
   $result=Get-Content -LiteralPath $staticReport -Raw | ConvertFrom-Json
   if ($result.static_gate -ne 'PASS' -or $result.release_ready -ne $false -or $result.apk_sha256 -ne $state.apk_sha256 -or (Get-FileHash -LiteralPath $candidate -Algorithm SHA256).Hash.ToLowerInvariant() -ne $state.apk_sha256) { throw 'Static audit failed or candidate changed.' }
   $state.static_gate='PASS'; $state.state='STATIC_PASS_NOT_RELEASE'; $state.stage='dynamic_and_independent_audit_required'; Write-Status

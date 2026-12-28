@@ -10,16 +10,15 @@ import subprocess
 import stat
 import zipfile
 
+from inspect_cloud_manifest import BASE_PERMISSIONS, REVIEWED_PERMISSION_ORIGINS, reviewed_candidate_problems
+
 PACKAGE = "com.renaxdrums.metronome"
 CLOUD_LAUNCHER = PACKAGE + ".cloud.CloudMainActivity"
 SHA256 = "595e5c260d9e1fe7aeb208b59cff873c28eb933f56f1269067c19878c71eaa2a"
 SHA1 = "6aac8956ff0c89eff2de890f0c30867bf6098714"
-# Normal permissions used by Android/Firebase; any new permission is a review gate.
-PERMISSIONS = {
-    "android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE",
-    "android.permission.WAKE_LOCK",
-    PACKAGE + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
-}
+# Only the exact reviewed SDK additions are tolerated in this cloud-only audit;
+# the packaged-manifest report must additionally prove their direct origins.
+PERMISSIONS = BASE_PERMISSIONS | set(REVIEWED_PERMISSION_ORIGINS)
 REQUIRED_ASSETS = {"site/index.html", "site/android-native-bridge.js",
                    "site/android-mode.js", "site/firebase-config.js",
                    "site/android-cloud-bridge.mjs", "site/android-cloud-sync.mjs",
@@ -140,6 +139,7 @@ def main():
     parser.add_argument("--version-code", type=int, default=2)
     parser.add_argument("--version-name", default="1.0.1")
     parser.add_argument("--report", type=Path, required=True)
+    parser.add_argument("--manifest-report", type=Path, required=True, help="Privately reviewed packaged manifest and direct dependency provenance from this build")
     args = parser.parse_args()
     require(not args.report.exists(), "Use a fresh report path; never overwrite audit evidence")
     before = digest_file(args.apk)
@@ -148,13 +148,16 @@ def main():
         verify_signers(command(args.apksigner, "verify", "--verbose", "--print-certs", args.apk))
         command(args.zipalign, "-c", "-P", "16", "4", args.apk)
         report["permissions"] = verify_badging(command(args.aapt2, "dump", "badging", args.apk), args.target_sdk, args.version_code, args.version_name)
+        reviewed = json.loads(args.manifest_report.read_text(encoding='utf-8'))
+        require(reviewed.get('private_candidate_gate') == 'PASS' and not reviewed_candidate_problems(reviewed), 'Private packaged-manifest provenance gate failed')
+        require(report['permissions'] == reviewed['permissions'], 'Signed APK permission inventory differs from reviewed manifest')
         verify_manifest(command(args.aapt2, "dump", "xmltree", args.apk, "--file", "AndroidManifest.xml"))
         reference = json.loads(Path(__file__).with_name("reference-audio.json").read_text(encoding="utf-8"))
         report["asset_count"] = verify_assets(args.apk, inventory(args.prepared_assets), reference)
         report["approved_audio_count"] = len(reference)
         require(digest_file(args.apk) == before, "APK changed during audit")
         report["static_gate"] = "PASS"
-    except (AuditError, OSError, ValueError, zipfile.BadZipFile, subprocess.TimeoutExpired) as error:
+    except (AuditError, OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile, subprocess.TimeoutExpired) as error:
         report["failure"] = str(error)
     report["remaining_gates"] = ["source and dependency review", "native cloud integration and attestation",
         "CI for exact candidate source", "physical Samsung S23 tests on this APK", "independent final audit"]

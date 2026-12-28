@@ -19,6 +19,61 @@ BASE_PERMISSIONS = {
     'android.permission.WAKE_LOCK', PACKAGE + '.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION',
 }
 COMPONENTS = {'activity', 'activity-alias', 'service', 'receiver', 'provider'}
+# Direct origin observed in the real AGP merge on a33ab9d3, not an open-ended
+# permission allowlist. These are allowed for a PRIVATE cloud candidate only.
+# Retain the SDK callbacks; their end-to-end security is a separate release gate.
+REVIEWED_PERMISSION_ORIGINS = {
+    'android.permission.USE_BIOMETRIC': ['androidx.biometric:biometric:1.1.0'],
+    'android.permission.USE_FINGERPRINT': ['androidx.biometric:biometric:1.1.0'],
+    'com.google.android.providers.gsf.permission.READ_GSERVICES': ['com.google.android.recaptcha:recaptcha:18.6.1'],
+}
+REVIEWED_EXPORT_ORIGINS = {
+    'activity#com.google.firebase.auth.internal.GenericIdpActivity': ['com.google.firebase:firebase-auth:25.0.0'],
+    'activity#com.google.firebase.auth.internal.RecaptchaActivity': ['com.google.firebase:firebase-auth:25.0.0'],
+    'service#com.google.android.gms.auth.api.signin.RevocationBoundService': ['com.google.android.gms:play-services-auth:21.1.1'],
+    'receiver#androidx.profileinstaller.ProfileInstallReceiver': ['androidx.profileinstaller:profileinstaller:1.3.0'],
+}
+
+
+def reviewed_candidate_problems(inventory):
+    """Fail closed on any additional declaration, origin or export shape."""
+    problems = []
+    provenance = inventory.get('dependency_provenance', {})
+    if inventory.get('structural_gate') != 'PASS':
+        problems.append('Manifest structural gate failed.')
+    extra = set(inventory.get('permissions', [])) - BASE_PERMISSIONS
+    if extra != set(REVIEWED_PERMISSION_ORIGINS):
+        problems.append('Unexpected or missing SDK permission set.')
+    for name in extra:
+        if name not in REVIEWED_PERMISSION_ORIGINS or provenance.get('uses-permission#' + name) != REVIEWED_PERMISSION_ORIGINS[name]:
+            problems.append('Unreviewed permission origin: ' + name)
+    expected_declarations = [{'name': PACKAGE + '.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION', 'protection_level': 'signature'}]
+    if inventory.get('permission_declarations') != expected_declarations:
+        problems.append('Custom permission declaration changed.')
+    exports = inventory.get('exported_components_requiring_review', [])
+    keys = [item['kind'] + '#' + item['name'] for item in exports]
+    if len(keys) != len(REVIEWED_EXPORT_ORIGINS) or set(keys) != set(REVIEWED_EXPORT_ORIGINS):
+        problems.append('Unexpected or missing exported SDK component.')
+    for key, item in zip(keys, exports):
+        if key not in REVIEWED_EXPORT_ORIGINS or provenance.get(key) != REVIEWED_EXPORT_ORIGINS[key]:
+            problems.append('Unreviewed exported component origin: ' + key)
+            continue
+        if item['exported'] != 'true' or any(item[k] is not None for k in ('read_permission', 'write_permission', 'grant_uri_permissions')):
+            problems.append('Unexpected component exposure: ' + key)
+        filters = item['filters']
+        if key.startswith('activity#'):
+            expected = [{'actions': ['android.intent.action.VIEW'], 'categories': ['android.intent.category.BROWSABLE', 'android.intent.category.DEFAULT'], 'data_attributes': ['host', 'path', 'scheme']}]
+            valid = item['permission'] is None and item['enabled'] is None and filters == expected
+        elif key.startswith('service#'):
+            valid = item['permission'] == 'com.google.android.gms.auth.api.signin.permission.REVOCATION_NOTIFICATION' and item['enabled'] is None and not filters
+        else:
+            expected = [{'actions': ['androidx.profileinstaller.action.' + action], 'categories': [], 'data_attributes': []}
+                        for action in ('INSTALL_PROFILE', 'SKIP_FILE', 'SAVE_PROFILE', 'BENCHMARK_OPERATION')]
+            valid = item['permission'] == 'android.permission.DUMP' and item['enabled'] == 'true' and filters == expected
+        if not valid:
+            problems.append('Exported component contract changed: ' + key)
+    return problems
+
 
 
 def value(element, name):
@@ -148,6 +203,8 @@ def main():
         report = inspect(args.manifest.read_bytes())
         if args.merger_report:
             report['dependency_provenance'] = dependency_provenance(args.merger_report.read_text(encoding='utf-8'), report)
+            report['candidate_problems'] = reviewed_candidate_problems(report)
+            report['private_candidate_gate'] = 'FAIL' if report['candidate_problems'] else 'PASS'
     except (OSError, ET.ParseError, ValueError):
         report = {'structural_gate': 'FAIL', 'problems': ['Manifest missing or unreadable.'],
                   'manual_review_required': True, 'release_ready': False}
@@ -156,7 +213,9 @@ def main():
         stream.write('\n')
     print('Cloud manifest structural gate:', report['structural_gate'],
           '— manual review still required')
-    return 0 if report['structural_gate'] == 'PASS' else 1
+    if args.merger_report:
+        print('Reviewed private candidate gate:', report.get('private_candidate_gate', 'FAIL'), '— not a release approval')
+    return 0 if report['structural_gate'] == 'PASS' and (not args.merger_report or report.get('private_candidate_gate') == 'PASS') else 1
 
 
 if __name__ == '__main__':

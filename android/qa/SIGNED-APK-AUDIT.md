@@ -25,15 +25,17 @@ fondant seulement sur la CI de l'ancien APK local.
 python android/qa/audit_signed_apk.py \
   --apk /path/candidate.apk --prepared-assets /path/generated/assets \
   --aapt2 /path/aapt2 --apksigner /path/apksigner --zipalign /path/zipalign \
-  --target-sdk 35 --report /path/signed-apk-audit.json
+  --target-sdk 35 --manifest-report /path/cloud-manifest-review.json \
+  --report /path/signed-apk-audit.json
 ```
 
 Le contrôle exige notamment les signatures v2/v3, le certificat RENAX, le
 package, les SDK, les restrictions de permissions, l'absence de débogage,
 les interdictions de sauvegarde Android et de trafic clair, les chemins ZIP,
-l'inventaire et les empreintes des assets, l'audio verrouillé. Toute permission
-ou ressource additionnelle déclenche une revue explicite ; ne pas élargir
-automatiquement les listes pour faire passer le test. Le résultat conserve
+l'inventaire et les empreintes des assets, l'audio verrouillé. L'inventaire des permissions signées doit correspondre exactement au rapport
+du manifeste préparé et à la provenance SDK revue du candidat privé. Toute
+dérive de permission, composant ou ressource déclenche une nouvelle revue ;
+ne pas élargir automatiquement les listes pour faire passer le test. Le résultat conserve
 `release_ready: false`, y compris si le contrôle statique réussit.
 
 ## 2. Sécurité du candidat connecté

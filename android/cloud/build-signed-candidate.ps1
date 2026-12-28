@@ -147,8 +147,8 @@ try {
   }
 
   $state.stage='alignment'; Write-Status
-  Invoke-Checked $zipalign @('-f','-p','4',$unsigned,$aligned)
-  Invoke-Checked $zipalign @('-c','-p','4',$aligned)
+  Invoke-Checked $zipalign @('-P','16','-f','4',$unsigned,$aligned)
+  Invoke-Checked $zipalign @('-c','-P','16','4',$aligned)
 
   $state.stage='original_certificate_check_and_signing'; Write-Status
   # DPAPI decryption is possible only under the trusted Windows account that

@@ -1,6 +1,6 @@
 import json
 import unittest
-from inspect_cloud_manifest import inspect
+from inspect_cloud_manifest import inspect, dependency_provenance
 
 FIXTURE = '''<manifest xmlns:android="http://schemas.android.com/apk/res/android"
 package="com.renaxdrums.metronome">
@@ -33,6 +33,23 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(actual['permissions_requiring_review'], ['android.permission.EXAMPLE'])
         self.assertEqual(actual['exported_components_requiring_review'][0]['name'], 'example.DependencyActivity')
         self.assertNotIn('SENSITIVE_TEST_MARKER', json.dumps(actual))
+
+    def test_provenance_only_emits_coordinates_from_selected_nodes(self):
+        report = """uses-permission#android.permission.EXAMPLE
+ADDED from [example.group:example-sdk:1.2.3] /private/SECRET/AndroidManifest.xml:1:1
+    android:name
+        ADDED from [unrelated:attribute:1] /private/SECRET/AndroidManifest.xml:1:1
+activity#example.DependencyActivity
+ADDED from [example.group:activity-sdk:2.3.4] /private/SECRET/AndroidManifest.xml:1:1
+REJECTED from [other:rejected:9] /private/SECRET/AndroidManifest.xml:1:1
+meta-data#SECRET
+ADDED from [other:metadata:1] /private/SECRET/AndroidManifest.xml:1:1
+"""
+        actual = dependency_provenance(report, self.check())
+        self.assertEqual(actual['uses-permission#android.permission.EXAMPLE'], ['example.group:example-sdk:1.2.3'])
+        self.assertEqual(actual['activity#example.DependencyActivity'], ['example.group:activity-sdk:2.3.4'])
+        self.assertNotIn('SECRET', json.dumps(actual))
+        self.assertNotIn('rejected', json.dumps(actual))
 
     def test_bad_flags(self):
         for value in ('android:allowBackup="false"', 'android:usesCleartextTraffic="false"'):

@@ -6,6 +6,7 @@ signed APK, review of exported SDK components, or release approval.
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -113,15 +114,40 @@ def inspect(data):
     }
 
 
+def dependency_provenance(report, inventory):
+    """Return Maven coordinates only from direct merger declarations, never paths.
+
+    AGP's text report identifies manifest nodes by kind#name followed by
+    indented ADDED/MERGED FROM entries. A missing match is left unresolved.
+    """
+    keys = {'uses-permission#' + p for p in inventory['permissions_requiring_review']}
+    keys.update(item['kind'] + '#' + item['name']
+                for item in inventory['exported_components_requiring_review'])
+    result = {key: set() for key in keys}
+    active = None
+    coordinate = r'([A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+:[A-Za-z0-9_.+~-]+)'
+    for line in report.splitlines():
+        if line and not line[0].isspace() and not re.match(r'^(ADDED|MERGED|REJECTED|INJECTED|REMOVED)\s', line):
+            active = line.strip() if line.strip() in keys else None
+        if active:
+            match = re.match(r'^(?:ADDED|MERGED) from \[' + coordinate + r'\]', line, re.I)
+            if match:
+                result[active].add(match.group(1))
+    return {key: sorted(result[key]) for key in sorted(result)}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--manifest', required=True, type=Path)
     parser.add_argument('--report', required=True, type=Path)
+    parser.add_argument('--merger-report', type=Path, help='Optional AGP merger report; only dependency coordinates are retained.')
     args = parser.parse_args()
     if args.report.exists():
         parser.error('Use a fresh report path.')
     try:
         report = inspect(args.manifest.read_bytes())
+        if args.merger_report:
+            report['dependency_provenance'] = dependency_provenance(args.merger_report.read_text(encoding='utf-8'), report)
     except (OSError, ET.ParseError, ValueError):
         report = {'structural_gate': 'FAIL', 'problems': ['Manifest missing or unreadable.'],
                   'manual_review_required': True, 'release_ready': False}

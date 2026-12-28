@@ -20,6 +20,7 @@ BADGING = """package: name='com.renaxdrums.metronome' versionCode='2' versionNam
 sdkVersion:'26'
 targetSdkVersion:'35'
 uses-permission: name='android.permission.INTERNET'
+launchable-activity: name='com.renaxdrums.metronome.cloud.CloudMainActivity' label='' icon=''
 """
 MANIFEST = """    A: android:allowBackup(0x01010280)=(type 0x12)0x0
     A: android:usesCleartextTraffic(0x010104ec)=(type 0x12)0x0
@@ -53,6 +54,13 @@ class SignedAuditTests(unittest.TestCase):
     def test_wrong_package_or_target_or_debuggable(self):
         for content in [BADGING.replace("com.renaxdrums.metronome", "other"),
                         BADGING.replace("35", "36"), BADGING.replace("1.0.1", "1.0.0"), BADGING + "application-debuggable\n"]:
+            with self.subTest(content=content), self.assertRaises(AuditError):
+                verify_badging(content, 35)
+
+    def test_reject_legacy_or_duplicate_launcher(self):
+        for content in [BADGING.replace('.cloud.CloudMainActivity', '.MainActivity'),
+                        BADGING + "launchable-activity: name='com.example.Other'\n",
+                        BADGING.split('launchable-activity:')[0]]:
             with self.subTest(content=content), self.assertRaises(AuditError):
                 verify_badging(content, 35)
 

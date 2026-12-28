@@ -184,6 +184,23 @@ if(control.matches(".song-back,.song-open,.song-direct-play,.song-block-play,#so
             with self.assertRaises(build.BuildError):
                 build.adapt_site(self.root/'site', self.root/'legacy', self.root/'cloud')
 
+    def test_remove_build_marker_only_from_android_copy(self):
+        import shutil
+        original = self.write('dist/site/.renax-built', 'Generated static release\n')
+        self.write('dist/site/.unrelated', 'must remain visible to strict audit')
+        site = self.root / 'android-copy'
+        shutil.copytree(original.parent, site)
+        build.remove_build_marker(site)
+        self.assertTrue(original.is_file())
+        self.assertFalse((site / '.renax-built').exists())
+        self.assertTrue((site / '.unrelated').is_file())
+        with self.assertRaises(build.BuildError):
+            build.remove_build_marker(site)
+        (site / '.renax-built').write_text('unexpected', encoding='utf-8')
+        with self.assertRaises(build.BuildError):
+            build.remove_build_marker(site)
+        self.assertEqual('unexpected', (site / '.renax-built').read_text(encoding='utf-8'))
+
     def test_audio_hash_gate(self):
         approved = self.write('site/assets/tone.wav', 'synthetic fixture')
         digest = hashlib.sha256(approved.read_bytes()).hexdigest()

@@ -11,6 +11,7 @@ import stat
 import zipfile
 
 PACKAGE = "com.renaxdrums.metronome"
+CLOUD_LAUNCHER = PACKAGE + ".cloud.CloudMainActivity"
 SHA256 = "595e5c260d9e1fe7aeb208b59cff873c28eb933f56f1269067c19878c71eaa2a"
 SHA1 = "6aac8956ff0c89eff2de890f0c30867bf6098714"
 # Normal permissions used by Android/Firebase; any new permission is a review gate.
@@ -20,7 +21,9 @@ PERMISSIONS = {
     PACKAGE + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
 }
 REQUIRED_ASSETS = {"site/index.html", "site/android-native-bridge.js",
-                   "site/android-mode.js", "site/firebase-config.js"}
+                   "site/android-mode.js", "site/firebase-config.js",
+                   "site/android-cloud-bridge.mjs", "site/android-cloud-sync.mjs",
+                   "site/android-cloud-sharing.mjs", "site/android-cloud-share-gate.mjs"}
 
 
 class AuditError(RuntimeError):
@@ -66,6 +69,8 @@ def verify_badging(output, expected_target, version_code=2, version_name="1.0.1"
     require("sdkVersion:'26'" in output.splitlines(), "Wrong min SDK")
     require(f"targetSdkVersion:'{expected_target}'" in output.splitlines(), "Wrong target SDK")
     require("application-debuggable" not in output, "Debuggable release")
+    launchers = re.findall(r"^launchable-activity: name='([^']+)'", output, re.M)
+    require(launchers == [CLOUD_LAUNCHER], "Wrong or ambiguous cloud launcher")
     permissions = set(re.findall(r"^uses-permission(?:-sdk-\d+)?: name='([^']+)'", output, re.M))
     require("android.permission.INTERNET" in permissions, "Internet permission missing")
     require(permissions <= PERMISSIONS, "Unreviewed permissions: " + ", ".join(sorted(permissions-PERMISSIONS)))
@@ -141,7 +146,7 @@ def main():
     report = {"apk_sha256": before, "static_gate": "FAIL", "release_ready": False}
     try:
         verify_signers(command(args.apksigner, "verify", "--verbose", "--print-certs", args.apk))
-        command(args.zipalign, "-c", "-p", "4", args.apk)
+        command(args.zipalign, "-c", "-P", "16", "4", args.apk)
         report["permissions"] = verify_badging(command(args.aapt2, "dump", "badging", args.apk), args.target_sdk, args.version_code, args.version_name)
         verify_manifest(command(args.aapt2, "dump", "xmltree", args.apk, "--file", "AndroidManifest.xml"))
         reference = json.loads(Path(__file__).with_name("reference-audio.json").read_text(encoding="utf-8"))

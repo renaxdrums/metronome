@@ -115,6 +115,16 @@ def manifest_for_sdk(source: Path, destination: Path, target: int) -> None:
     manifest.write(destination, encoding='utf-8', xml_declaration=True)
 
 
+def remove_build_marker(site: Path) -> None:
+    # The static-release builder creates this guard for dist/site replacement.
+    # It is build metadata, not an app asset; Android packaging may omit dotfiles.
+    # Remove only the reviewed marker from the temporary Android copy.
+    marker = site / '.renax-built'
+    if marker.is_symlink() or not marker.is_file() or marker.read_bytes() != b'Generated static release\n':
+        raise BuildError('Missing or changed static-release build marker.')
+    marker.unlink()
+
+
 def adapt_site(site: Path, legacy_web: Path, cloud_web: Path) -> None:
     index = site / 'index.html'
     html = index.read_text(encoding='utf-8')
@@ -161,6 +171,7 @@ def prepare(target: int) -> None:
         stage.mkdir()
         site = stage / 'assets/site'
         shutil.copytree(ROOT / 'dist/site', site)
+        remove_build_marker(site)
         adapt_site(site, LEGACY / 'web', CLOUD / 'web')
         from adapt_account import AccountBuildError, native_account_assets
         try:

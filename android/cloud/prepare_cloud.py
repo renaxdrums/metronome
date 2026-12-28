@@ -101,6 +101,13 @@ def manifest_for_sdk(source: Path, destination: Path, target: int) -> None:
     for attribute in ('package', ANDROID_ATTR + 'versionCode', ANDROID_ATTR + 'versionName'):
         del root.attrib[attribute]
     root.remove(sdk)
+    # The legacy package explicitly disables debugging. AGP must own the
+    # generated attribute instead: lint rejects hardcoded debug mode in a
+    # source manifest. Keep the release build type debuggable=false and
+    # independently check the final merged and signed manifests.
+    if app.get(ANDROID_ATTR + 'debuggable') != 'false':
+        raise BuildError('Legacy debug policy changed; review Gradle identity first.')
+    del app.attrib[ANDROID_ATTR + 'debuggable']
     # CloudApplication is compiled only in this project. It installs App Check
     # before any account operation, while the legacy manifest remains unchanged.
     app.set(ANDROID_ATTR + 'name', 'com.renaxdrums.metronome.cloud.CloudApplication')

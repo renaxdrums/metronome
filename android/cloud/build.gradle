@@ -17,8 +17,11 @@ if (!(requestedTarget in ['35', '36'])) {
     throw new GradleException('renaxTargetSdk must be 35 or 36.')
 }
 final def compileOnly = providers.gradleProperty('renaxCiCompileOnly').orElse('false').get() == 'true'
-if (compileOnly && !(gradle.startParameter.taskNames in [['compileReleaseJavaWithJavac'], [':compileReleaseJavaWithJavac']])) {
-    throw new GradleException('Synthetic CI config permits Java compilation only; no APK or bundle.')
+// CI may compile and run the actual release lint gate, but never assemble,
+// package, sign or install an APK with synthetic credentials.
+final def ciTasks = gradle.startParameter.taskNames.collect { it.startsWith(':') ? it.substring(1) : it }
+if (compileOnly && !(ciTasks == ['compileReleaseJavaWithJavac'] || ciTasks == ['compileReleaseJavaWithJavac', 'lintVitalRelease'])) {
+    throw new GradleException('Synthetic CI config permits Java compilation and release lint only; no APK or bundle.')
 }
 final def prepared = layout.buildDirectory.dir('generated/renax/main')
 final def prepareScript = file('prepare_cloud.py')

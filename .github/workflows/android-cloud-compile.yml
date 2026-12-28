@@ -58,7 +58,7 @@ jobs:
           NODE_PATH: ${{ runner.temp }}/renax-cloud-deps/node_modules
           RENAX_TEST_PRODUCTION_MINIFIER: "1"
         run: node --test android/cloud/tests/*.test.*
-      - name: Compile SDK code with synthetic, unusable configuration (no APK or device)
+      - name: Compile and run release lint with synthetic, unusable configuration (no APK or device)
         env:
           NODE_PATH: ${{ runner.temp }}/renax-cloud-deps/node_modules
         run: |
@@ -90,7 +90,7 @@ jobs:
               json.dump(data, stream)
           PY
           "$RUNNER_TEMP/gradle-8.13/bin/gradle" --no-daemon --no-build-cache \
-            -p android/cloud -PrenaxPython=python3 -PrenaxCiCompileOnly=true compileReleaseJavaWithJavac
+            -p android/cloud -PrenaxPython=python3 -PrenaxCiCompileOnly=true compileReleaseJavaWithJavac lintVitalRelease
           # This configuration is synthetic. Review only manifest capability
           # names, never metadata or Google configuration values.
           mapfile -t manifests < <(find android/cloud/build/intermediates/packaged_manifests/release -type f -name AndroidManifest.xml)

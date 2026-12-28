@@ -135,11 +135,20 @@ if(control.matches(".song-back,.song-open,.song-direct-play,.song-block-play,#so
                 for name in ('package', build.ANDROID_ATTR+'versionCode', build.ANDROID_ATTR+'versionName'):
                     del expected.attrib[name]
                 expected.remove(expected.find('uses-sdk'))
+                del expected.find('application').attrib[build.ANDROID_ATTR+'debuggable']
                 expected.find('application').set(build.ANDROID_ATTR+'name', 'com.renaxdrums.metronome.cloud.CloudApplication')
                 expected.find('application/activity').set(build.ANDROID_ATTR+'name', 'com.renaxdrums.metronome.cloud.CloudMainActivity')
                 actual = ET.parse(destination).getroot()
                 self.assertEqual(ET.tostring(actual), ET.tostring(expected))
                 self.assertEqual(ET.tostring(ET.parse(source).getroot()), ET.tostring(original))
+
+    def test_reject_legacy_debug_policy_change(self):
+        for changed in (MANIFEST.replace('android:debuggable="false"', 'android:debuggable="true"'),
+                        MANIFEST.replace(' android:debuggable="false"', '')):
+            with self.subTest(changed=changed):
+                source = self.write('legacy.xml', changed)
+                with self.assertRaisesRegex(build.BuildError, 'debug policy'):
+                    build.manifest_for_sdk(source, self.root/'cloud.xml', 35)
 
     def test_reject_manifest_identity_change(self):
         source = self.write('legacy.xml', MANIFEST.replace('versionCode="2"', 'versionCode="3"'))

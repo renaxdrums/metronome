@@ -78,11 +78,13 @@ ou base de données n'est effectué.
 python -m unittest discover -s android/cloud -p test_prepare_cloud.py
 ```
 
-La CI dédiée `android-cloud-compile.yml` compile les classes avec une
-configuration synthétique volontairement inutilisable qui est détruite à la fin
-(et jamais téléchargée ni installée). Les ressources Google générées sont
-nécessaires pour la compilation ; l'option `renaxCiCompileOnly` limite les tâches
-à `compileReleaseJavaWithJavac`. Une compilation de livraison refuse ce fixture.
+La CI dédiée `android-cloud-compile.yml` compile les classes et exécute le
+contrôle Lint de la release avec une configuration synthétique volontairement
+inutilisable qui est détruite à la fin (et jamais téléchargée ni installée).
+Les ressources Google générées sont nécessaires pour la compilation ; l'option
+`renaxCiCompileOnly` limite les tâches à `compileReleaseJavaWithJavac`, seul ou
+suivi de `lintVitalRelease`. Aucun APK ni bundle n'est permis, et une
+compilation de livraison refuse ce fixture.
 Aucune preuve de connexion réelle ou de signature n'en découle.
 
 Sources officielles des versions épinglées :

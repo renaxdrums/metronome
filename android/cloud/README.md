@@ -41,9 +41,22 @@ Firebase web désactivé et reçoit un canal natif séparé, lié au document HT
 local et à un nonce. Aucun jeton ni justificatif OAuth n'est transmis par ce
 canal. Les trames sont bornées et les réponses de session obsolètes rejetées.
 Le mode local reste disponible tant qu'aucune session native n'est établie.
-Le partage de playlists et la suppression du compte nécessitent encore un
-parcours natif complet. Aucun changement aux règles Firebase, projet,
-facturation ou base de données n'est effectué.
+Le partage natif réutilise le format web et les quatre opérations Firestore
+bornées, sous le même verrou que l'authentification et la synchronisation.
+Le dialogue Track existant permet publication, révocation, réception par
+collage d'un lien public RENAX et actualisation explicite, y compris d'une
+playlist reçue en lecture seule. Les actualisations Android sont **manuelles**
+pour limiter les lectures et écritures Spark ; les abonnements web existants
+ne sont pas modifiés. L'ouverture automatique d'un lien dans l'APK (Android App
+Links) n'est pas implémentée. Un jeton conservé localement avant création
+permet de réconcilier un accusé perdu ; une création simultanée sur deux
+appareils ne dispose pas d'une contrainte serveur d'unicité par playlist.
+Ces parcours restent à valider avec le Firebase réel et l'APK signée.
+
+La suppression automatique du compte reste désactivée : le mécanisme prévu
+dans SECURITY.md exige un effacement récursif côté serveur (extension Blaze)
+avant activation. Aucun changement aux règles Firebase, projet, facturation
+ou base de données n'est effectué.
 
 ## Contrôles automatisés
 

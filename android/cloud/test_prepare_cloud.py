@@ -7,7 +7,7 @@ import unittest
 import xml.etree.ElementTree as ET
 
 import prepare_cloud as build
-from adapt_account import AccountBuildError, native_account_assets, stamped_core_url
+from adapt_account import AccountBuildError, adapt_native_track_sharing, native_account_assets, stamped_core_url
 
 
 MANIFEST = '''<manifest xmlns:android="http://schemas.android.com/apk/res/android"
@@ -55,17 +55,45 @@ class CloudPreparationTest(unittest.TestCase):
                     with self.assertRaises(AccountBuildError):
                         stamped_core_url(code, dynamic=dynamic)
 
+    def write_track_fixture(self):
+        return self.write('site/songs-index2.js', """if(p.id.startsWith("shared_")&&songView==="playlist")el("p","Playlist partagée · lecture seule. Les mises à jour du créateur sont reçues automatiquement.",localProfiles,"song-note");
+if(songView==="playlist"&&!p.id.startsWith("shared_")){const share=button("",playlistHeading,()=>window.RENAX_PLAYLIST_SHARING?.share(p.id));share.className="btn playlist-share-button";share.setAttribute("aria-label","Partager la playlist "+p.name);share.title="Partager la playlist";}
+if(control.matches(".song-back,.song-open,.song-direct-play,.song-block-play,#songNextSection"))return;""")
+
+    def test_track_readonly_share_control_and_manual_update_message(self):
+        path = self.write_track_fixture()
+        adapt_native_track_sharing(self.root/'site')
+        actual = path.read_text(encoding='utf-8')
+        self.assertIn("if(songView==='playlist'){", actual)
+        self.assertIn("#songNextSection,.playlist-share-button", actual)
+        self.assertIn("Options de partage de la playlist ", actual)
+        self.assertIn("Actualise-la dans les options de partage.", actual)
+        self.assertNotIn("reçues automatiquement", actual)
+        with self.assertRaises(AccountBuildError):
+            adapt_native_track_sharing(self.root/'site')
+
     def test_native_account_adaptation_with_reviewed_sources_and_compact_imports(self):
         repository = Path(__file__).resolve().parents[2]
         site = self.root / 'site'
         target = './sync-core.js?v=0123456789ab'
         self.write('site/cloud-backup.js', f'import*as core from"{target}";')
         self.write('site/local-backup.js', f'const ready=import("{target}").then(m=>m);')
+        share_core = './playlist-sharing-core.mjs?v=abcdef012345'
+        self.write('site/playlist-sharing.js', f'import{{SHARE_ID_PATTERN}}from"{share_core}";')
+        self.write_track_fixture()
+
         native_account_assets(repository, site)
         self.assertIn(f"import * as core from '{target}';",
                       (site/'cloud-backup.js').read_text(encoding='utf-8'))
         self.assertIn(f"import('{target}')",
                       (site/'local-backup.js').read_text(encoding='utf-8'))
+        self.assertIn(f"from '{share_core}';",
+                      (site/'playlist-sharing.js').read_text(encoding='utf-8'))
+        self.assertIn('RENAX_NATIVE_SHARE_SESSION',
+                      (site/'cloud-backup.js').read_text(encoding='utf-8'))
+        for filename in ('android-cloud-share-gate.mjs','android-cloud-sharing.mjs'):
+            self.assertTrue((site/filename).is_file())
+
         self.write('site/local-backup.js', 'const ready=import("./sync-core.js?v=aaaaaaaaaaaa");')
         with self.assertRaisesRegex(AccountBuildError, 'disagree'):
             native_account_assets(repository, site)

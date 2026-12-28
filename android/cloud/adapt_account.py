@@ -35,6 +35,31 @@ def once(text, old, new):
     return text.replace(old, new, 1)
 
 
+def adapt_native_track_sharing(site: Path) -> None:
+    """Adjust only the existing share control and promise in the APK Track UI."""
+    path = site/'songs-index2.js'
+    source = path.read_text(encoding='utf-8')
+    source = once(source, 'Playlist partagée · lecture seule. Les mises à jour du créateur sont reçues automatiquement.',
+                  'Playlist partagée · lecture seule. Actualise-la dans les options de partage.')
+    # The release is compact; match either quote style and optional spaces.
+    pattern = r"""if\s*\(\s*songView\s*===\s*(['"])playlist\1\s*&&\s*!p\.id\.startsWith\(\s*(['"])shared_\2\s*\)\s*\)\s*\{"""
+    source, count = re.subn(pattern, "if(songView==='playlist'){", source)
+    if count != 1:
+        raise AccountBuildError('Expected exactly one original-only Track share control.')
+    source = once(source, '.song-back,.song-open,.song-direct-play,.song-block-play,#songNextSection',
+                  '.song-back,.song-open,.song-direct-play,.song-block-play,#songNextSection,.playlist-share-button')
+    # Preserve the exact existing share icon, position and CSS. Only its
+    # accessible label/tooltip now describes both publishing and receipt.
+    if source.count('Partager la playlist ') != 1:
+        raise AccountBuildError('Track share accessibility label changed.')
+    source = once(source, 'Partager la playlist ', 'Options de partage de la playlist ')
+    label = r"""(?P<q>['"])Partager la playlist(?P=q)"""
+    source, count = re.subn(label, "'Options de partage'", source)
+    if count != 1:
+        raise AccountBuildError('Track share tooltip changed.')
+    path.write_text(source, encoding='utf-8')
+
+
 def native_account_assets(root: Path, site: Path) -> None:
     web = Path(__file__).parent / 'web'
     originals = {}
@@ -55,6 +80,7 @@ const {firebaseConfig,providers,appCheckSiteKey,emulator}=configuration;
 const accountDeletionEnabled=configuration.accountDeletionEnabled===true;
 const writeBudgetEnabled=configuration.cloudWriteBudgetEnabled===true||Boolean(emulator);""", """import {call,ready} from './android-cloud-bridge.mjs';
 import {validateStatus,assertSession,readAllRecords,commitRecord} from './android-cloud-sync.mjs';
+import {createNativeShareGate} from './android-cloud-share-gate.mjs';
 const providers={email:true,google:true};
 const accountDeletionEnabled=false;""")
     source = once(source, "let account=null,sdk=null,auth=null,db=null,unsubscribe=null,generation=0,running=false,retry=0,timer=null,deferred=false,message='Sauvegardé dans ce navigateur',failure='',confirmed=false;", """let account=null,generation=0,running=false,retry=0,timer=null,deferred=false,message='Sauvegardé sur cet appareil',failure='',confirmed=false;
@@ -110,12 +136,23 @@ setInterval(()=>{if(!document.hidden&&account&&nativeReady()&&navigator.onLine&&
     storage_source=once(storage_source,"scope = sessionStorage.getItem(SESSION) || 'guest';", """// Never restore a user scope before native status confirms the identity.
     scope = 'guest';
     sessionStorage.setItem(SESSION, 'guest');""")
-    sharing="""/* Native sharing integration is not yet enabled. No Web SDK fallback. */
-const unavailable=()=>window.alert('Le partage de playlists en ligne est temporairement indisponible dans cette application. Utilisez le site officiel.');
-window.RENAX_PLAYLIST_SHARING={share:unavailable};
-if(/^#renax-share=[0-9a-f]{32}$/.test(location.hash))unavailable();
-"""
+    # The reviewed web module stays untouched; only the isolated SDK build
+    # gets the native transport controller, backed by the same pure share core.
+    sharing = (web/'playlist-sharing-native.mjs').read_text(encoding='utf-8')
+    actual_share = (site/'playlist-sharing.js').read_text(encoding='utf-8')
+    stamps = list(re.finditer(r"""\bfrom\s*(?P<quote>['"])(?P<url>\./playlist-sharing-core\.mjs\?v=[0-9a-f]{12})(?P=quote)\s*;""", actual_share))
+    if len(stamps) != 1:
+        raise AccountBuildError('Expected exactly one versioned playlist sharing core import.')
+    sharing = once(sharing, "from './playlist-sharing-core.mjs';",
+                   f"from '{stamps[0].group('url')}';")
+
+    if re.search(r"\b(?:firebaseConfig|initializeFirestore|ensureFirebase|sdk)\b", sharing):
+        raise AccountBuildError('Web SDK reference remains in native sharing asset.')
     (site/'cloud-backup.js').write_text(source,encoding='utf-8')
     (site/'local-backup.js').write_text(storage_source,encoding='utf-8')
     (site/'playlist-sharing.js').write_text(sharing,encoding='utf-8')
+    adapt_native_track_sharing(site)
     shutil.copyfile(web/'android-cloud-sync.mjs',site/'android-cloud-sync.mjs')
+    for filename in ('android-cloud-sharing.mjs','android-cloud-share-gate.mjs'):
+        shutil.copyfile(web/filename,site/filename)
+

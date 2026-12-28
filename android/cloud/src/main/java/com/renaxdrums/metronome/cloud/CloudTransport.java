@@ -366,6 +366,7 @@ final class CloudTransport {
         return error.matches("auth/[a-z0-9-]{1,60}") ? error : "cloud/internal";
     }
     private static String cloudError(Exception error) {
+        if (FirestoreContract.quotaExceeded(error)) return "cloud/resource-exhausted";
         for (Throwable cause=error;cause!=null;cause=cause.getCause()) {
             if (cause instanceof FirebaseFirestoreException) {
                 switch (((FirebaseFirestoreException)cause).getCode()) {

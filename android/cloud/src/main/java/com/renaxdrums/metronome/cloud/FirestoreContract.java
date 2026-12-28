@@ -18,6 +18,19 @@ final class FirestoreContract {
     private static final Pattern SHARE = Pattern.compile("[0-9a-f]{32}");
 
     private FirestoreContract() {}
+    /** Distinguish an exhausted budget from an unavailable account/transport. */
+    static final class QuotaExceeded extends IllegalStateException {
+        QuotaExceeded(String message) { super(message); }
+    }
+
+    static boolean quotaExceeded(Throwable error) {
+        for (int depth=0;error!=null&&depth<32;depth++,error=error.getCause()) {
+            if (error instanceof QuotaExceeded) return true;
+            if (error.getCause()==error) break;
+        }
+        return false;
+    }
+
 
     static void sameSession(String uid, long generation, String actualUid, long actualGeneration, boolean busy) {
         if (busy || generation != actualGeneration || !Objects.equals(uid, actualUid))
@@ -191,13 +204,13 @@ final class FirestoreContract {
     static int nextCount(boolean reset, long count, int max) {
         if (reset) return 1;
         require(count > 0 && count <= max, "Quota cloud invalide.");
-        if (count == max) throw new IllegalStateException("Quota cloud atteint ; réessayer plus tard.");
+        if (count == max) throw new QuotaExceeded("Quota cloud atteint ; réessayer plus tard.");
         return (int) count + 1;
     }
 
     static int nextShareTotal(long total, boolean creating) {
         require(total >= 0 && total <= TOTAL_SHARES, "Quota de partage invalide.");
-        if (creating && total == TOTAL_SHARES) throw new IllegalStateException("Quota de liens atteint.");
+        if (creating && total == TOTAL_SHARES) throw new QuotaExceeded("Quota de liens atteint.");
         return (int) total + (creating ? 1 : 0);
     }
 

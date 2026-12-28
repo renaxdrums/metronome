@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
 import {validateStatus,assertSession,readAllRecords,commitRecord} from '../web/android-cloud-sync.mjs';
+import {createNativeShareGate} from '../web/android-cloud-share-gate.mjs';
 
 const user=uid=>({uid,email:null,emailVerified:false,providerData:[{providerId:'google.com'}]});
 const status=(uid,generation=1,extra={})=>({busy:false,available:true,remember:false,generation,account:uid?user(uid):null,...extra});
@@ -71,13 +72,13 @@ function harness(){
   const win={dispatchEvent(e){events.push(e.type);}};
   const ctx=vm.createContext({
     window:win,Event:class{constructor(type){this.type=type;}},document:{getElementById:id=>id==='songsRoot'?root:null},
-    storage,api:{flushPending:()=>true},core:{canonical:JSON.stringify},blank:()=>({}),validateStatus,assertSession,
+    storage,api:{flushPending:()=>true},core:{canonical:JSON.stringify},blank:()=>({}),validateStatus,assertSession,createNativeShareGate,
     call:async(op,args)=>{calls.push([op,args]);return typeof response==='function'?response(op,args):response;},ready:async()=>true,
     clearTimeout(){},setTimeout(){},say(){},renderPanel(){},queue(){},friendly:e=>e.message,
     navigator:{onLine:true}
   });
   storage.switchScope=async(next)=>{switches.push(next);storage.scope=next;};
-  vm.runInContext("let account=null,generation=0,nativeGeneration=null,verifiedRemote=null,confirmed=false,timer=null,running=false,authBusy=false,firstStatus=true,guestRecoveryUid=null,remember=false;\n"+runtime+"\nwindow.test={settleStatus,refreshIdentity,authAction,authenticate,getSession,verifiedForAccount};",ctx);
+  vm.runInContext("let account=null,generation=0,nativeGeneration=null,verifiedRemote=null,confirmed=false,timer=null,running=false,authBusy=false,deferred=false,firstStatus=true,guestRecoveryUid=null,remember=false;\n"+runtime+"\nwindow.test={settleStatus,refreshIdentity,authAction,authenticate,getSession,verifiedForAccount};",ctx);
   return {win,storage,root,events,switches,calls,setResponse:r=>response=r};
 }
 test('busy auth never switches into guest, settled status changes scope only with native confirmation',async()=>{
@@ -109,4 +110,20 @@ test('rollback failure keeps Track quarantined instead of revealing wrong accoun
   assert.equal(h.win.__renaxCloudAccountReady,false);
   assert.equal(h.root.inert,true);
   assert.equal(h.root.style.visibility,'hidden');
+});
+
+test('integrated account controller shares one lock with auth, and verifies guest status',async()=>{
+  const h=harness();h.setResponse(status(null,3));
+  await h.win.test.settleStatus(status(null,3));
+  const gate=h.win.RENAX_NATIVE_SHARE_SESSION, session=gate.snapshot();
+  assert.equal(session.uid,null);assert.equal(session.ready,true);
+  let release,started;
+  const wait=new Promise(resolve=>{release=resolve;}),begin=new Promise(resolve=>{started=resolve;});
+  h.setResponse((op)=>op==='status'?status(null,3):(started(),wait));
+  const task=gate.run(session,(s,invoke)=>invoke('readShare',{uid:s.uid,generation:s.generation,token:'a'.repeat(32)}));
+  await begin;
+  assert.equal(await h.win.test.refreshIdentity(),false);
+  await assert.rejects(h.win.test.authAction('googleSignIn',{}),rejectCode('cloud/busy'));
+  release({schema:1});await task;
+  assert.equal(h.calls.filter(([op])=>op==='readShare').length,1);
 });

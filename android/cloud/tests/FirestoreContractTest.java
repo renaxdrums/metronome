@@ -9,6 +9,15 @@ public final class FirestoreContractTest {
         catch (IllegalArgumentException | IllegalStateException expected) { count++; return; }
         throw new AssertionError("Expected rejection");
     }
+    private static void quota(Runnable work) {
+        try { work.run(); }
+        catch (FirestoreContract.QuotaExceeded expected) {
+            if (!FirestoreContract.quotaExceeded(new IllegalStateException("wrapper",expected)))
+                throw new AssertionError("Wrapped quota classification lost");
+            count++; return;
+        }
+        throw new AssertionError("Expected quota exhaustion");
+    }
     private static void eq(long actual, long expected) {
         if (actual != expected) throw new AssertionError(actual + " != " + expected);
         count++;
@@ -60,7 +69,10 @@ public final class FirestoreContractTest {
         eq(FirestoreContract.nextCount(true, 120, 120), 1);
         eq(FirestoreContract.nextShareTotal(99, true), 100);
         eq(FirestoreContract.nextShareTotal(100, false), 100);
-        fail(() -> FirestoreContract.nextShareTotal(100, true));
+        quota(() -> FirestoreContract.nextShareTotal(100, true));
+        quota(() -> FirestoreContract.nextCount(false, 60, 60));
+        if (FirestoreContract.quotaExceeded(new IllegalStateException("account busy"))) throw new AssertionError("Incorrect quota classification");
+        count++;
         System.out.println("FirestoreContract " + count + " checks passed");
     }
 }

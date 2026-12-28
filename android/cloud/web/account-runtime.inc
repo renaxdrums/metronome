@@ -7,7 +7,8 @@ function markNativeReady(value){
 }
 markNativeReady(false);
 const nativeReady=()=>window.__renaxCloudAccountReady===true;
-const busyCloud=()=>running||authBusy;
+const busyCloud=()=>running||authBusy||shareGate.busy;
+let shareDeferredSync=false;
 // Do not expose a just-loaded user library until a fresh native snapshot
 // confirms the same identity. A failed rollback leaves Track quarantined;
 // the other local metronome modules remain usable.
@@ -49,6 +50,34 @@ function getSession(){
   return {uid:account?.uid??null,generation:nativeGeneration,token:generation,scope:storage.scope,ready:nativeReady()};
 }
 const assertCurrent=session=>assertSession(session,getSession());
+// Native shares (including guest public reads) must use the same one-operation
+// lock as authentication and backups. Never expose raw account credentials.
+const shareSnapshot=()=>({...getSession(),ready:nativeReady()&&!scopeQuarantine&&storage.healthy&&!deferred});
+const shareGate=createNativeShareGate({
+  snapshot:shareSnapshot,
+  accountBusy:()=>running||authBusy,
+  checkStatus:async()=>{
+    if(!await settleStatus(await call('status',{})))throw cloudFailure('cloud/stale-session','La session de partage est indisponible.');
+  },
+  call,
+  onBusy:active=>{
+    if(!active&&shareDeferredSync){
+      shareDeferredSync=false;
+      if(account&&nativeReady())queue();
+    }
+    renderPanel();
+  },
+  onError:error=>{
+    if(['cloud/stale-session','cloud/invalid-response','cloud/transport','cloud/timeout','cloud/deadline','cloud/unavailable'].includes(error?.code)){
+      invalidateIdentity();
+      // Recover via the controller, not an overlapping RPC.
+      clearTimeout(timer);
+      timer=setTimeout(()=>refreshIdentity(),1500);
+    }
+  },
+});
+window.RENAX_NATIVE_SHARE_SESSION=Object.freeze({snapshot:shareGate.snapshot,run:shareGate.run});
+
 const verifiedForAccount=()=>Boolean(account&&nativeReady()&&verifiedRemote?.uid===account.uid&&verifiedRemote?.generation===nativeGeneration&&verifiedRemote?.token===generation&&storage.scope==='user:'+account.uid);
 async function settleStatus(raw,{forceRemember=false}={}){
   const status=validateStatus(raw);
@@ -135,7 +164,9 @@ function automaticRecovery(session){
   guestRecoveryUid=null;
 }
 async function sync(){
-  if(!account||!nativeReady()||!storage.healthy||busyCloud())return;
+  if(!account||!nativeReady()||!storage.healthy)return;
+  if(shareGate.busy){shareDeferredSync=true;return;}
+  if(busyCloud())return;
   if(!navigator.onLine){say('Hors connexion');return;}
   running=true;confirmed=false;say('Synchronisation en cours');
   let session=null;

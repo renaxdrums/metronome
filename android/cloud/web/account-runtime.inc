@@ -227,6 +227,11 @@ async function authAction(op,args={}){
     if(!await settleStatus(await call('status',{}))||
       (account?.uid??null)!==expectedUid||nativeGeneration!==expectedGeneration)
       throw cloudFailure('cloud/stale-session','Le compte a changé. Réessayez.');
+    // An explicit logout may have succeeded natively even if its reply is
+    // lost or Credential Manager is still busy. Never expose the previous
+    // account's Track data until a settled native identity is confirmed.
+    // Ordinary network/App Check failure is not a logout and keeps local use.
+    if(op==='signOut'&&expectedUid!==null)quarantineScope(true);
     invalidateIdentity();
     dispatched=true;
     const result=await call(op,args);

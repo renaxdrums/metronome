@@ -35,6 +35,8 @@ debug), les ressources et l'alignement, puis le signer avec l'identité RENAX
 existante et vérifier les empreintes exactes. Ne jamais générer une nouvelle
 identité pour contourner l'absence de la clé privée.
 
+Sur le PC Windows propriétaire, voir [le parcours du candidat signé](SIGNED-CANDIDATE-LOCAL.md). Le script est préparé mais son exécution réelle sur ce poste reste à vérifier.
+
 La compilation ne prouve pas l'authentification, la synchronisation, App Check,
 la persistance des données ni l'absence de régression. Le WebView garde son SDK
 Firebase web désactivé et reçoit un canal natif séparé, lié au document HTTPS

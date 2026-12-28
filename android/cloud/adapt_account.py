@@ -60,6 +60,40 @@ def adapt_native_track_sharing(site: Path) -> None:
     path.write_text(source, encoding='utf-8')
 
 
+def adapt_native_tool_navigation(site: Path) -> None:
+    """Keep the internal WebView document URL exact across tool history."""
+    path = site/'musician-tools.mjs'
+    source = path.read_text(encoding='utf-8')
+    # Preserve the rest of the generated module, including the stamped tuner
+    # dependency, tool state, accessibility, and Back/Forward state entries.
+    pattern = (r"""function\s+url\s*\(\s*tool\s*\)\s*\{\s*const\s+result\s*=\s*new\s+URL\s*\(\s*location\.href\s*\)\s*;\s*"""
+               r"""result\.searchParams\.set\(\s*(['"])tool\1\s*,\s*tool\s*\)\s*;\s*"""
+               r"""return\s+result\.pathname\s*\+\s*result\.search\s*\+\s*result\.hash\s*;\s*\}""")
+    source, count = re.subn(pattern, "function url(tool){return '/app/index.html';}", source)
+    if count != 1:
+        raise AccountBuildError('Expected exactly one reviewed tool URL builder in Android assets.')
+    path.write_text(source, encoding='utf-8')
+    # The classic navigation script restores history before the deferred
+    # musician-tools module exists. Preserve the restored tool in its dataset
+    # so a reload of the exact native URL does not silently reset the tuner.
+    history_path = site/'navigation-history.js'
+    history = history_path.read_text(encoding='utf-8')
+    restore = r"""window\.RENAX_TOOLS\?\.show\(\s*state\.tool\s*\|\|\s*(['"])metronome\1\s*,\s*\{\s*notify\s*:\s*false\s*\}\s*\)\s*;"""
+    history, count = re.subn(restore,
+        "if(window.RENAX_TOOLS){window.RENAX_TOOLS.show(state.tool||'metronome',{notify:false});}"
+        "else{document.documentElement.dataset.tool=state.tool==='tuner'?'tuner':'metronome';}", history)
+    if count != 1:
+        raise AccountBuildError('Expected exactly one reviewed tool restoration in Android history.')
+    history_path.write_text(history, encoding='utf-8')
+    # Before module initialization (or modified click), the initial HTML link
+    # must also target the exact native document. No inline CSP script changes.
+    index = site/'index.html'
+    html = index.read_text(encoding='utf-8')
+    html = once(html, 'id="toolSwitchLink" href="?tool=tuner"',
+                'id="toolSwitchLink" href="/app/index.html"')
+    index.write_text(html, encoding='utf-8')
+
+
 def native_account_assets(root: Path, site: Path) -> None:
     web = Path(__file__).parent / 'web'
     originals = {}
@@ -152,6 +186,7 @@ setInterval(()=>{if(!document.hidden&&account&&nativeReady()&&navigator.onLine&&
     (site/'local-backup.js').write_text(storage_source,encoding='utf-8')
     (site/'playlist-sharing.js').write_text(sharing,encoding='utf-8')
     adapt_native_track_sharing(site)
+    adapt_native_tool_navigation(site)
     shutil.copyfile(web/'android-cloud-sync.mjs',site/'android-cloud-sync.mjs')
     for filename in ('android-cloud-sharing.mjs','android-cloud-share-gate.mjs'):
         shutil.copyfile(web/filename,site/filename)

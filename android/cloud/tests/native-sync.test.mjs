@@ -78,7 +78,7 @@ function harness(){
     navigator:{onLine:true}
   });
   storage.switchScope=async(next)=>{switches.push(next);storage.scope=next;};
-  vm.runInContext("let account=null,generation=0,nativeGeneration=null,verifiedRemote=null,confirmed=false,timer=null,running=false,authBusy=false,deferred=false,firstStatus=true,guestRecoveryUid=null,remember=false;\n"+runtime+"\nwindow.test={settleStatus,refreshIdentity,authAction,authenticate,getSession,verifiedForAccount};",ctx);
+  vm.runInContext("let account=null,generation=0,nativeGeneration=null,verifiedRemote=null,confirmed=false,timer=null,running=false,authBusy=false,deferred=false,firstStatus=true,guestRecoveryUid=null,remember=false,message='local';\n"+runtime+"\nwindow.test={settleStatus,refreshIdentity,authAction,authenticate,getSession,verifiedForAccount};",ctx);
   return {win,storage,root,events,switches,calls,setResponse:r=>response=r};
 }
 test('busy auth never switches into guest, settled status changes scope only with native confirmation',async()=>{
@@ -126,4 +126,30 @@ test('integrated account controller shares one lock with auth, and verifies gues
   await assert.rejects(h.win.test.authAction('googleSignIn',{}),rejectCode('cloud/busy'));
   release({schema:1});await task;
   assert.equal(h.calls.filter(([op])=>op==='readShare').length,1);
+});
+
+test('interrupted logout hides previous account until a settled guest session',async()=>{
+  const h=harness();const alice=status('alice',3);h.setResponse(alice);
+  await h.win.test.settleStatus(alice);
+  let reject,started,dispatched=false;
+  const wait=new Promise((_resolve,no)=>{reject=no;}),begin=new Promise(resolve=>{started=resolve;});
+  h.setResponse(op=>{
+    if(op==='signOut'){dispatched=true;started();return wait;}
+    return dispatched?status(null,4,{busy:true}):alice;
+  });
+  const task=h.win.test.authAction('signOut');await begin;
+  assert.equal(h.root.inert,true);assert.equal(h.root.style.visibility,'hidden');
+  reject(Object.assign(Error('no acknowledgement'),{code:'cloud/deadline'}));await task;
+  assert.equal(h.storage.scope,'user:alice');assert.equal(h.root.inert,true);
+  assert.equal(h.win.__renaxCloudAccountReady,false);
+  h.setResponse(status(null,5));assert.equal(await h.win.test.refreshIdentity(),true);
+  assert.equal(h.storage.scope,'guest');assert.equal(h.root.inert,false);
+});
+test('failed logout with confirmed original identity reopens only that scope',async()=>{
+  const h=harness();const alice=status('alice',3);h.setResponse(alice);
+  await h.win.test.settleStatus(alice);
+  h.setResponse(op=>{if(op==='signOut')throw Error('logout failed');return alice;});
+  await h.win.test.authAction('signOut');
+  assert.equal(h.storage.scope,'user:alice');assert.equal(h.root.inert,false);
+  assert.equal(h.win.__renaxCloudAccountReady,true);
 });

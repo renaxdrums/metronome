@@ -37,7 +37,9 @@ jobs:
           echo "20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78  $gradle_zip" | sha256sum --check
           unzip -q "$gradle_zip" -d "$RUNNER_TEMP"
       - name: Verify isolated asset preparation contracts
-        run: python3 -m unittest discover -s android/cloud -p test_prepare_cloud.py
+        run: |
+          python3 -m unittest discover -s android/cloud -p test_prepare_cloud.py
+          python3 -m unittest discover -s android/qa -p test_inspect_cloud_manifest.py
       - name: Verify native Firestore schema and account-boundary contract
         run: |
           classes="$RUNNER_TEMP/renax-cloud-contract"
@@ -85,4 +87,11 @@ jobs:
           PY
           "$RUNNER_TEMP/gradle-8.13/bin/gradle" --no-daemon --no-build-cache \
             -p android/cloud -PrenaxPython=python3 -PrenaxCiCompileOnly=true compileReleaseJavaWithJavac
+          # This configuration is synthetic. Review only manifest capability
+          # names, never metadata or Google configuration values.
+          mapfile -t manifests < <(find android/cloud/build/intermediates/packaged_manifests/release -type f -name AndroidManifest.xml)
+          test "${#manifests[@]}" -eq 1
+          manifest_report="$RUNNER_TEMP/renax-cloud-manifest-review.json"
+          python3 android/qa/inspect_cloud_manifest.py --manifest "${manifests[0]}" --report "$manifest_report"
+          cat "$manifest_report"
           test -z "$(find android/cloud/build -type f \( -name '*.apk' -o -name '*.aab' \) -print)"

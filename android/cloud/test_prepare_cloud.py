@@ -7,7 +7,7 @@ import unittest
 import xml.etree.ElementTree as ET
 
 import prepare_cloud as build
-from adapt_account import AccountBuildError, adapt_native_track_sharing, native_account_assets, stamped_core_url
+from adapt_account import AccountBuildError, adapt_native_track_sharing, adapt_native_tool_navigation, native_account_assets, stamped_core_url
 
 
 MANIFEST = '''<manifest xmlns:android="http://schemas.android.com/apk/res/android"
@@ -72,6 +72,24 @@ if(control.matches(".song-back,.song-open,.song-direct-play,.song-block-play,#so
         with self.assertRaises(AccountBuildError):
             adapt_native_track_sharing(self.root/'site')
 
+    def write_tool_fixture(self):
+        self.write('site/index.html', '<a id="toolSwitchLink" href="?tool=tuner">Accordeur</a>')
+        self.write('site/navigation-history.js', 'function restore(state){window.RENAX_TOOLS?.show(state.tool||"metronome",{notify:false});}')
+        return self.write('site/musician-tools.mjs', """import{createTuner}from"./tuner-ui.mjs?v=0123456789ab";function url(tool){const result=new URL(location.href);result.searchParams.set("tool",tool);return result.pathname+result.search+result.hash;}function show(tool){return tool;}""")
+
+    def test_native_tool_history_uses_exact_document_without_changing_other_code(self):
+        path = self.write_tool_fixture()
+        original = path.read_text(encoding='utf-8')
+        adapt_native_tool_navigation(self.root/'site')
+        actual = path.read_text(encoding='utf-8')
+        self.assertEqual(actual,original.replace('function url(tool){const result=new URL(location.href);result.searchParams.set("tool",tool);return result.pathname+result.search+result.hash;}', "function url(tool){return '/app/index.html';}"))
+        self.assertIn("document.documentElement.dataset.tool=state.tool==='tuner'",
+                      (self.root/'site/navigation-history.js').read_text(encoding='utf-8'))
+        self.assertIn('href="/app/index.html"', (self.root/'site/index.html').read_text(encoding='utf-8'))
+
+        with self.assertRaises(AccountBuildError):
+            adapt_native_tool_navigation(self.root/'site')
+
     def test_native_account_adaptation_with_reviewed_sources_and_compact_imports(self):
         repository = Path(__file__).resolve().parents[2]
         site = self.root / 'site'
@@ -81,6 +99,7 @@ if(control.matches(".song-back,.song-open,.song-direct-play,.song-block-play,#so
         share_core = './playlist-sharing-core.mjs?v=abcdef012345'
         self.write('site/playlist-sharing.js', f'import{{SHARE_ID_PATTERN}}from"{share_core}";')
         self.write_track_fixture()
+        self.write_tool_fixture()
 
         native_account_assets(repository, site)
         self.assertIn(f"import * as core from '{target}';",

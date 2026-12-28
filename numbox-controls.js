@@ -8,7 +8,12 @@
   /** @param {Element} wrap @param {boolean} [restoreFocus] */
   function close(wrap, restoreFocus = false) {
     const menu = wrap.querySelector('.numbox-menu');
-    if (menu instanceof HTMLElement && menu.matches(':popover-open')) menu.hidePopover();
+    if (
+      menu instanceof HTMLElement &&
+      typeof menu.hidePopover === 'function' &&
+      menu.matches(':popover-open')
+    )
+      menu.hidePopover();
     wrap.classList.remove('open');
     const trigger = /** @type {HTMLButtonElement | null} */ (wrap.querySelector('.numbox-button'));
     trigger?.setAttribute('aria-expanded', 'false');

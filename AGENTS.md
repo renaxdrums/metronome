@@ -15,3 +15,8 @@
   opened modal dialog. Existing modal confirmation behavior remains mandatory.
 
 Do not modify approved audio behavior or unrelated theme colors for a layout fix.
+
+## Functional freeze — release readiness (2026-12-26)
+
+- Preserve all approved features, behavior, audio and interface decisions. Until release readiness is approved, accept only defect fixes, security, performance, accessibility, compatibility, tests and release preparation within the requested scope.
+- No new features or redesign without explicit approval. Keep fixes minimal, test relevant desktop/mobile and native paths, and merge/deploy only after required checks pass. Native release requires real-device validation before private beta; beta fixes before store distribution.

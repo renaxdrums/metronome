@@ -17,3 +17,13 @@ jobs:
       - name: Verify APK archive paths and asset bytes
         shell: pwsh
         run: ./android/test-apk-assets.ps1
+      - name: Verify future Firebase Android configuration gate (offline fixtures)
+        if: runner.os == 'Linux'
+        run: python3 -m unittest discover -s android/qa -p test_firebase_preflight.py
+
+      - name: Verify the signed APK audit gate with synthetic fixtures
+        if: runner.os == 'Linux'
+        run: python3 -m unittest discover -s android/qa -p test_audit_signed_apk.py
+      - name: Verify isolated cloud build preparation with synthetic fixtures
+        if: runner.os == 'Linux'
+        run: python3 -m unittest discover -s android/cloud -p test_prepare_cloud.py

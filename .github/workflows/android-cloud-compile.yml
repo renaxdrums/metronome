@@ -1,0 +1,103 @@
+name: Android cloud SDK compile only
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'android/cloud/**'
+      - 'android/app/src/main/java/**'
+      - 'android/firebase_preflight.py'
+      - '.github/workflows/android-cloud-compile.yml'
+permissions:
+  contents: read
+concurrency:
+  group: cloud-compile-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - name: Install isolated compiler and build dependencies
+        run: |
+          sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+          npm install --prefix "$RUNNER_TEMP/renax-cloud-deps" --no-audit --no-fund esbuild@0.28.2 espree@11.2.0 html-minifier-terser@7.2.0
+          gradle_zip="$RUNNER_TEMP/gradle-8.13-bin.zip"
+          curl --fail --location --retry 2 --silent --show-error https://services.gradle.org/distributions/gradle-8.13-bin.zip --output "$gradle_zip"
+          echo "20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78  $gradle_zip" | sha256sum --check
+          unzip -q "$gradle_zip" -d "$RUNNER_TEMP"
+      - name: Verify isolated asset preparation contracts
+        run: |
+          python3 -m unittest discover -s android/cloud -p test_prepare_cloud.py
+          python3 -m unittest discover -s android/qa -p test_inspect_cloud_manifest.py
+          python3 -m unittest discover -s android/qa -p test_audit_signed_apk.py
+      - name: Verify native Firestore schema and account-boundary contract
+        run: |
+          classes="$RUNNER_TEMP/renax-cloud-contract"
+          mkdir -p "$classes"
+          javac -d "$classes" android/cloud/src/main/java/com/renaxdrums/metronome/cloud/FirestoreContract.java android/cloud/tests/FirestoreContractTest.java
+          java -cp "$classes" com.renaxdrums.metronome.cloud.FirestoreContractTest
+      - name: Verify the bounded native message framing
+        run: |
+          classes="$RUNNER_TEMP/renax-cloud-wire-test"
+          mkdir -p "$classes"
+          javac -d "$classes" android/cloud/src/main/java/com/renaxdrums/metronome/cloud/CloudWire.java android/cloud/tests/CloudWireTest.java
+          java -cp "$classes" com.renaxdrums.metronome.cloud.CloudWireTest
+      - name: Verify the native cloud WebView contracts offline
+        env:
+          NODE_PATH: ${{ runner.temp }}/renax-cloud-deps/node_modules
+          RENAX_TEST_PRODUCTION_MINIFIER: "1"
+        run: node --test android/cloud/tests/*.test.*
+      - name: Compile and run release lint with synthetic, unusable configuration (no APK or device)
+        env:
+          NODE_PATH: ${{ runner.temp }}/renax-cloud-deps/node_modules
+        run: |
+          test ! -e android/cloud/google-services.json
+          trap 'rm -f android/cloud/google-services.json; rm -rf android/cloud/build' EXIT
+          python3 - <<'PY'
+          import json, sys
+          from pathlib import Path
+          sys.path.insert(0, 'android')
+          from firebase_preflight import PROJECT_ID, PROJECT_NUMBER, ANDROID_APP_ID, PACKAGE_NAME, CERT_SHA1
+          # Public expected identity fields are required by the config preflight;
+          # the OAuth clients and API key are deliberately invalid, never copied
+          # from the real project. No networking, signing, install or artifact.
+          data = {
+            'renax_ci_compile_only': True,
+            'project_info': {'project_id': PROJECT_ID, 'project_number': PROJECT_NUMBER},
+            'client': [{
+              'client_info': {'mobilesdk_app_id': ANDROID_APP_ID, 'android_client_info': {'package_name': PACKAGE_NAME}},
+              'oauth_client': [
+                {'client_type': 1, 'client_id': PROJECT_NUMBER + '-ci-invalid-android.apps.googleusercontent.com',
+                 'android_info': {'package_name': PACKAGE_NAME, 'certificate_hash': CERT_SHA1}},
+                {'client_type': 3, 'client_id': PROJECT_NUMBER + '-ci-invalid-web.apps.googleusercontent.com'},
+              ],
+              'api_key': [{'current_key': 'CI_ONLY_INVALID_API_KEY_NEVER_USE'}],
+            }],
+            'configuration_version': '1',
+          }
+          with Path('android/cloud/google-services.json').open('x') as stream:
+              json.dump(data, stream)
+          PY
+          "$RUNNER_TEMP/gradle-8.13/bin/gradle" --no-daemon --no-build-cache \
+            -p android/cloud -PrenaxPython=python3 -PrenaxCiCompileOnly=true compileReleaseJavaWithJavac lintVitalRelease
+          # This configuration is synthetic. Review only manifest capability
+          # names, never metadata or Google configuration values.
+          mapfile -t manifests < <(find android/cloud/build/intermediates/packaged_manifests/release -type f -name AndroidManifest.xml)
+          test "${#manifests[@]}" -eq 1
+          manifest_report="$RUNNER_TEMP/renax-cloud-manifest-review.json"
+          merger_report="android/cloud/build/outputs/logs/manifest-merger-release-report.txt"
+          test -f "$merger_report"
+          python3 android/qa/inspect_cloud_manifest.py --manifest "${manifests[0]}" --merger-report "$merger_report" --report "$manifest_report"
+          cat "$manifest_report"
+          test -z "$(find android/cloud/build -type f \( -name '*.apk' -o -name '*.aab' \) -print)"

@@ -1,5 +1,6 @@
 name: Android native application
 on:
+  workflow_dispatch:
   pull_request:
     paths: ['android/**', '.github/workflows/android-native.yml']
   push:
@@ -21,7 +22,7 @@ jobs:
         include:
           - api: 34
             target: default # AOSP image, as on API 35/36; release does not require Play services.
-            gpu: swiftshader
+            gpu: swangle # Alternate GLES backend after repeated SwiftShader ColorBuffer/QEMU failures.
             cores: 2
             ram: 4096
           - api: 35

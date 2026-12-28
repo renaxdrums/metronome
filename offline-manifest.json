@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "4b3b368b21b18724",
+  "revision": "f0bfbae490e63ebf",
   "resources": [
     {
       "path": "accessibility.css",
@@ -294,7 +294,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "734fc7bbc156bf132f20091b73b0f148a6f7c500ad7a3e6964e86e532b107ac2",
+      "sha256": "4c39910a6037d3035372ca59d7045fcf6ad93f8681a5c4264a1bcf2ec7664f40",
       "text": true
     },
     {
@@ -354,7 +354,7 @@
     },
     {
       "path": "metronome-transport.js",
-      "sha256": "7cbb779d53050ee3d0a1ac191e84301a19ccebfff56fe14600c2373c1d1974a8",
+      "sha256": "1e74d658b0d573df527e194e6fa16465a6d08f0d9a751a573563eed608a9d75f",
       "text": true
     },
     {
@@ -434,7 +434,7 @@
     },
     {
       "path": "numbox-controls.js",
-      "sha256": "f8254cc747d72cf7158afbf8d0857feac30aa77f22d7e94db17a3783df45897d",
+      "sha256": "88a43b296d702f5cc6634292612dea74eb0720e3df81bf2628c7081044bab0e7",
       "text": true
     },
     {
@@ -449,7 +449,7 @@
     },
     {
       "path": "onboarding-guide.js",
-      "sha256": "bbb1283d6e6dbe3695f7731a3f9a06422fa3a2d51200393a07423d861ee6e60b",
+      "sha256": "9a94a9cf7492f572c937024ea86922bbdd75d4c6c11fdaa936b63902570a1060",
       "text": true
     },
     {
@@ -579,7 +579,7 @@
     },
     {
       "path": "studio-system.css",
-      "sha256": "565d03ddc75ee1a7add6b2a056be467125c56d4661925d5dd2fe46365c37eaf9",
+      "sha256": "c3a1a0eadc3333f5935f5b443d87639a315162eaaa96dbbc1a2fcfef6c09ea32",
       "text": true
     },
     {

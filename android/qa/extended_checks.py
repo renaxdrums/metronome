@@ -1,5 +1,5 @@
 """Native WebView checks for editing, transport rules and every exposed preference."""
-import json, time
+import json, time, sys
 
 
 def run_extended_checks(api, api_request, type_ascii):
@@ -12,8 +12,10 @@ def run_extended_checks(api, api_request, type_ascii):
 
     def modal(value=None):
         wait('!!document.querySelector("dialog[open] .song-confirm-accept")')
-        if value is not None:set_value('dialog[open] input',value,'input')
-        tap('dialog[open] .song-confirm-accept')
+        if value is not None:require(set_value('dialog[open] input',value,'input')==str(value),'Dialog input did not retain the requested value')
+        # Preserve the expected input across asynchronous native IME layout.
+        # The probe requires exactly one trusted click, never retries a tap.
+        tap('dialog[open] .song-confirm-accept',ack=True,dialog_value=value)
         wait('!document.querySelector("dialog[open]")')
 
     def seed_tracks():
@@ -59,7 +61,9 @@ def run_extended_checks(api, api_request, type_ascii):
 
     def volume_output():
         nav('metronome');set_value('#soundBank','clic');set_value('#bpmSlider',240,'input');tap('#playBtn');wait('isPlaying')
-        js('(()=>{window.__qaVolumeAnalyser=audioCtx.createAnalyser();__qaVolumeAnalyser.fftSize=4096;window.__qaVolumeSink=audioCtx.createMediaStreamDestination();__qaVolumeAnalyser.connect(__qaVolumeSink);getAudioMixDestination(audioCtx).connect(__qaVolumeAnalyser);window.__qaVolumeEvents=[];window.__qaVolumeClick=playClick;playClick=function(...args){__qaVolumeEvents.push({volume:masterVolume,bank:currentBank,time:args[1]});return __qaVolumeClick(...args)};return true})()')
+        # Observe the existing mix without creating an additional QA-only audio sink.
+        # The all-bank signal check uses the same unconnected-output analyser.
+        js('(()=>{window.__qaVolumeAnalyser=audioCtx.createAnalyser();__qaVolumeAnalyser.fftSize=4096;getAudioMixDestination(audioCtx).connect(__qaVolumeAnalyser);window.__qaVolumeEvents=[];window.__qaVolumeClick=playClick;playClick=function(...args){__qaVolumeEvents.push({volume:masterVolume,bank:currentBank,time:args[1]});return __qaVolumeClick(...args)};return true})()')
         peaks=[]
         try:
             for value in [0,100]:
@@ -67,9 +71,19 @@ def run_extended_checks(api, api_request, type_ascii):
                 js('(()=>{window.__qaVolumePeak=null;const data=new Float32Array(__qaVolumeAnalyser.fftSize),start=performance.now();let peak=0;const timer=setInterval(()=>{__qaVolumeAnalyser.getFloatTimeDomainData(data);if(performance.now()-start>300)for(const x of data)peak=Math.max(peak,Math.abs(x));if(performance.now()-start>900){clearInterval(timer);__qaVolumePeak=peak}},20);return true})()')
                 peak=wait('window.__qaVolumePeak',lambda x:x is not None);peaks.append({'volume':value,'peak':peak})
             require(all(peak['peak']>1e-5 for peak in peaks) and all(event['volume']==1 for event in js('__qaVolumeEvents')),'Fixed master gain must remain audible, including legacy volume input: '+str(peaks)+'; events='+str(js('__qaVolumeEvents')))
+            require(js('isPlaying'),'Playback stopped unexpectedly during the fixed-gain check')
+            # Keep the measured graph intact until the trusted native Stop.
+            tap('#playBtn');wait('!isPlaying')
             return peaks
         finally:
-            js('(()=>{getAudioMixDestination(audioCtx).disconnect(__qaVolumeAnalyser);__qaVolumeAnalyser.disconnect();__qaVolumeSink.stream.getTracks().forEach(t=>t.stop());playClick=__qaVolumeClick;return true})()');tap('#playBtn');wait('!isPlaying');set_value('#bpmSlider',120,'input');set_value('#volumeSlider',100,'input')
+            failed=sys.exc_info()[0] is not None
+            try:
+                # Only cleanup may stop directly after a failed native gesture;
+                # the original failure is still raised and recorded by check().
+                js('(()=>{try{if(isPlaying)stopMetronome()}finally{playClick=__qaVolumeClick;getAudioMixDestination(audioCtx).disconnect(__qaVolumeAnalyser);__qaVolumeAnalyser.disconnect()}return true})()');set_value('#bpmSlider',120,'input');set_value('#volumeSlider',100,'input')
+            except Exception as error:
+                if not failed:raise
+                print('Fixed-gain cleanup also failed: '+str(error),flush=True)
 
     def reset_undo():
         nav('metronome');set_value('#bpmSlider',126,'input');time.sleep(.35);set_value('#bpmSlider',174,'input');time.sleep(.35)
@@ -134,23 +148,70 @@ def run_extended_checks(api, api_request, type_ascii):
         tap('#index2SettingsBtn');wait('document.querySelector("#index2SettingsBtn").getAttribute("aria-expanded")',lambda x:x=='false')
         return {'bluetooth_manual_ms':[200,0],'setting_persisted':True,'gear_opens_and_closes':True}
 
+    def observe_track_transport(expected):
+        # The fixture lasts one second at 240 BPM. Native tap acknowledgement
+        # and host polling can return after the complete song on a busy emulator.
+        # Observe transitions inside the WebView BEFORE the one native gesture;
+        # never simulate playback, retry taps, or infer success from a final state.
+        js('''(()=>{
+          if(isPlaying)throw Error("Track transport must start stopped");
+          const q={states:[],clicks:[]};
+          q.sample=()=>{
+            const n=RENAX_SONGS.navigation;
+            const state={playing:!!isPlaying,profile:n.profile,song:n.song};
+            const last=q.states.at(-1);
+            if(!last||last.playing!==state.playing||last.profile!==state.profile||last.song!==state.song)
+              q.states.push({...state,t:performance.now()});
+          };
+          q.listener=e=>{
+            if(e.target.closest?.("#playBtn")) {
+              q.clicks.push({trusted:e.isTrusted,t:performance.now()});
+              q.sample();
+            }
+          };
+          document.addEventListener("click",q.listener,true);
+          q.sample();q.timer=setInterval(q.sample,20);
+          window.__qaTrackTransport=q;return true;
+        })()''')
+        snapshot='(()=>{const q=window.__qaTrackTransport;q.sample();return {states:q.states,clicks:q.clicks}})()'
+        def played(state):
+            tracks=[]
+            for event in state['states']:
+                if event['playing']:
+                    ident=(event['profile'],event['song'])
+                    if not tracks or tracks[-1]!=ident:tracks.append(ident)
+            return tracks
+        expected_tracks=[('qa-first',song) for song in expected]
+        try:
+            tap('#playBtn')
+            wait(snapshot,lambda state:bool(played(state)),timeout=20)
+            observed=wait(snapshot,lambda state:len(played(state))>=len(expected_tracks) and not state['states'][-1]['playing'],timeout=20)
+            require(played(observed)==expected_tracks,'Track playback order/profile mismatch: '+str(observed))
+            require(len(observed['clicks'])==1 and observed['clicks'][0]['trusted'],'Expected exactly one trusted Play click: '+str(observed))
+            return observed
+        except Exception as error:
+            try: detail=js(snapshot)
+            except Exception as nested: detail=str(nested)
+            raise AssertionError(str(error)+'; track transport trace='+str(detail)) from error
+        finally:
+            js('(()=>{const q=window.__qaTrackTransport;if(q){clearInterval(q.timer);document.removeEventListener("click",q.listener,true);delete window.__qaTrackTransport}return true})()')
+
     def playlist_transport():
         nav('tracks');original=seed_tracks()
         try:
-            tap('#playBtn');wait('isPlaying&&RENAX_SONGS.navigation.song==="Track QA A"');wait('!isPlaying',timeout=8)
+            first=observe_track_transport(['Track QA A'])
             require(js('RENAX_SONGS.navigation.profile')=='qa-first','Playback chose wrong first nonempty playlist')
             require(js('RENAX_SONGS.library.profiles.find(p=>p.id==="qa-first").songs.every(s=>s.chainNext!==true)'),'Chaining should be off initially for every song')
-            tap('.song-playlist-card[data-song-id="Track QA B"] .song-open');tap('#playBtn');wait('isPlaying&&RENAX_SONGS.navigation.song==="Track QA B"');wait('!isPlaying',timeout=8)
+            tap('.song-playlist-card[data-song-id="Track QA B"] .song-open');selected=observe_track_transport(['Track QA B'])
             # Chaining is a per-song detail control, not the removed playlist toggle.
             js('RENAX_SONGS.restoreNavigation({pane:"songs",view:"detail",profile:"qa-first",song:"Track QA A"})')
             require(js('document.querySelector(".song-next-toggle").getAttribute("aria-pressed")')=='false','First song chaining should be off')
             tap('.song-next-toggle')
             require(js('RENAX_SONGS.library.profiles.find(p=>p.id==="qa-first").songs[0].chainNext===true'),'First song chaining was not saved')
             require(js('RENAX_SONGS.library.profiles.find(p=>p.id==="qa-first").songs[1].chainNext!==true'),'Chaining leaked to the second song')
-            tap('#playBtn')
-            wait('isPlaying&&RENAX_SONGS.navigation.song==="Track QA B"',timeout=10);wait('!isPlaying',timeout=8)
+            chained=observe_track_transport(['Track QA A','Track QA B'])
             require(js('RENAX_SONGS.navigation.profile')=='qa-first','Playback crossed into a different playlist')
-            return {'first_nonempty_playlist':True,'selected_track':True,'default_end_stop':True,'optional_chain_within_playlist_only':True}
+            return {'first_nonempty_playlist':True,'selected_track':True,'default_end_stop':True,'optional_chain_within_playlist_only':True,'transport_traces':[first,selected,chained]}
         finally:restore_tracks(original)
 
     def empty_track():
@@ -359,7 +420,7 @@ def run_extended_checks(api, api_request, type_ascii):
         ('native_long_press_block_reorder',native_block_reorder),
         ('native_tap_tempo_measured_intervals',tap_tempo),
         ('native_tempo_stepper_boundaries',step_limits),
-        ('volume_zero_mutes_actual_signal',volume_output),
+        ('fixed_master_gain_remains_audible',volume_output),
         ('reset_and_undo_controls',reset_undo),
         ('all_silent_cycle_count_options',silent_options),
         ('bravura_partition_editor_and_grouping',score_editor),

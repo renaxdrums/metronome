@@ -1,0 +1,109 @@
+// Separate SDK build. The existing PowerShell/AAPT and Android QA builds do not
+// reference this project or its dependencies.
+plugins {
+    id 'com.android.application' version '8.13.2'
+    id 'com.google.gms.google-services' version '4.6.0'
+}
+
+if (gradle.gradleVersion != '8.13') {
+    throw new GradleException('RENAX cloud build requires Gradle 8.13.')
+}
+if (!JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_17)) {
+    throw new GradleException('RENAX cloud build requires JDK 17 or newer.')
+}
+
+final def requestedTarget = providers.gradleProperty('renaxTargetSdk').orElse('35').get()
+if (!(requestedTarget in ['35', '36'])) {
+    throw new GradleException('renaxTargetSdk must be 35 or 36.')
+}
+final def compileOnly = providers.gradleProperty('renaxCiCompileOnly').orElse('false').get() == 'true'
+// CI may compile and run the actual release lint gate, but never assemble,
+// package, sign or install an APK with synthetic credentials.
+final def ciTasks = gradle.startParameter.taskNames.collect { it.startsWith(':') ? it.substring(1) : it }
+if (compileOnly && !(ciTasks == ['compileReleaseJavaWithJavac'] || ciTasks == ['compileReleaseJavaWithJavac', 'lintVitalRelease'])) {
+    throw new GradleException('Synthetic CI config permits Java compilation and release lint only; no APK or bundle.')
+}
+final def prepared = layout.buildDirectory.dir('generated/renax/main')
+final def prepareScript = file('prepare_cloud.py')
+final def pythonCommand = providers.gradleProperty('renaxPython').orElse('python').get()
+
+android {
+    namespace 'com.renaxdrums.metronome'
+    compileSdk 36
+    buildToolsVersion '35.0.0'
+
+    defaultConfig {
+        applicationId 'com.renaxdrums.metronome'
+        minSdk 26
+        targetSdk requestedTarget.toInteger()
+        versionCode 2
+        versionName '1.0.1'
+    }
+
+    sourceSets {
+        main {
+            // Legacy activity is shared; Firebase-specific classes live only in this project.
+            java.srcDirs = ['../app/src/main/java', 'src/main/java']
+            manifest.srcFile(prepared.map { it.file('AndroidManifest.xml') }.get().asFile)
+            res.srcDirs = ['../app/src/main/res', prepared.map { it.dir('res') }.get().asFile]
+            assets.srcDirs = [prepared.map { it.dir('assets') }.get().asFile]
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    buildTypes {
+        release {
+            debuggable false
+            minifyEnabled false
+            // Deliberately unsigned. The established RENAX key is never accessed here.
+            signingConfig null
+        }
+    }
+}
+
+androidComponents {
+    // Do not generate a debug-signed package bearing the production identity.
+    beforeVariants(selector().withBuildType('debug')) { variantBuilder ->
+        variantBuilder.enable = false
+    }
+}
+
+final def verifyConfig = tasks.register('verifyFirebaseConfig', Exec) {
+    workingDir projectDir
+    commandLine([pythonCommand, prepareScript.absolutePath, 'verify'] + (compileOnly ? ['--ci-compile-only'] : []))
+}
+
+final def prepareAssets = tasks.register('prepareRenaxAssets', Exec) {
+    dependsOn verifyConfig
+    workingDir projectDir
+    commandLine([pythonCommand, prepareScript.absolutePath, 'prepare', requestedTarget] + (compileOnly ? ['--ci-compile-only'] : []))
+    outputs.dir(prepared)
+    // The existing production tool reads the entire web source tree. Do not
+    // claim incremental/cached correctness with an incomplete input inventory.
+    outputs.upToDateWhen { false }
+}
+
+// The Google plugin must never process a configuration before the offline gate.
+// configureEach also handles future lazily registered variant tasks.
+tasks.configureEach {
+    if (name in ['preBuild', 'preReleaseBuild', 'processReleaseMainManifest', 'mergeReleaseResources', 'mergeReleaseAssets']) {
+        dependsOn prepareAssets
+    }
+    if (name.startsWith('process') && name.endsWith('GoogleServices')) {
+        dependsOn verifyConfig
+    }
+}
+
+dependencies {
+    implementation platform('com.google.firebase:firebase-bom:35.3.0')
+    implementation 'com.google.firebase:firebase-auth'
+    implementation 'com.google.firebase:firebase-firestore'
+    implementation 'com.google.firebase:firebase-appcheck-playintegrity'
+    implementation 'androidx.credentials:credentials:1.6.0'
+    implementation 'androidx.credentials:credentials-play-services-auth:1.6.0'
+    implementation 'com.google.android.libraries.identity.googleid:googleid:1.2.0'
+}

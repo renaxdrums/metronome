@@ -32,7 +32,7 @@ def wait(expression,predicate=bool,timeout=20):
   if predicate(last):return last
   time.sleep(.2)
  raise AssertionError('Timed out: '+expression+'; last='+str(last)[:400])
-def tap(selector,scroll=True):
+def tap(selector,scroll=True,ack=False,dialog_value=None):
  dismiss_launcher_boot_dialog()
  # On compact screens the editor is an explicit second view. Open it through
  # the same visible tab a person uses before sending a native touch gesture.
@@ -42,7 +42,12 @@ def tap(selector,scroll=True):
   if js('document.querySelector('+json.dumps(button)+')?.getClientRects().length>0'):
    request('tapCss',selector=button,scroll=False)
    wait('document.body.dataset.mobilePane',lambda x:x==state['pane'])
- request('tapCss',selector=selector,scroll=scroll,ack=selector in ('#playBtn','#trainBtn','#trainingVisualBtn','#mp3ExportDownload','#panicBtn'))
+ options={'selector':selector,'scroll':scroll,'ack':ack or selector in ('#playBtn','#trainBtn','#trainingVisualBtn','#mp3ExportDownload','#panicBtn')}
+ if dialog_value is not None:options['dialogValue']=str(dialog_value)
+ result=request('tapCss',**options)
+ if dialog_value is not None:
+  require(result['trustedClicks']==1,'Expected one trusted native confirmation')
+  print('Native input confirmation: one trusted click; IME dismissed='+str(result['imeDismissed']),flush=True)
 def click(selector):return js('(()=>{const e=document.querySelector('+json.dumps(selector)+');if(!e)throw Error("Missing control");e.click();return true})()')
 def set_value(selector,value,event='change'):
  return js('(()=>{const e=document.querySelector('+json.dumps(selector)+');if(!e)throw Error("Missing input");e.value='+json.dumps(str(value))+';e.dispatchEvent(new Event('+json.dumps(event)+',{bubbles:true}));return e.value})()')
@@ -135,18 +140,42 @@ def dismiss_launcher_boot_dialog(at_startup=False):
  require(request('nativeFile',filename=action),'Could not dismiss the unrelated emulator boot error')
  launcher_boot_dialogs.append({'title':found[0],'action':action+' through native accessibility','application_anr_dismissed':False})
  print('Emulator startup: dismissed unrelated system ANR using '+action+': '+found[0],flush=True)
- # The launcher may still be closing when the first foreground request is sent.
+ # System UI can still be draining transitions after Wait/Close. Repeated
+ # REORDER_TO_FRONT calls against an already visible activity caused 23
+ # restart attempts and uncommitted window transitions in API 36 run 52154155124.
+ # Let real focus return without starting another transition. Bring RENAX to
+ # the foreground at most once when the launcher is active; never force DOM focus.
+ record=launcher_boot_dialogs[-1]
+ record['resume_requested']=False
+ focus='document.hasFocus()&&!document.hidden'
  deadline=time.monotonic()+(8 if at_startup else 30)
- while time.monotonic()<deadline:
-  if js('document.hasFocus()'):return
+ quiet_until=min(deadline,time.monotonic()+4)
+ while time.monotonic()<quiet_until:
+  if js(focus):record['focus_recovered']='passive';return
+  time.sleep(.5)
+ launcher_packages={'com.android.launcher','com.android.launcher2','com.android.launcher3','com.google.android.apps.nexuslauncher'}
+ visible=nodes()
+ package=visible[0].get('package') if visible else None
+ record['active_window_after_quiet']=package
+ if package in launcher_packages:
+  # Only an observed launcher, not a system dialog or an already-visible app.
+  record['resume_requested']=True
   request('resume')
-  time.sleep(1)
- # An emulator launcher ANR can leave the activity permanently blurred, including
- # its Web Audio clock. Recreate only after resume failed, before continuing QA.
+ while time.monotonic()<deadline:
+  if js(focus):record['focus_recovered']='after_resume' if record['resume_requested'] else 'passive';return
+  time.sleep(.5)
+ # Keep the existing single recreation fallback, but do not use it to bypass
+ # another system dialog or an app ANR. Require genuine foreground DOM focus.
+ visible=nodes()
+ package=visible[0].get('package') if visible else None
+ record['active_window_before_relaunch']=package
+ require(package==TARGET or package in launcher_packages,'External ANR recovery still obstructed by unexpected native window: '+str(package))
+ record['activity_relaunch_attempted']=True
  request('relaunch')
  ready()
- wait('document.hasFocus()',timeout=30)
- launcher_boot_dialogs[-1]['activity_relaunched']=True
+ wait(focus,timeout=30)
+ record['activity_relaunched']=True
+ record['focus_recovered']='after_relaunch'
 
 def wait_native_file(filename):
  deadline=time.monotonic()+10
@@ -243,11 +272,44 @@ def modes(landscape):
 
 def preferences():
  nav('metronome');tap('#index2SettingsBtn')
- for theme in ['dark','light','ivory']:
+ for theme in ['dark','light','avant','ivory']:
   click('[data-appearance="'+theme+'"]');wait('document.documentElement.dataset.theme',lambda x:x==theme)
  for language in ['fr','en','es','de','it']:
   click('[data-language="'+language+'"]');wait('document.documentElement.lang',lambda x:x==language)
- click('[data-language="fr"]');tap('#index2SettingsBtn');return {'themes':3,'languages':5}
+ click('[data-language="fr"]');tap('#index2SettingsBtn');return {'themes':4,'languages':5}
+def signature_numboxes():
+ nav('metronome');rows=[]
+ original=js('({theme:document.documentElement.dataset.theme,n:activeNumeratorSel.value,d:activeDenominatorSel.value})')
+ def theme_select(theme):
+  expanded='document.querySelector("#index2SettingsBtn").getAttribute("aria-expanded")'
+  if js(expanded)!='true':tap('#index2SettingsBtn')
+  wait(expanded,lambda x:x=='true');click('[data-appearance="'+theme+'"]');wait('document.documentElement.dataset.theme',lambda x:x==theme)
+  tap('#index2SettingsBtn');wait(expanded,lambda x:x=='false')
+ try:
+  for landscape in [False,True]:
+   request('rotate',landscape=landscape);wait('innerWidth>innerHeight',lambda x:x==landscape)
+   for theme in ['dark','light','ivory','avant']:
+    theme_select(theme)
+    set_value('#activeNumerator',19);set_value('#activeDenominator',16)
+    for id,value in [('activeNumerator','20'),('activeDenominator','32')]:
+     trigger='#'+id+' ~ .numbox-button'
+     menu='#'+id+' ~ .numbox-menu'
+     tap(trigger);wait('document.querySelector('+json.dumps(trigger)+').getAttribute("aria-expanded")==="true"')
+     # The probe verifies the menu option wins native hit testing before each tap.
+     tap(menu+' .numbox-option[data-value="'+value+'"]')
+     wait('document.getElementById('+json.dumps(id)+').value',lambda x:x==value)
+     wait('document.querySelector('+json.dumps(trigger)+').getAttribute("aria-expanded")==="false"')
+    report=js('''(()=>{const items=[...document.querySelectorAll('#metroSigGroup .numbox-button')];return items.map(button=>{const text=button.querySelector('span'),range=document.createRange();range.selectNodeContents(text);const r=range.getBoundingClientRect(),b=button.getBoundingClientRect();return {value:text.textContent.trim(),width:b.width,center:Math.abs((r.left+r.right-b.left-b.right)/2),inside:r.left>=b.left+1&&r.right<=b.right-9}})})()''')
+    row={'orientation':'landscape' if landscape else 'portrait','theme':theme,'viewport':js('({width:innerWidth,height:innerHeight,scale:devicePixelRatio})'),'metrics':report,'native_touch_selection':True}
+    valid=[r['value'] for r in report]==['20','32'] and abs(report[0]['width']-report[1]['width'])<=1 and all(r['inside'] and r['center']<=1.5 for r in report)
+    if not valid:
+     # Capture the failing orientation/theme before the cleanup rotates it away.
+     (out/('metric-numboxes-'+row['orientation']+'-'+theme+'.png')).write_bytes(adb('exec-out','screencap','-p',check=False).stdout)
+    require(valid,'Native fraction alignment invalid: '+str(row))
+    rows.append(row)
+  return rows
+ finally:
+  request('rotate',landscape=False);wait('innerWidth<innerHeight');theme_select(original['theme']);set_value('#activeDenominator',original['d']);set_value('#activeNumerator',original['n'])
 def add_sequence():
  nav('sequence');before=js('Number(document.querySelector("#measureCount").value)');tap('#sequenceAddMeasure');wait('Number(document.querySelector("#measureCount").value)',lambda x:x==before+1)
  set_value('#measureCount',before);return {'before':before,'after_add':before+1,'restored':before}
@@ -376,15 +438,16 @@ def background():
  nav('metronome');set_value('#bpmSlider',120,'input');tap('#playBtn');wait('isPlaying')
  js('(()=>{window.__qaBackgroundTimes=[];window.__qaBackgroundClick=playClick;playClick=function(...args){__qaBackgroundTimes.push(args[1]);return __qaBackgroundClick(...args)};return true})()')
  try:
-  request('home')
+  require(request('home'),'Android Home action failed')
+  wait('document.hidden')
   for _ in range(3):time.sleep(10)
-  request('resume');wait('document.hasFocus()')
+  request('resume');wait('document.hasFocus()&&!document.hidden')
   state=js('({playing:isPlaying,audio:audioCtx.state,times:__qaBackgroundTimes})')
   require(state['playing'] and state['audio']=='running','Playback stopped in background')
   require(len(state['times'])>=55,'Insufficient scheduled beats during 30-second background test')
   intervals=[b-a for a,b in zip(state['times'],state['times'][1:])]
   error=max(abs(x-.5) for x in intervals)
-  require(error<1e-5,'Background beat grid changed')
+  require(error<1e-5,'Background beat grid changed: '+str({'max_grid_error_seconds':error,'irregular_intervals':[{'time':a,'interval':b-a} for a,b in zip(state['times'],state['times'][1:]) if abs(b-a-.5)>=1e-5],'times':state['times']}))
   return {'continuous_seconds':30,'scheduled_beats':len(state['times']),'max_grid_error_seconds':error,'resume':True}
  finally:
   request('resume');js('(()=>{playClick=__qaBackgroundClick;return true})()')
@@ -451,7 +514,8 @@ try:
  check('native_touch_play_stop_audio_context',play_stop)
  for mode in ['polyrhythm','training','sequence','multi']:
   check('native_play_stop_'+mode,lambda mode=mode:mode_play_stop(mode))
- check('three_themes_five_languages',preferences)
+ check('four_themes_five_languages',preferences)
+ check('metric_numboxes_native_touch_and_alignment',signature_numboxes)
  if api=='34':
   print('API 34 visual and musical-control compatibility profile complete; exhaustive export and persistence checks run on API 35',flush=True)
   sys.exit(0)

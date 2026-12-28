@@ -42,6 +42,7 @@ function invalidateIdentity(){
   ++generation;
   nativeGeneration=null;
   verifiedRemote=null;
+  lastRemoteScan=0;
   confirmed=false;
   clearTimeout(timer);
   markNativeReady(false);
@@ -163,7 +164,7 @@ function automaticRecovery(session){
   storage.update(receipt);
   guestRecoveryUid=null;
 }
-async function sync(){
+async function sync(forceScan=false){
   if(!account||!nativeReady()||!storage.healthy)return;
   if(shareGate.busy){shareDeferredSync=true;return;}
   if(busyCloud())return;
@@ -174,14 +175,25 @@ async function sync(){
     // The local status snapshot is cheap and independently scope-checked.
     if(!await settleStatus(await call('status',{}))||!account)return;
     session=getSession();assertCurrent(session);
-    const records=await readAllRecords(call,session,assertCurrent);
-    assertCurrent(session);
-    if(!api.flushPending())throw Error('Sauvegarde locale en attente.');
-    // Never materialize or upload a partial scan.
-    const merged=core.mergeRemote(storage.state,records);
-    deferApply(merged);
-    verifiedRemote={uid:session.uid,generation:session.generation,token:session.token};
-    automaticRecovery(session);
+    // A verified, recent account snapshot is sufficient for local edits:
+    // native transactions still check the current per-record server revision.
+    // Manual refresh, deferred recovery, a new identity and the regular scan
+    // always use the full, validated server snapshot before uploading.
+    const needsScan=forceScan===true||!verifiedForAccount()||
+      (guestRecoveryUid===session.uid&&!playing()&&!deferred)||
+      Date.now()-lastRemoteScan>=5*60*1000;
+    if(needsScan){
+      verifiedRemote=null;
+      const records=await readAllRecords(call,session,assertCurrent);
+      assertCurrent(session);
+      if(!api.flushPending())throw Error('Sauvegarde locale en attente.');
+      // Never materialize or upload a partial scan.
+      const merged=core.mergeRemote(storage.state,records);
+      deferApply(merged);
+      verifiedRemote={uid:session.uid,generation:session.generation,token:session.token};
+      lastRemoteScan=Date.now();
+      automaticRecovery(session);
+    }else if(!api.flushPending())throw Error('Sauvegarde locale en attente.');
     for(const id of Object.keys(storage.state.pending)){
       assertCurrent(session);
       const pending=storage.state.pending[id];if(!pending)continue;
@@ -200,7 +212,6 @@ async function sync(){
       }
       if(playing())storage.update(next);else deferApply(next);
     }
-    lastRemoteScan=Date.now();
     retry=0;confirmed=!Object.keys(storage.state.conflicts).length&&!Object.keys(storage.state.pending).length;
     if(Object.keys(storage.state.conflicts).length)say('Conflit à résoudre');
     else if(Object.keys(storage.state.pending).length)queue();

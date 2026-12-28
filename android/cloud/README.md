@@ -55,6 +55,18 @@ permet de réconcilier un accusé perdu ; une création simultanée sur deux
 appareils ne dispose pas d'une contrainte serveur d'unicité par playlist.
 Ces parcours restent à valider avec le Firebase réel et l'APK signée.
 
+La sauvegarde Android effectue une lecture complète avant la première écriture
+et après un changement de session, une actualisation explicite ou une lecture
+périodique arrivée à échéance (cinq minutes). Les modifications locales entre
+ces lectures passent directement par les transactions à contrôle de révision :
+aucune relecture intégrale par édition. Un conflit entraîne toujours la fusion
+avec le document distant et une nouvelle tentative sur sa révision ; une lecture
+complète interrompue interdit les écritures jusqu'à sa réussite. La récupération
+invitée différée reste soumise à une lecture complète. Ces limites ne garantissent
+pas que tous les utilisateurs restent dans les quotas Spark du projet : les
+lectures périodiques, les transactions et l'historique comptent aussi.
+[Quotas officiels Firestore](https://firebase.google.com/docs/firestore/pricing).
+
 La suppression automatique du compte reste désactivée : le mécanisme prévu
 dans SECURITY.md exige un effacement récursif côté serveur (extension Blaze)
 avant activation. Aucun changement aux règles Firebase, projet, facturation

@@ -11,6 +11,7 @@ import {spawnSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {createRequire} from 'node:module';
 import {createCloudTransport} from '../web/android-cloud-bridge.mjs';
 
 const repo=fileURLToPath(new URL('../../../',import.meta.url));
@@ -18,10 +19,15 @@ const documentURL='https://appassets.androidplatform.net/app/index.html';
 const original=Object.fromEntries(['musician-tools.mjs','navigation-history.js','index.html']
   .map(name=>[name,readFileSync(join(repo,name),'utf8')]));
 
-function generated(t) {
+function generated(t, production=false) {
   const dir=mkdtempSync(join(tmpdir(),'renax-native-navigation-'));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   for(const [name,value] of Object.entries(original))writeFileSync(join(dir,name),value);
+  if(production){
+    const require=createRequire(import.meta.url);
+    // Use the same versioning/minification routine as the Android production build.
+    require('../../../tools/version-release.cjs')(dir);
+  }
   const command=[
     '-c',
     'import sys; from pathlib import Path; sys.path.insert(0,sys.argv[1]); from adapt_account import adapt_native_tool_navigation; adapt_native_tool_navigation(Path(sys.argv[2]))',
@@ -169,4 +175,18 @@ test('negative control: original public web tool navigation deliberately changes
   h.window.RENAX_TOOLS.show('tuner');
   assert.equal(h.location.href,documentURL+'?tool=tuner');
   assert.equal(h.window.__renaxCloudAcceptNonce('00000000-0000-0000-0000-000000000001'),false);
+});
+
+
+test('native navigation on production-minified assets preserves the bridge URL and history',
+  {skip:process.env.RENAX_TEST_PRODUCTION_MINIFIER!=='1'},t=>{
+  const assets=generated(t,true),h=harness();
+  createCloudTransport(h.window);
+  h.runHistory(assets['navigation-history.js']);h.runTools(assets['musician-tools.mjs']);
+  h.window.RENAX_TOOLS.show('tuner');
+  assert.equal(h.location.href,documentURL);
+  assert.equal(h.history.state.renaxNavigation.screen.tool,'tuner');
+  h.history.back();assert.equal(h.window.RENAX_TOOLS.current,'metronome');
+  h.history.forward();assert.equal(h.window.RENAX_TOOLS.current,'tuner');
+  assert.equal(h.window.__renaxCloudAcceptNonce('00000000-0000-0000-0000-000000000001'),true);
 });

@@ -68,7 +68,7 @@ def adapt_native_tool_navigation(site: Path) -> None:
     # dependency, tool state, accessibility, and Back/Forward state entries.
     pattern = (r"""function\s+url\s*\(\s*tool\s*\)\s*\{\s*const\s+result\s*=\s*new\s+URL\s*\(\s*location\.href\s*\)\s*;\s*"""
                r"""result\.searchParams\.set\(\s*(['"])tool\1\s*,\s*tool\s*\)\s*;\s*"""
-               r"""return\s+result\.pathname\s*\+\s*result\.search\s*\+\s*result\.hash\s*;\s*\}""")
+               r"""return\s+result\.pathname\s*\+\s*result\.search\s*\+\s*result\.hash\s*;?\s*\}""")
     source, count = re.subn(pattern, "function url(tool){return '/app/index.html';}", source)
     if count != 1:
         raise AccountBuildError('Expected exactly one reviewed tool URL builder in Android assets.')
@@ -139,7 +139,7 @@ let nativeGeneration=null,authBusy=false,firstStatus=true,guestRecoveryUid=null,
     source = once(source, "if(!firebaseConfig)element('p','Connexion en ligne indisponible : projet Firebase non configuré.',root);", "if(!nativeReady())element('p','Connexion en ligne indisponible.',root);")
     source = once(source, "async()=>{await ensureFirebase();await sdk.auth.sendPasswordResetEmail(auth,email.value.trim());say(message,'Si cette adresse dispose d’un compte, un message de réinitialisation lui sera envoyé.');}", "()=>authAction('resetPassword',{email:email.value.trim()})")
     source = once(source, "()=>sdk.auth.sendEmailVerification(account)", "()=>authAction('verifyEmail',{}),!nativeReady()||busyCloud()")
-    source = once(source, "optionActions,sync);syncButton", "optionActions,sync,!nativeReady()||busyCloud());syncButton")
+    source = once(source, "optionActions,sync);syncButton", "optionActions,()=>sync(true),!nativeReady()||busyCloud());syncButton")
     source = once(source, "optionActions,importGuest);importButton", "optionActions,importGuest,!verifiedForAccount()||busyCloud());importButton")
     source = once(source, "()=>authenticate('google'),!providers.google", "()=>authenticate('google'),!nativeReady()||busyCloud()||!providers.google")
     source = once(source, "async()=>{await sdk.auth.signOut(auth);sessionStorage.removeItem('renax-index2-auth-enabled');localStorage.removeItem(rememberKey);remember=false;}", "()=>authAction('signOut',{}),!nativeReady()||busyCloud()")
@@ -150,8 +150,8 @@ let nativeGeneration=null,authBusy=false,firstStatus=true,guestRecoveryUid=null,
     source = once(source, "document.addEventListener('visibilitychange',()=>{if(!document.hidden&&account)queue();});", "document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshIdentity({schedule:false}).then(ok=>{if(ok&&account)queue();});});")
     source = once(source, "setInterval(()=>{if(deferred&&!playing()){storage.reconcile();deferred=false;}},1500);", "setInterval(()=>{if(deferred&&!playing()&&nativeReady()&&!scopeQuarantine){storage.reconcile();deferred=false;if(guestRecoveryUid)queue();}},1500);")
     source = once(source, """let sessionAuthEnabled=false;try{sessionAuthEnabled=sessionStorage.getItem('renax-index2-auth-enabled')==='1';}catch{}
-if(firebaseConfig&&(remember||sessionAuthEnabled))ensureFirebase().catch(error=>say('Sauvegardé dans ce navigateur',friendly(error)));""", """// Native status is local-only; remote reads are explicit, after edits,
- // on reconnect/resume, or at most once per 5 minutes while foregrounded.
+if(firebaseConfig&&(remember||sessionAuthEnabled))ensureFirebase().catch(error=>say('Sauvegardé dans ce navigateur',friendly(error)));""", """// Native status is local-only; writes use revision-checked transactions.
+ // Complete scans run on first sync, manual refresh, recovery, or when due.
 setInterval(()=>{if(!document.hidden)refreshIdentity();},30000);
 setInterval(()=>{if(!document.hidden&&account&&nativeReady()&&navigator.onLine&&Date.now()-lastRemoteScan>=5*60*1000){clearTimeout(timer);sync();}},5*60*1000);""")
     source = once(source, "account:account?.uid??null,confirmed", "account:nativeReady()?account?.uid??null:null,confirmed")

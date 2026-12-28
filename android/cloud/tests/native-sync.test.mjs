@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
+import * as syncCore from '../../../sync-core.js';
 import {validateStatus,assertSession,readAllRecords,commitRecord} from '../web/android-cloud-sync.mjs';
 import {createNativeShareGate} from '../web/android-cloud-share-gate.mjs';
 
@@ -67,19 +68,25 @@ test('write ACK must exactly match operation, payload, expected revision, and se
 // deliberately fake DOM/storage/native implementation. No service access.
 const runtime=fs.readFileSync(new URL('../web/account-runtime.inc',import.meta.url),'utf8');
 function harness(){
-  const root={style:{visibility:''},inert:false},events=[],switches=[],calls=[],storage={scope:'guest',healthy:true,state:{importDecisions:{}}};
+  const root={style:{visibility:''},inert:false},events=[],switches=[],calls=[],storage={scope:'guest',healthy:true,state:syncCore.blankState({profiles:[],version:1})};
+  let now=1000000;
+  let activePlayback=false;
+  storage.update=next=>{storage.state=next;};
+  storage.reconcile=()=>{};
   let response=status(null);
   const win={dispatchEvent(e){events.push(e.type);}};
   const ctx=vm.createContext({
     window:win,Event:class{constructor(type){this.type=type;}},document:{getElementById:id=>id==='songsRoot'?root:null},
-    storage,api:{flushPending:()=>true},core:{canonical:JSON.stringify},blank:()=>({}),validateStatus,assertSession,createNativeShareGate,
+    storage,api:{flushPending:()=>true},core:syncCore,blank:()=>({}),validateStatus,assertSession,createNativeShareGate,readAllRecords,commitRecord,
+    deferApply:next=>storage.update(next),playing:()=>activePlayback,guestLibraryForAutomaticRecovery:()=>null,
+    localStorage:{getItem:()=>null},guestAutoOwnerKey:"owner",Date:{now:()=>now},
     call:async(op,args)=>{calls.push([op,args]);return typeof response==='function'?response(op,args):response;},ready:async()=>true,
     clearTimeout(){},setTimeout(){},say(){},renderPanel(){},queue(){},friendly:e=>e.message,
     navigator:{onLine:true}
   });
   storage.switchScope=async(next)=>{switches.push(next);storage.scope=next;};
-  vm.runInContext("let account=null,generation=0,nativeGeneration=null,verifiedRemote=null,confirmed=false,timer=null,running=false,authBusy=false,deferred=false,firstStatus=true,guestRecoveryUid=null,remember=false,message='local';\n"+runtime+"\nwindow.test={settleStatus,refreshIdentity,authAction,authenticate,getSession,verifiedForAccount};",ctx);
-  return {win,storage,root,events,switches,calls,setResponse:r=>response=r};
+  vm.runInContext("let account=null,generation=0,nativeGeneration=null,verifiedRemote=null,confirmed=false,timer=null,running=false,authBusy=false,deferred=false,firstStatus=true,guestRecoveryUid=null,remember=false,message='local',lastRemoteScan=0,retry=0,device='device';\n"+runtime+"\nwindow.test={settleStatus,refreshIdentity,authAction,authenticate,getSession,verifiedForAccount,sync};",ctx);
+  return {win,storage,root,events,switches,calls,setResponse:r=>response=r,advance:ms=>now+=ms,setPlaying:value=>activePlayback=value};
 }
 test('busy auth never switches into guest, settled status changes scope only with native confirmation',async()=>{
   const h=harness();
@@ -152,4 +159,72 @@ test('failed logout with confirmed original identity reopens only that scope',as
   await h.win.test.authAction('signOut');
   assert.equal(h.storage.scope,'user:alice');assert.equal(h.root.inert,false);
   assert.equal(h.win.__renaxCloudAccountReady,true);
+});
+
+
+test('first scan, repeated edits, manual refresh and periodic due scan retain revision-checked writes',async()=>{
+  const h=harness();let remote=catalog;
+  h.setResponse((op,args)=>{
+    if(op==='status')return status('alice',3);
+    if(op==='listRecords')return args.afterId===null?page({catalog:remote},'catalog'):page();
+    if(op==='writeRecord'){
+      assert.equal(args.expectedRevision,remote.revision);
+      remote=record({revision:remote.revision+1,operationId:args.operationId,payload:args.payload});
+      return {record:remote};
+    }
+    throw Error(op);
+  });
+  const count=op=>h.calls.filter(x=>x[0]===op).length;
+  await h.win.test.settleStatus(status('alice',3));
+  await h.win.test.sync();assert.equal(count('listRecords'),2);
+  for(let i=0;i<5;i++){
+    h.storage.state.pending.catalog={expected:remote.revision,payload:JSON.stringify({type:'catalog',profileIds:['p'+i]}),deleted:false,operationId:'edit-'+i,modifiedAt:i+10};
+    h.advance(1000);await h.win.test.sync();
+    assert.equal(Object.keys(h.storage.state.pending).length,0);
+  }
+  assert.equal(count('listRecords'),2);assert.equal(count('writeRecord'),5);
+  await h.win.test.sync(true);assert.equal(count('listRecords'),4);
+  h.advance(299999);await h.win.test.sync();assert.equal(count('listRecords'),4);
+  h.advance(1);await h.win.test.sync();assert.equal(count('listRecords'),6);
+});
+
+test('write-only path merges concurrent server revision and retries without a full scan',async()=>{
+  const h=harness();let remote=record({payload:'{"type":"song","song":{"id":"s"}}'});
+  const id='song_s';let conflict=true;
+  h.setResponse((op,args)=>{
+    if(op==='status')return status('alice',3);
+    if(op==='listRecords')return args.afterId===null?page({[id]:remote},id):page();
+    if(op==='writeRecord'){
+      if(conflict){conflict=false;remote=record({revision:3,payload:'{"type":"song","song":{"id":"s","name":"remote"}}',modifiedAt:1});return {conflict:remote};}
+      assert.equal(args.expectedRevision,3);
+      remote=record({revision:4,payload:args.payload,operationId:args.operationId});return {record:remote};
+    }
+    throw Error(op);
+  });
+  await h.win.test.settleStatus(status('alice',3));await h.win.test.sync();
+  const payload='{"type":"song","song":{"id":"s","name":"local"}}';
+  h.storage.state.pending[id]={expected:2,payload,deleted:false,operationId:'edit-local',modifiedAt:999};
+  await h.win.test.sync();assert.equal(h.storage.state.pending[id].expected,3);
+  await h.win.test.sync();assert.equal(h.storage.state.base[id].payload,payload);
+  assert.equal(Object.keys(h.storage.state.pending).length,0);
+  assert.equal(h.calls.filter(x=>x[0]==='listRecords').length,2);
+});
+
+test('failed complete refresh prevents writes until a complete scan succeeds again',async()=>{
+  const h=harness();let fail=false;
+  h.setResponse((op,args)=>{
+    if(op==='status')return status('alice',3);
+    if(op==='listRecords'){
+      if(fail&&args.afterId!==null)throw Error('interrupted scan');
+      return args.afterId===null?page({catalog},'catalog'):page();
+    }
+    if(op==='writeRecord')return {record:record({revision:3,payload:args.payload,operationId:args.operationId})};
+    throw Error(op);
+  });
+  await h.win.test.settleStatus(status('alice',3));await h.win.test.sync();
+  h.storage.state.pending.catalog={expected:2,payload:'{"type":"catalog","profileIds":["p"]}',deleted:false,operationId:'edit',modifiedAt:20};
+  fail=true;await h.win.test.sync(true);await h.win.test.sync();
+  assert.equal(h.calls.filter(x=>x[0]==='writeRecord').length,0);
+  assert.equal(h.win.test.verifiedForAccount(),false);assert.ok(h.storage.state.pending.catalog);
+  fail=false;await h.win.test.sync();assert.equal(h.calls.filter(x=>x[0]==='writeRecord').length,1);
 });

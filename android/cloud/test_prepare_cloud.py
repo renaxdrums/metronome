@@ -90,6 +90,13 @@ if(control.matches(".song-back,.song-open,.song-direct-play,.song-block-play,#so
         with self.assertRaises(AccountBuildError):
             adapt_native_tool_navigation(self.root/'site')
 
+    def test_native_tool_history_accepts_esbuild_terminal_semicolon_elision(self):
+        path = self.write_tool_fixture()
+        original = path.read_text(encoding='utf-8').replace('result.hash;}', 'result.hash}')
+        path.write_text(original, encoding='utf-8')
+        adapt_native_tool_navigation(self.root/'site')
+        self.assertIn("function url(tool){return '/app/index.html';}", path.read_text(encoding='utf-8'))
+
     def test_native_account_adaptation_with_reviewed_sources_and_compact_imports(self):
         repository = Path(__file__).resolve().parents[2]
         site = self.root / 'site'
